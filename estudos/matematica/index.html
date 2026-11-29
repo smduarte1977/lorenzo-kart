@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#e8590c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Lorenzo Matemática Race</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff7ec;--card:#fff;--ink:#2b2117;--mute:#7a6a58;--grn:#f08c00;--grn2:#b86a00;--yel:#ffc93c;--ok:#2bb24c;--bad:#e63946;--line:#f1dfc6}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Fredoka,"Trebuchet MS",system-ui,sans-serif;overflow-x:hidden;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
+.app{max-width:560px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+.screen{display:none;flex:1;flex-direction:column}.screen.on{display:flex}
+.hero{background:linear-gradient(160deg,#f59f00,#d9480f);color:#fff;padding:18px 18px 60px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;left:0;right:0;bottom:0;height:26px;background:conic-gradient(#fff 25%,#1b2a1f 0 50%,#fff 0 75%,#1b2a1f 0) 0 0/26px 26px}
+.toprow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{background:rgba(255,255,255,.2);border-radius:99px;padding:4px 12px;font-weight:600;font-size:15px}
+.fs{margin-left:auto;background:rgba(255,255,255,.2);border-radius:12px;width:40px;height:40px;font-size:20px}
+.hero h1{margin:14px 0 2px;font-size:30px;line-height:1.1}
+.hero p{margin:0 0 12px;opacity:.95}
+.lvl{background:rgba(0,0,0,.18);border-radius:14px;padding:10px 12px}
+.xpbar{height:10px;background:rgba(255,255,255,.25);border-radius:99px;margin-top:6px;overflow:hidden}
+.xpbar i{display:block;height:100%;background:var(--yel);border-radius:99px;transition:width .5s}
+.list{padding:14px 14px 30px;margin-top:-20px;position:relative;z-index:1;display:flex;flex-direction:column;gap:10px}
+.sec:first-child{margin-top:14px}.sec{font-weight:700;color:var(--mute);font-size:14px;text-transform:uppercase;letter-spacing:.06em;margin:10px 4px 0}
+.unit{display:flex;align-items:center;gap:12px;background:var(--card);border:2px solid var(--line);border-bottom-width:5px;border-radius:18px;padding:12px;text-align:left;width:100%}
+.unit:active{transform:translateY(2px);border-bottom-width:3px}
+.unit .ic{font-size:30px;width:50px;height:50px;display:grid;place-items:center;background:#fff0d9;border-radius:14px;flex:none}
+.unit .tx{flex:1}.unit .nm{font-weight:700;font-size:18px;line-height:1.2}.unit .sb{color:var(--mute);font-size:14px}
+.unit .stars{color:#e0a800;font-size:16px;flex:none}
+.unit.final{background:#fff6d6;border-color:#f0d36b}.unit.final .ic{background:#ffe9a3}
+.unit.rev{background:#ffecee;border-color:#f6c3c8}.unit.rev .ic{background:#ffd4d9}
+.unit.done .ic{background:#ffe3b3}
+/* unidade */
+.uhead{display:flex;align-items:center;gap:10px;padding:14px}
+.x{width:42px;height:42px;border-radius:12px;background:var(--card);border:2px solid var(--line);font-size:20px;flex:none}
+.uhead h2{margin:0;font-size:22px;line-height:1.15}
+.ubtns{padding:0 14px 20px;display:flex;flex-direction:column;gap:12px}
+.big{display:flex;align-items:center;gap:14px;padding:18px;border-radius:20px;color:#fff;text-align:left;font-weight:700;font-size:20px;border-bottom:6px solid rgba(0,0,0,.25)}
+.big small{display:block;font-weight:500;font-size:14px;opacity:.95}
+.big .e{font-size:36px}
+.btn{background:var(--grn);color:#fff;font-weight:700;font-size:19px;padding:14px 18px;border-radius:16px;border-bottom:5px solid var(--grn2)}
+.btn:active{transform:translateY(2px);border-bottom-width:3px}
+.btn.alt{background:var(--card);color:var(--ink);border:2px solid var(--line);border-bottom-width:5px}
+/* video */
+#video{position:fixed;inset:0;z-index:30;display:none;flex-direction:column;color:#fff;overflow:hidden}
+#video.on{display:flex}
+.vbars{display:flex;gap:4px;padding:calc(10px + env(safe-area-inset-top)) 12px 6px}
+.vbars span{flex:1;height:4px;background:rgba(255,255,255,.35);border-radius:9px;overflow:hidden}
+.vbars span i{display:block;height:100%;width:0;background:#fff}
+.vtop{display:flex;align-items:center;gap:10px;padding:4px 12px}
+.vtop b{flex:1;font-size:16px}
+.vtop button{width:40px;height:40px;border-radius:12px;background:rgba(0,0,0,.2);font-size:18px}
+.vstage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px 22px 30px;position:relative}
+.vem{font-size:92px;line-height:1.1;margin-bottom:14px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}
+.vbig{font-size:32px;font-weight:700;line-height:1.15;margin-bottom:10px;text-shadow:0 3px 8px rgba(0,0,0,.25)}
+.vsub{font-size:19px;background:rgba(0,0,0,.22);padding:10px 14px;border-radius:16px;max-width:440px}
+.vtap{position:absolute;top:0;bottom:0;width:35%}.vtap.l{left:0}.vtap.r{right:0}
+.vhint{font-size:13px;opacity:.8;padding-bottom:calc(14px + env(safe-area-inset-bottom));text-align:center}
+.a-pop{animation:pop .6s cubic-bezier(.3,1.6,.5,1) both}
+.a-up{animation:up .6s ease both}
+.a-bounce{animation:bounce 1.6s ease-in-out infinite}
+.a-drive{animation:drive 2.6s linear infinite}
+.a-spin{animation:spin 4s linear infinite;display:inline-block}
+.a-wob{animation:wob 1.2s ease-in-out infinite;display:inline-block}
+@keyframes pop{0%{transform:scale(.2);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes up{0%{transform:translateY(30px);opacity:0}100%{transform:none;opacity:1}}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+@keyframes drive{0%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes wob{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+/* quiz */
+.lhead{display:flex;align-items:center;gap:10px;padding:14px}
+.track{flex:1;height:22px;background:#4a3b2f;border-radius:99px;position:relative;overflow:visible}
+.track .fill{position:absolute;left:0;top:0;bottom:0;background:var(--grn);border-radius:99px;transition:width .4s;width:0}
+.kart{position:absolute;top:-12px;font-size:28px;transition:left .4s;transform:translateX(-50%) scaleX(-1)}
+.count{font-weight:700;color:var(--mute);flex:none}
+.combo{text-align:center;font-weight:700;color:#e07a00;height:22px}
+.qbox{padding:6px 16px 30px;display:flex;flex-direction:column;gap:12px}
+.qtag{font-size:13px;font-weight:700;color:var(--grn2);text-transform:uppercase;letter-spacing:.05em}
+.qq{font-size:21px;font-weight:600;line-height:1.3}
+.opt{background:var(--card);border:2px solid var(--line);border-bottom-width:5px;border-radius:16px;padding:14px;text-align:left;font-size:18px;width:100%}
+.opt.sel{border-color:#7fc8ff;background:#eaf6ff}
+.opt.ok{border-color:var(--ok);background:#e3f8e8}
+.opt.no{border-color:var(--bad);background:#ffe8ea}
+.tf{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tf .opt{text-align:center;font-weight:700;font-size:20px}
+.ord{display:flex;flex-direction:column;gap:8px}
+.chip{background:var(--card);border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;padding:10px 12px;text-align:left;font-size:16px;width:100%}
+.chip.used{opacity:.3}
+.slot{min-height:46px;border:2px dashed #e6c79a;border-radius:14px;padding:10px 12px;font-size:16px;display:flex;gap:8px;align-items:center}
+.slot b{color:var(--grn2)}
+.speak{align-self:flex-start;background:#fff0d9;border-radius:99px;padding:6px 12px;font-size:15px;font-weight:600}
+.fb{position:fixed;left:0;right:0;bottom:0;z-index:20;transform:translateY(110%);transition:transform .25s}
+.fb.on{transform:none}
+.fb .in{max-width:560px;margin:0 auto;padding:16px 16px calc(16px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;background:#e3f8e8;border-top:3px solid var(--ok)}
+.fb.bad .in{background:#ffe8ea;border-color:var(--bad)}
+.fb h4{margin:0 0 4px;font-size:21px}.fb p{margin:0 0 12px}
+.res{padding:24px 18px;text-align:center;display:flex;flex-direction:column;gap:14px;align-items:center}
+.res .trophy{font-size:80px}
+.res h2{margin:0;font-size:30px}
+.grade{font-size:64px;font-weight:700;color:var(--grn2);line-height:1}
+.statrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.stat{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px 14px;font-weight:600}
+.sum{padding:0 16px 30px;display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 16px}
+.card h3{margin:0 0 6px;font-size:19px}
+.card p,.card li{margin:4px 0;font-size:16px}
+.card ul{padding-left:20px;margin:4px 0}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t td,table.t th{border:1px solid var(--line);padding:5px;text-align:left;vertical-align:top}
+table.t th{background:#fff0d9}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}
+.confetti i{position:absolute;top:-20px;width:10px;height:14px;animation:fall 1.8s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+
+/* extras da Matemática */
+.vozes{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.vozes span{font-weight:600;font-size:15px}
+.vz{background:rgba(255,255,255,.2);border-radius:99px;padding:6px 12px;font-weight:600;font-size:15px}
+.vz.on{background:#fff;color:var(--grn2)}
+.auto{background:rgba(255,255,255,.2);border-radius:99px;padding:6px 12px;font-weight:600;font-size:15px}
+.auto.off{opacity:.6}
+.fig{display:flex;justify-content:center;background:#fff;border:2px solid var(--line);border-radius:16px;padding:10px}
+.fig svg{max-width:100%;height:auto}
+.vfig{background:rgba(255,255,255,.95);border-radius:20px;padding:12px;margin-bottom:14px;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.vfig svg{display:block;max-width:78vw;max-height:34vh;width:auto;height:auto}
+.numbox{font-size:34px;font-weight:700;text-align:center;background:#fff;border:3px solid var(--line);border-radius:16px;padding:8px;min-height:62px;letter-spacing:.04em}
+.numbox.ok{border-color:var(--ok);background:#e3f8e8}.numbox.no{border-color:var(--bad);background:#ffe8ea}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pad button{background:var(--card);border:2px solid var(--line);border-bottom-width:5px;border-radius:14px;padding:12px 0;font-size:24px;font-weight:700}
+.pad button:active{transform:translateY(2px);border-bottom-width:3px}
+.pad .go{background:var(--grn);color:#fff;border-color:var(--grn2)}
+.chart{display:flex;gap:14px;align-items:flex-end;justify-content:center;padding:6px 4px 0;border-bottom:3px solid #555;border-left:3px solid #555;margin:0 4px}
+.grp{display:flex;flex-direction:column;align-items:center;gap:4px}
+.cols{display:flex;gap:3px;align-items:flex-end}
+.col{display:flex;flex-direction:column-reverse;gap:2px}
+.col i{display:block;width:14px;height:14px;border-radius:2px}
+.clab{font-size:12px;text-align:center;max-width:76px;line-height:1.1;color:#333;padding-bottom:4px}
+.leg{display:flex;gap:12px;justify-content:center;font-size:13px;margin-top:8px;color:#333}
+.leg b{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.sbtn{float:right;background:#fff0d9;border-radius:99px;padding:2px 10px;font-size:14px;font-weight:600}
+</style>
+</head>
+<body>
+<div class="app">
+
+<section class="screen on" id="home">
+  <div class="hero">
+    <div class="toprow"><span class="pill" id="hStreak">🔥 0 dias</span><span class="pill" id="hStars">⭐ 0</span><button class="fs" id="fsBtn" aria-label="Tela cheia">⛶</button></div>
+    <h1>🧮 Lorenzo Matemática Race</h1>
+    <p>Capítulos 11 e 12 · Múltiplos, tabuadas, quadriláteros, divisões e gráficos. Meta: <b>nota 10</b>!</p>
+    <div class="lvl"><b id="hLvl">Nível 1 · Kart Novato</b> <span id="hXp" style="float:right">0 XP</span><div class="xpbar"><i id="hBar" style="width:0"></i></div></div>
+    <div class="vozes"><span>Voz:</span><button class="vz" data-vz="francisca">👩 Francisca</button><button class="vz" data-vz="thalita">👩‍🏫 Thalita</button><button class="auto" id="autoT">🔊 Ler perguntas</button></div>
+  </div>
+  <div class="list" id="units"></div>
+</section>
+
+<section class="screen" id="unit">
+  <div class="uhead"><button class="x" id="uBack" aria-label="Voltar">←</button><span id="uIc" style="font-size:34px"></span><h2 id="uNm"></h2></div>
+  <div class="ubtns" id="uBtns"></div>
+</section>
+
+<section class="screen" id="lesson">
+  <div class="lhead">
+    <button class="x" id="quit" aria-label="Sair">✕</button>
+    <div class="track"><div class="fill" id="fill"></div><div class="kart" id="kart" style="left:4%">🏎️</div></div>
+    <span class="count" id="count">1/10</span>
+  </div>
+  <div class="combo" id="combo"></div>
+  <div class="qbox" id="qbox"></div>
+</section>
+
+<section class="screen" id="result"><div class="res" id="resBox"></div></section>
+
+<section class="screen" id="summary">
+  <div class="uhead"><button class="x" id="sumBack" aria-label="Voltar">←</button><h2>📒 Resumo para a prova</h2></div>
+  <div class="sum" id="sumBox"></div>
+</section>
+
+</div>
+
+<div id="video">
+  <div class="vbars" id="vBars"></div>
+  <div class="vtop"><b id="vTitle"></b><button id="vPause" aria-label="Pausar">⏸</button><button id="vClose" aria-label="Fechar">✕</button></div>
+  <div class="vstage" id="vStage"></div>
+  <button class="vtap l" id="vPrev" aria-label="Anterior" style="top:120px"></button><button class="vtap r" id="vNext" aria-label="Próximo" style="top:120px"></button>
+  <div class="vhint">Toque na direita para avançar · esquerda para voltar</div>
+</div>
+
+<div class="fb" id="fb"><div class="in"><h4 id="fbT"></h4><p id="fbP"></p><button class="btn" id="fbBtn" style="width:100%">Continuar</button></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- progresso ---------- */
+const KEY='lorenzo-mat-v1';
+let P={xp:0,stars:{},seen:{},miss:[],best:null,streak:0,last:'',voz:'francisca',auto:true};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)P=Object.assign(P,s)}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}}
+(function streak(){const d=new Date().toDateString();if(P.last===d)return;const y=new Date(Date.now()-864e5).toDateString();P.streak=P.last===y?P.streak+1:1;P.last=d;save()})();
+const LV=['Kart Novato','Piloto da Tabuada','Fera dos Múltiplos','Mestre da Divisão','Rei dos Gráficos','Campeão da Matemática'];
+
+/* ---------- voz da professora: Francisca (ou Thalita), vozes neurais pt-BR ----------
+   O áudio vem do servidor do site (/api/tts) e fica guardado. Se a internet falhar,
+   usa a voz do próprio celular como reserva. */
+function spoken(t){return String(t)
+  .replace(/<[^>]+>/g,' ')
+  .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{20E3}\u{200D}]/gu,'')
+  .replace(/(\d)[ .\u00a0\u202f](?=\d{3}\b)/g,'$1')
+  .replace(/\b(XIX|XVIII|XX|XXI)\s*\((\d+)\)/g,'$2')
+  .replace(/12º/g,'décimo segundo')
+  .replace(/\(1\/4\)/g,'').replace(/\b1\/4\b/g,'um quarto').replace(/\b1\/2\b/g,'a metade')
+  .replace(/\b1 cm\b/g,'1 centímetro').replace(/cm²/g,' centímetros quadrados').replace(/\bcm\b/g,'centímetros').replace(/\+\s*\?/g,' mais quanto')
+  .replace(/=\s*\?/g,' é igual a quanto?').replace(/(^|[\s(:])\?(?=\s*[×÷+−-])/g,'$1quanto')
+  .replace(/×/g,' vezes ').replace(/÷/g,' dividido por ').replace(/\s=\s/g,' é igual a ')
+  .replace(/(\d)\s*\+\s*(?=\d)/g,'$1 mais ').replace(/\s\+\s/g,' mais ').replace(/(\d)\s*[−–]\s*(?=\d)/g,'$1 menos ')
+  .replace(/▒/g,' quadrinho escondido ').replace(/→/g,', ').replace(/·/g,', ').replace(/\.\.\./g,', e assim por diante.')
+  .replace(/\s+/g,' ').replace(/\s+([,.?!])/g,'$1').trim()}
+const TTS=(/vercel\.app$/.test(location.hostname)?location.origin:'https://lorenzo-english-race.vercel.app')+'/api/tts';
+const AUD=new Audio();AUD.preload='auto';
+const aCache=new Map();let spTok=0,bvoice=null;
+function getAudio(s){const k=P.voz+'|'+s;if(!aCache.has(k)){const p=fetch(TTS+'?v='+P.voz+'&r=-8%25&t='+encodeURIComponent(s)).then(r=>{if(!r.ok)throw new Error(r.status);return r.blob()}).then(b=>URL.createObjectURL(b));p.catch(()=>aCache.delete(k));aCache.set(k,p)}return aCache.get(k)}
+function loadVoice(){try{const v=speechSynthesis.getVoices().filter(x=>/pt[-_]BR/i.test(x.lang));const want=P.voz==='thalita'?/thalita/i:/francisca/i;bvoice=v.find(x=>want.test(x.name))||v.find(x=>/francisca|thalita/i.test(x.name))||v.find(x=>/google/i.test(x.name))||v[0]||null}catch(e){}}
+try{loadVoice();speechSynthesis.onvoiceschanged=loadVoice}catch(e){}
+function hush(){spTok++;try{AUD.onended=null;AUD.onerror=null;AUD.onloadedmetadata=null;AUD.pause()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
+function fallback(s,tok,fin){if(tok!==spTok)return;try{AUD.onended=null;AUD.onerror=null}catch(e){}
+  try{const list=s.match(/[^.!?]+[.!?]*/g)||[s];let i=0;const next=()=>{if(tok!==spTok)return;if(i>=list.length){fin();return}const u=new SpeechSynthesisUtterance(list[i++].trim());u.lang='pt-BR';u.rate=.9;if(bvoice)u.voice=bvoice;u.onend=next;u.onerror=next;speechSynthesis.speak(u)};next()}catch(e){fin()}}
+/* fala o texto; onEnd quando terminar; onDur(ms) quando souber a duração */
+function clip(text,onEnd,onDur){hush();const tok=spTok;const s=spoken(text);let done=false;
+  const fin=()=>{if(done||tok!==spTok)return;done=true;onEnd&&onEnd()};
+  if(!s){setTimeout(fin,10);return}
+  getAudio(s).then(url=>{if(tok!==spTok)return;
+    AUD.onended=fin;AUD.onerror=()=>fallback(s,tok,fin);
+    AUD.onloadedmetadata=()=>{if(tok===spTok&&onDur&&isFinite(AUD.duration))onDur(AUD.duration*1000)};
+    AUD.src=url;const p=AUD.play();if(p&&p.catch)p.catch(()=>fallback(s,tok,fin))}).catch(()=>fallback(s,tok,fin))}
+const prefetch=t=>{try{const s=spoken(t);if(s)getAudio(s).catch(()=>{})}catch(e){}};
+const talk=t=>{if(P.auto)clip(t)};
+
+/* ---------- sons ---------- */
+let ac=null;
+function tone(f,d,t0,type){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(.16,ac.currentTime+t0);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t0+d);o.connect(g).connect(ac.destination);o.start(ac.currentTime+t0);o.stop(ac.currentTime+t0+d)}catch(e){}}
+const sGood=()=>{tone(660,.15,0);tone(990,.25,.12)};
+const sBad=()=>{tone(220,.3,0,'square')};
+const sWin=()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.25,i*.13))};
+
+/* ---------- desenhos ---------- */
+const SH={trapezio:'20,72 140,72 112,14 48,14',paralelogramo:'10,72 112,72 150,14 48,14',losango:'80,4 130,44 80,84 30,44',pipa:'80,4 116,30 80,86 44,30',flecha:'80,6 140,84 80,58 20,84',retangulo:'20,16 140,16 140,72 20,72',quadrado:'50,10 110,10 110,70 50,70'};
+const SC={trapezio:'#4c6ef5',paralelogramo:'#40c057',losango:'#15aabf',pipa:'#be4bdb',flecha:'#ff922b',retangulo:'#fab005',quadrado:'#fa5252'};
+function shape(n){return `<svg viewBox="0 0 160 90" width="240" height="135"><polygon points="${SH[n]}" fill="${SC[n]}" fill-opacity=".75" stroke="#333" stroke-width="2.5" stroke-linejoin="round"/></svg>`}
+function grid(w,h){const c=24,W=w*c+8,H=h*c+8;let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><rect x="4" y="4" width="${w*c}" height="${h*c}" fill="#b2f2bb" stroke="#2b8a3e" stroke-width="3"/>`;
+  for(let i=1;i<w;i++)s+=`<line x1="${4+i*c}" y1="4" x2="${4+i*c}" y2="${4+h*c}" stroke="#2b8a3e" stroke-width="1"/>`;
+  for(let j=1;j<h;j++)s+=`<line x1="4" y1="${4+j*c}" x2="${4+w*c}" y2="${4+j*c}" stroke="#2b8a3e" stroke-width="1"/>`;return s+'</svg>'}
+function pie(f){const r=45,a=2*Math.PI*f,x=(50+r*Math.sin(a)).toFixed(1),y=(50-r*Math.cos(a)).toFixed(1);
+  return `<svg viewBox="0 0 100 100" width="150" height="150"><circle cx="50" cy="50" r="${r}" fill="#fff" stroke="#333" stroke-width="2.5"/><path d="M50 50 L50 5 A${r} ${r} 0 ${f>.5?1:0} 1 ${x} ${y} Z" fill="#0b7285" stroke="#333" stroke-width="2"/></svg>`}
+const MOND=`<svg viewBox="0 0 120 120" width="190" height="190"><rect width="120" height="120" fill="#f8f9fa"/><rect x="0" y="0" width="36" height="46" fill="#e03131"/><rect x="40" y="50" width="44" height="30" fill="#1971c2"/><rect x="88" y="0" width="32" height="26" fill="#fcc419"/><rect x="0" y="84" width="36" height="36" fill="#212529"/><rect x="88" y="84" width="32" height="36" fill="#fcc419"/><g stroke="#111" stroke-width="4"><line x1="38" y1="0" x2="38" y2="120"/><line x1="86" y1="0" x2="86" y2="120"/><line x1="0" y1="48" x2="86" y2="48"/><line x1="38" y1="82" x2="120" y2="82"/><line x1="86" y1="28" x2="120" y2="28"/></g></svg>`;
+function chartHTML(c){const max=Math.max(...c.ser.flatMap(s=>s.v));
+  return `<div><div class="chart">${c.cats.map((cat,i)=>`<div class="grp"><div class="cols">${c.ser.map(s=>`<div class="col">${('<i style="background:'+s.c+'"></i>').repeat(s.v[i])}</div>`).join('')}</div><div class="clab">${esc(cat)}</div></div>`).join('')}</div><div class="leg">${c.ser.map(s=>`<span><b style="background:${s.c}"></b>${esc(s.n)}</span>`).join('')}</div></div>`}
+function art(k){if(!k)return'';if(k==='@mondrian')return MOND;if(k==='@chart')return chartHTML(CH1);
+  let m=k.match(/^@shape\((\w+)\)$/);if(m)return shape(m[1]);m=k.match(/^@grid\((\d+),(\d+)\)$/);if(m)return grid(+m[1],+m[2]);m=k.match(/^@pie\(([\d.]+)\)$/);if(m)return pie(+m[1]);return''}
+
+/* ================= CONTEÚDO (4º ano, caps. 11 e 12) =================
+   t: mc (o[0] = certa) · tf (a = true/false) · num (a = número digitado)
+   extras: svg (figura), chart (gráfico), pie (fração do círculo) */
+const CH1={cats:['Separar o lixo','Plantar árvores','Cuidar da água'],ser:[{n:'Feminino',c:'#e03131',v:[8,6,4]},{n:'Masculino',c:'#f2c200',v:[5,4,4]}]};
+const UNITS=[
+{id:'mult',ic:'🔢',nm:'Múltiplos e sequências',sb:'Dobros, triplos, quíntuplos e o truque do 3',color:'#e8590c',
+video:[
+{em:'♾️',a:'a-spin',big:'Sequências sem fim',sub:'Quando algo não tem fim, dizemos que é INFINITO',say:'Oi, Lorenzo! Bora correr pela Matemática? Primeira palavra: infinito. Quando alguma coisa não tem fim, dizemos que ela é infinita, como a sequência dos números.'},
+{em:'3️⃣ 6️⃣ 9️⃣',a:'a-bounce',big:'3, 6, 9, 12, 15...',sub:'Triplos = múltiplos de 3',say:'Os triplos são os múltiplos de três: três, seis, nove, doze, quinze. Cada número vem da tabuada do três: um vezes três, dois vezes três, três vezes três. É só ir somando três.'},
+{em:'🕵️',a:'a-wob',big:'Truque: some os algarismos',sub:'312 → 3 + 1 + 2 = 6 → é múltiplo de 3!',say:'Agora um truque de detetive! Para saber se um número é múltiplo de três, some os algarismos dele. Trezentos e doze: três, mais um, mais dois, dá seis. Seis é múltiplo de três, então trezentos e doze também é!'},
+{em:'❌',a:'a-pop',big:'137 → 1 + 3 + 7 = 11',sub:'11 não é múltiplo de 3 → 137 também não',say:'E o cento e trinta e sete? Um, mais três, mais sete, dá onze. Onze não está na tabuada do três. Então cento e trinta e sete não é múltiplo de três.'},
+{em:'2️⃣ 4️⃣ 5️⃣',a:'a-bounce',big:'Dobros, quádruplos e quíntuplos',sub:'Múltiplos de 2 · de 4 · de 5',say:'Também tem os dobros, múltiplos de dois: dois, quatro, seis. Os quádruplos, múltiplos de quatro: quatro, oito, doze. E os quíntuplos, múltiplos de cinco: cinco, dez, quinze. O primeiro é sempre o próprio número.'},
+{em:'🖐️',a:'a-wob',big:'Múltiplos de 5 terminam em 0 ou 5',sub:'45, 50, 55, 60, 65...',say:'Guarde esta: todo múltiplo de cinco termina em zero ou em cinco. Por isso, se um quadrinho está borrado entre cinquenta e cinco e sessenta e cinco, o número escondido é sessenta. Não pode ser sessenta e nove!'},
+{em:'⚠️',a:'a-pop',big:'Cuidado com a pegadinha!',sub:'14 termina em 4, mas NÃO é múltiplo de 4',say:'Cuidado com a pegadinha: nem todo número terminado em quatro é múltiplo de quatro. Catorze termina em quatro, mas não está na tabuada do quatro. E os dobros são sempre pares: não existe número ímpar na sequência dos múltiplos de dois.'}
+],
+pool:[
+{t:'mc',q:'Quando alguma coisa não tem fim, dizemos que ela é:',o:['infinita','finita','exata','par'],e:'Infinito é o que não tem fim, como a sequência dos números.'},
+{t:'mc',q:'Qual sequência mostra os triplos (múltiplos de 3)?',o:['3, 6, 9, 12, 15','3, 5, 7, 9, 11','2, 4, 6, 8, 10','1, 3, 6, 10, 15'],e:'Triplos: vamos somando 3. 1 × 3, 2 × 3, 3 × 3...'},
+{t:'mc',q:'Para saber se 312 é múltiplo de 3, somamos os algarismos. Quanto dá 3 + 1 + 2?',o:['6','5','9','312'],e:'Dá 6. Como 6 é múltiplo de 3, o 312 também é.'},
+{t:'tf',q:'137 é múltiplo de 3.',a:false,e:'1 + 3 + 7 = 11, e 11 não é múltiplo de 3. Então 137 também não é.'},
+{t:'tf',q:'138 é múltiplo de 3.',a:true,e:'1 + 3 + 8 = 12, e 12 está na tabuada do 3. De fato, 46 × 3 = 138.'},
+{t:'mc',q:'Qual destes números é múltiplo de 3?',o:['111','110','113','100'],e:'1 + 1 + 1 = 3, então 111 é múltiplo de 3.'},
+{t:'num',q:'16 × 3 = ?',a:'48',e:'16 × 3 = 48.'},
+{t:'num',q:'? × 3 = 75',a:'25',e:'25 × 3 = 75.'},
+{t:'num',q:'11 × 3 = ?',a:'33',e:'11 × 3 = 33.'},
+{t:'mc',q:'Quais são os primeiros múltiplos de 4?',o:['4, 8, 12, 16, 20','4, 6, 8, 10, 12','1, 4, 9, 16, 25','4, 14, 24, 34, 44'],e:'Múltiplos de 4: vamos somando 4.'},
+{t:'mc',q:'Múltiplos de 5: 45, 50, 55, ▒, 65. Qual número está escondido?',o:['60','69','58','64'],e:'Todo múltiplo de 5 termina em 0 ou 5. Entre 55 e 65 vem o 60.'},
+{t:'tf',q:'Todos os números terminados em 4 são múltiplos de 4.',a:false,e:'Falso! 14 e 34 terminam em 4, mas não são múltiplos de 4.'},
+{t:'tf',q:'Todos os números terminados em 5 são múltiplos de 5.',a:true,e:'Verdadeiro. Os múltiplos de 5 terminam em 0 ou 5.'},
+{t:'tf',q:'Não há nenhum número ímpar na sequência dos dobros.',a:true,e:'Verdadeiro. Múltiplos de 2 são sempre pares.'},
+{t:'tf',q:'Todos os números múltiplos de 3 são ímpares.',a:false,e:'Falso. 6, 12 e 18 são múltiplos de 3 e são pares.'},
+{t:'mc',q:'A sequência dos triplos tem fim?',o:['Não, ela é infinita','Sim, termina no 30','Sim, termina no 100','Sim, termina no 999'],e:'Sempre dá para somar mais 3. Ela é infinita.'},
+{t:'num',q:'Qual é o 12º número da sequência dos múltiplos de 5?',a:'60',e:'12 × 5 = 60.'}
+]},
+{id:'tab',ic:'✖️',nm:'Tabuadas e truques',sb:'Decompor, truque do 9, par e ímpar',color:'#c2255c',
+video:[
+{em:'📋',a:'a-bounce',big:'Tabuada = tabela de multiplicações',sub:'No seu livro vai até o 12!',say:'Tabuada é a tabela com os resultados das multiplicações. Normalmente vai até o dez, mas no seu livro vai até o doze. Saber de cor ajuda muito. E quando esquecer, tem truque!'},
+{em:'🧠',a:'a-wob',big:'6 × 9 = 3 × 9 + 3 × 9',sub:'27 + 27 = 54',say:'A Alessandra sempre esquece quanto é seis vezes nove. Mas ela sabe três vezes nove, que é vinte e sete. Seis é três mais três. Então seis vezes nove é vinte e sete mais vinte e sete, que dá cinquenta e quatro.'},
+{em:'🧩',a:'a-pop',big:'7 × 8 = 3 × 8 + 4 × 8',sub:'24 + 32 = 56',say:'E sete vezes oito? Quebre o sete em três mais quatro. Três vezes oito, vinte e quatro. Quatro vezes oito, trinta e dois. Vinte e quatro mais trinta e dois, cinquenta e seis. Isso se chama decompor a multiplicação.'},
+{em:'🔀',a:'a-bounce',big:'5 × 7 + 4 × 7 = 9 × 7',sub:'35 + 28 = 63',say:'Também funciona ao contrário. Cinco vezes sete, mais quatro vezes sete, é o mesmo que nove vezes sete: trinta e cinco mais vinte e oito, sessenta e três.'},
+{em:'9️⃣',a:'a-spin',big:'Truque da tabuada do 9',sub:'09 · 18 · 27 · 36 · 45 · 54 · 63 · 72 · 81 · 90',say:'Agora o truque do nove! Escreva os números de zero a nove, descendo. Depois escreva de novo de zero a nove, subindo, do lado. Fica: zero nove, um oito, dois sete, três seis, até nove zero. E repare: somando os dois algarismos, dá sempre nove!'},
+{em:'⚖️',a:'a-wob',big:'Par e ímpar nas tabuadas',sub:'Do 2: só pares · do 3: ímpar, par, ímpar, par',say:'Na tabuada do dois, todos os resultados são pares. Na tabuada do três, eles vão alternando: três é ímpar, seis é par, nove é ímpar, doze é par.'},
+{em:'6️⃣ ➡️ 3️⃣',a:'a-pop',big:'Múltiplos de 6 estão na tabuada do 3',sub:'Mas nem todo múltiplo de 3 está na do 6!',say:'Todo múltiplo de seis aparece na tabuada do três, porque seis é duas vezes três. Mas o contrário não vale: nove é múltiplo de três e não está na tabuada do seis.'}
+],
+pool:[
+{t:'num',q:'6 × 9 = ?',a:'54',e:'6 × 9 = 3 × 9 + 3 × 9 = 27 + 27 = 54.'},
+{t:'num',q:'7 × 8 = ?',a:'56',e:'7 × 8 = 3 × 8 + 4 × 8 = 24 + 32 = 56.'},
+{t:'num',q:'9 × 7 = ?',a:'63',e:'9 × 7 = 63. No truque do 9: 6 e 3.'},
+{t:'num',q:'12 × 4 = ?',a:'48',e:'12 × 4 = 48.'},
+{t:'num',q:'9 × 9 = ?',a:'81',e:'9 × 9 = 81.'},
+{t:'num',q:'12 × 5 = ?',a:'60',e:'12 × 5 = 60.'},
+{t:'mc',q:'A Alessandra esqueceu 6 × 9, mas sabe que 3 × 9 = 27. Como ela descobre?',o:['27 + 27 = 54','27 + 9 = 36','27 − 9 = 18','27 × 27'],e:'6 = 3 + 3, então 6 × 9 = 27 + 27 = 54.'},
+{t:'mc',q:'Qual decomposição dá o resultado de 7 × 8?',o:['3 × 8 + 4 × 8','3 × 8 + 3 × 8','2 × 8 + 4 × 8','7 + 8'],e:'7 = 3 + 4. Então 24 + 32 = 56.'},
+{t:'mc',q:'5 × 7 + 4 × 7 é igual a:',o:['9 × 7 = 63','5 × 4 = 20','20 × 7','9 × 14'],e:'5 + 4 = 9. Então 35 + 28 = 63 = 9 × 7.'},
+{t:'mc',q:'3 × 6 + 3 × 6 + 2 × 6 é igual a:',o:['8 × 6 = 48','6 × 6 = 36','3 × 6 = 18','9 × 6 = 54'],e:'3 + 3 + 2 = 8. Então 18 + 18 + 12 = 48 = 8 × 6.'},
+{t:'mc',q:'No truque do 9, qual é o resultado de 8 × 9?',o:['72','81','63','89'],e:'8 × 9 = 72. 7 + 2 = 9!'},
+{t:'mc',q:'Somando os algarismos dos resultados da tabuada do 9 (como 7 + 2 em 72), sempre dá:',o:['9','10','7','18'],e:'Sempre 9: 1 + 8, 2 + 7, 3 + 6...'},
+{t:'tf',q:'Na tabuada do 2, não há nenhum produto ímpar.',a:true,e:'Verdadeiro. Todos os resultados da tabuada do 2 são pares.'},
+{t:'tf',q:'Na tabuada do 3, os resultados são alternadamente ímpar, par, ímpar, par.',a:true,e:'Verdadeiro: 3, 6, 9, 12...'},
+{t:'tf',q:'Os múltiplos de 6 aparecem na tabuada do 3.',a:true,e:'Verdadeiro. 6 = 2 × 3, então 6, 12, 18 também estão na do 3.'},
+{t:'tf',q:'Todos os múltiplos de 3 aparecem na tabuada do 6.',a:false,e:'Falso. 9 e 15 são múltiplos de 3 e não estão na tabuada do 6.'}
+]},
+{id:'oper',ic:'🔄',nm:'Multiplicação e divisão',sb:'Operações inversas e propriedade comutativa',color:'#7048e8',
+video:[
+{em:'🤝',a:'a-bounce',big:'Operações inversas',sub:'6 × 9 = 54 → 54 ÷ 6 = 9 e 54 ÷ 9 = 6',say:'Multiplicação e divisão exata são operações inversas: uma desfaz a outra. Seis vezes nove dá cinquenta e quatro. Então cinquenta e quatro dividido por seis dá nove, e cinquenta e quatro dividido por nove dá seis.'},
+{em:'🏷️',a:'a-wob',big:'fator × fator = produto',sub:'12 × 27 = 324',say:'Na multiplicação, os números que multiplicamos se chamam fatores, e o resultado se chama produto. Em doze vezes vinte e sete, o doze e o vinte e sete são fatores. O resultado, trezentos e vinte e quatro, é o produto.'},
+{em:'🏷️',a:'a-pop',big:'dividendo ÷ divisor = quociente',sub:'324 ÷ 12 = 27 · o que sobra é o resto',say:'Na divisão, o número que vamos dividir é o dividendo. O número que divide é o divisor. O resultado é o quociente. E o que sobra é o resto. Na divisão exata, o resto é zero.'},
+{em:'🔗',a:'a-bounce',big:'O produto vira dividendo',sub:'Os fatores viram divisor e quociente',say:'Repare: o produto da multiplicação vira o dividendo da divisão. E os fatores viram o divisor e o quociente. Quatro vezes duzentos e vinte e cinco dá novecentos. Então novecentos dividido por quatro dá duzentos e vinte e cinco.'},
+{em:'🔁',a:'a-spin',big:'Propriedade comutativa',sub:'2 × 3 = 3 × 2 · a ordem dos fatores não muda o produto',say:'Agora a propriedade comutativa. Na multiplicação, podemos trocar a ordem dos fatores sem mudar o produto. Dois vezes três dá seis, e três vezes dois também dá seis. A adição também tem essa propriedade: quatro mais um é igual a um mais quatro.'},
+{em:'🚆',a:'a-drive',big:'Vale com 3 fatores também!',sub:'10 × 8 × 3 = 8 × 3 × 10 = 240',say:'Vale até com mais de dois fatores. Dez vezes oito vezes três dá duzentos e quarenta. E oito vezes três vezes dez também dá duzentos e quarenta. Não importa a ordem: o resultado é sempre o mesmo.'},
+{em:'⚠️',a:'a-pop',big:'Quando NÃO dá para usar',sub:'18 × 6 e 9 × 12: fatores diferentes, faça a conta!',say:'Atenção: a comutativa só serve quando os fatores são os mesmos. Dezoito vezes seis e nove vezes doze têm fatores diferentes, então faça a conta: os dois dão cento e oito. E na divisão a ordem importa!'}
+],
+pool:[
+{t:'mc',q:'Se 6 × 9 = 54, qual divisão está correta?',o:['54 ÷ 6 = 9','54 ÷ 9 = 9','9 ÷ 54 = 6','54 ÷ 6 = 6'],e:'Multiplicação e divisão são inversas: 54 ÷ 6 = 9 e 54 ÷ 9 = 6.'},
+{t:'mc',q:'Em 12 × 27 = 324, como se chama o 324?',o:['produto','fator','dividendo','resto'],e:'O resultado da multiplicação é o produto.'},
+{t:'mc',q:'Em 12 × 27 = 324, como se chamam o 12 e o 27?',o:['fatores','produtos','divisores','quocientes'],e:'Os números que multiplicamos são os fatores.'},
+{t:'mc',q:'Em 324 ÷ 12 = 27, o número 12 é o:',o:['divisor','dividendo','quociente','produto'],e:'O número que divide é o divisor.'},
+{t:'mc',q:'Em 324 ÷ 12 = 27, o número 27 é o:',o:['quociente','divisor','dividendo','fator'],e:'O resultado da divisão é o quociente.'},
+{t:'mc',q:'Em 324 ÷ 12 = 27, o número 324 é o:',o:['dividendo','divisor','quociente','resto'],e:'O número que vamos dividir é o dividendo.'},
+{t:'num',q:'8 × 5 = 40. Então 40 ÷ 5 = ?',a:'8',e:'40 ÷ 5 = 8 e 40 ÷ 8 = 5.'},
+{t:'num',q:'4 × 225 = 900. Então 900 ÷ 4 = ?',a:'225',e:'900 ÷ 4 = 225 e 900 ÷ 225 = 4.'},
+{t:'mc',q:'Qual multiplicação corresponde a 381 ÷ 3 = 127?',o:['3 × 127 = 381','381 × 3 = 127','127 ÷ 3 = 381','3 + 127 = 381'],e:'Divisor × quociente = dividendo: 3 × 127 = 381.'},
+{t:'mc',q:'O que diz a propriedade comutativa da multiplicação?',o:['Trocar a ordem dos fatores não muda o produto','Trocar a ordem muda o resultado','Ela só vale para a divisão','Ela só vale com 2 fatores'],e:'2 × 3 = 3 × 2. A ordem não muda o produto.'},
+{t:'num',q:'34 × 19 = 646. Então 19 × 34 = ?',a:'646',e:'Propriedade comutativa: o produto é o mesmo, 646.'},
+{t:'num',q:'14 × 65 = 910. Então 65 × ? = 910',a:'14',e:'Propriedade comutativa: 65 × 14 = 910.'},
+{t:'tf',q:'A propriedade comutativa vale com mais de dois fatores: 10 × 8 × 3 = 8 × 3 × 10.',a:true,e:'Verdadeiro. Os dois dão 240.'},
+{t:'mc',q:'Augusto tem 56 prateleiras com 85 livros. José tem 85 prateleiras com 56 livros. Quem tem menos livros?',o:['Os dois têm a mesma quantidade','Augusto','José','Não dá para saber'],e:'Comutativa: 56 × 85 = 85 × 56.'},
+{t:'mc',q:'Valério fez 18 caixas com 6 bombons. Vera fez 9 caixas com 12 bombons. Quem fez mais?',o:['Os dois fizeram 108','Valério','Vera','Valério fez o dobro'],e:'Fatores diferentes, então faça a conta: 18 × 6 = 108 e 9 × 12 = 108.'},
+{t:'mc',q:'Mariana correu 7 080 metros por dia. Nicole correu 8 070 metros por dia. Quem correu mais?',o:['Nicole','Mariana','As duas igual','Nenhuma das duas'],e:'Aqui não tem comutativa: 8 070 é maior que 7 080.'},
+{t:'num',q:'Regina tem 4 camadas, cada uma com 6 filas de 7 caixas de bombons. Quantas caixas? (4 × 6 × 7)',a:'168',e:'4 × 6 × 7 = 168. Em qualquer ordem dá 168.'},
+{t:'mc',q:'A operação inversa de 3 874 + 2 958 = 6 832 é:',o:['6 832 − 3 874 = 2 958','6 832 × 2 958','6 832 ÷ 3 874','3 874 + 6 832'],e:'A inversa da adição é a subtração.'},
+{t:'tf',q:'Na divisão também podemos trocar a ordem: 40 ÷ 8 é igual a 8 ÷ 40.',a:false,e:'Falso. A propriedade comutativa vale para a multiplicação e a adição, não para a divisão.'}
+]},
+{id:'ret',ic:'⬛',nm:'Perímetro e área',sb:'Retângulos montados com as tiras',color:'#0ca678',
+video:[
+{em:'🏁',a:'a-drive',big:'Perímetro = contorno',sub:'Somamos todos os lados',say:'Perímetro é a medida do contorno de uma figura. Para achar, somamos todos os lados. É como dar uma volta completa de kart em volta da pista!'},
+{html:'@grid(5,7)',big:'10 cm por 14 cm',sub:'10 + 14 + 10 + 14 = 48 cm',say:'Um retângulo de dez centímetros por catorze centímetros. O perímetro é dez, mais catorze, mais dez, mais catorze: quarenta e oito centímetros. Ou duas vezes dez, mais duas vezes catorze.'},
+{em:'🟩',a:'a-pop',big:'Área = quadradinhos dentro',sub:'No retângulo: base × altura',say:'Área é o espaço dentro da figura. Contamos quantos quadradinhos cabem dentro. No retângulo é mais rápido multiplicar: dez vezes catorze, cento e quarenta quadradinhos. Cada quadradinho de um centímetro é um centímetro quadrado.'},
+{em:'🅰️ 🅱️ ©️',a:'a-bounce',big:'Mesmo perímetro: 60 cm',sub:'A: 8 × 22 · B: 10 × 20 · C: 12 × 18',say:'Com as mesmas tiras, o livro montou três retângulos diferentes: oito por vinte e dois, dez por vinte, e doze por dezoito. Todos têm perímetro de sessenta centímetros, porque usamos todas as tiras em cada um.'},
+{em:'📐',a:'a-wob',big:'Mas a área muda!',sub:'A = 176 · B = 200 · C = 216 cm²',say:'Mas a área muda! Oito vezes vinte e dois, cento e setenta e seis. Dez vezes vinte, duzentos. Doze vezes dezoito, duzentos e dezesseis centímetros quadrados. O de maior área é o C, que tem os lados mais parecidos. A diferença entre os lados dele é de seis centímetros.'},
+{em:'🟦',a:'a-pop',big:'Quadrado: 4 lados iguais',sub:'Precisa de tiras com a mesma medida',say:'E o quadrado? Ele tem os quatro lados com a mesma medida. Só dá para montar um quadrado se conseguir a mesma medida nos quatro lados. E lembre: não vale dobrar as tiras nem colocar uma em cima da outra.'}
+],
+pool:[
+{t:'mc',q:'O que é o perímetro de uma figura?',o:['A medida do contorno','O espaço dentro dela','O número de lados','O lado maior'],e:'Perímetro é o contorno: somamos todos os lados.'},
+{t:'mc',q:'O que é a área de uma figura?',o:['O espaço dentro dela (os quadradinhos)','A soma dos lados','O contorno','O lado maior'],e:'Área é quantos quadradinhos cabem dentro.'},
+{t:'num',q:'Perímetro de um retângulo de 8 cm por 22 cm? (em cm)',a:'60',e:'8 + 22 + 8 + 22 = 60 cm. Ou 2 × 8 + 2 × 22 = 16 + 44 = 60.'},
+{t:'num',q:'Perímetro de um retângulo de 10 cm por 20 cm? (em cm)',a:'60',e:'2 × 10 + 2 × 20 = 20 + 40 = 60 cm.'},
+{t:'num',q:'Área de um retângulo de 8 cm por 22 cm? (em cm²)',a:'176',e:'8 × 22 = 176 cm².'},
+{t:'num',q:'Área de um retângulo de 10 cm por 20 cm? (em cm²)',a:'200',e:'10 × 20 = 200 cm².'},
+{t:'num',q:'Área de um retângulo de 12 cm por 18 cm? (em cm²)',a:'216',e:'12 × 18 = 216 cm².'},
+{t:'mc',q:'Os retângulos 8 × 22, 10 × 20 e 12 × 18 têm o mesmo perímetro. Por quê?',o:['Porque todos usam as mesmas tiras','Porque têm a mesma área','Porque são quadrados','Porque têm todos os lados iguais'],e:'Todos usam todas as tiras no contorno, então o perímetro é 60 cm em todos.'},
+{t:'mc',q:'Qual destes retângulos tem a maior área?',o:['12 cm × 18 cm','8 cm × 22 cm','10 cm × 20 cm','Todos têm a mesma'],e:'12 × 18 = 216, a maior. Os lados mais parecidos dão mais área.'},
+{t:'num',svg:'@grid(5,3)',q:'Cada quadradinho tem 1 cm de lado. Qual é a área deste retângulo? (em cm²)',a:'15',e:'5 × 3 = 15 quadradinhos = 15 cm².'},
+{t:'num',svg:'@grid(4,4)',q:'Cada quadradinho tem 1 cm de lado. Qual é o perímetro deste quadrado? (em cm)',a:'16',e:'4 + 4 + 4 + 4 = 16 cm.'},
+{t:'num',svg:'@grid(6,2)',q:'Cada quadradinho tem 1 cm de lado. Qual é o perímetro deste retângulo? (em cm)',a:'16',e:'6 + 2 + 6 + 2 = 16 cm.'},
+{t:'tf',q:'Dois retângulos com o mesmo perímetro sempre têm a mesma área.',a:false,e:'Falso! 8 × 22 e 12 × 18 têm perímetro 60, mas áreas 176 e 216.'},
+{t:'num',q:'Perímetro de um quadrado com lado de 5 cm? (em cm)',a:'20',e:'4 lados iguais: 4 × 5 = 20 cm.'},
+{t:'num',q:'Área de um quadrado com lado de 6 cm? (em cm²)',a:'36',e:'6 × 6 = 36 cm².'},
+{t:'mc',q:'Qual é a diferença entre os lados do retângulo de 12 cm por 18 cm?',o:['6 cm','30 cm','216 cm','12 cm'],e:'18 − 12 = 6 cm.'}
+]},
+{id:'quad',ic:'🔷',nm:'Quadriláteros',sb:'Trapézio, paralelogramo, losango, pipa e ponta de flecha',color:'#1c7ed6',
+video:[
+{html:'@mondrian',big:'Piet Mondrian',sub:'Pintor holandês · 1872 a 1944',say:'O pintor holandês Piet Mondrian fazia quadros só com linhas retas, horizontais e verticais, usando vermelho, amarelo, azul, preto e branco. Nos quadros dele aparecem muitos quadrados e retângulos. Ele nasceu em mil oitocentos e setenta e dois, no século dezenove, e morreu em mil novecentos e quarenta e quatro, com setenta e dois anos.'},
+{html:'@shape(retangulo)',big:'Quadrilátero = 4 lados',sub:'Quadrado e retângulo têm ângulos retos',say:'Quadrilátero é toda figura com quatro lados. O quadrado e o retângulo têm quatro ângulos retos, aqueles cantinhos certinhos. Mas existem outros quadriláteros, desenhados com linhas inclinadas.'},
+{html:'@shape(trapezio)',big:'Trapézio',sub:'Apenas UM par de lados paralelos',say:'O trapézio tem apenas dois lados paralelos. Lados paralelos seguem um ao lado do outro e nunca se encontram, como os trilhos do trem.'},
+{html:'@shape(paralelogramo)',big:'Paralelogramo',sub:'DOIS pares de lados paralelos',say:'O paralelogramo tem dois pares de lados paralelos. Ele parece um retângulo empurrado de lado.'},
+{html:'@shape(losango)',big:'Losango',sub:'Todos os lados com a mesma medida',say:'O losango tem todos os lados com a mesma medida. Ele parece um quadrado girado, em pé na pontinha.'},
+{html:'@shape(pipa)',big:'Pipa',sub:'Sem lados paralelos · lembra uma pipa',say:'A pipa não tem lados paralelos. Os dois lados de cima têm a mesma medida, e os dois de baixo também. Ela lembra uma pipa de verdade!'},
+{html:'@shape(flecha)',big:'Ponta de flecha',sub:'Sem lados paralelos · lembra a ponta de uma flecha',say:'A ponta de flecha também não tem lados paralelos, e os lados iguais vêm em pares. Ela tem um bico virado para dentro e lembra a ponta de uma flecha.'},
+{em:'✂️',a:'a-wob',big:'Dobradura',sub:'Corte no canto → losango · distâncias iguais → quadrado',say:'Na dobradura, dobramos o papel duas vezes e cortamos o canto. Desdobrando, os quatro lados ficam iguais, como num losango. E se marcarmos distâncias iguais a partir do canto reto antes de cortar, sai um quadrado!'}
+],
+pool:[
+{t:'mc',svg:'@shape(trapezio)',q:'Qual é o nome desta figura?',o:['Trapézio','Paralelogramo','Losango','Pipa'],e:'Trapézio: apenas dois lados paralelos (em cima e embaixo).'},
+{t:'mc',svg:'@shape(paralelogramo)',q:'Qual é o nome desta figura?',o:['Paralelogramo','Trapézio','Pipa','Ponta de flecha'],e:'Paralelogramo: dois pares de lados paralelos.'},
+{t:'mc',svg:'@shape(losango)',q:'Qual é o nome desta figura?',o:['Losango','Pipa','Trapézio','Ponta de flecha'],e:'Losango: todos os lados com a mesma medida.'},
+{t:'mc',svg:'@shape(pipa)',q:'Qual é o nome desta figura?',o:['Pipa','Losango','Ponta de flecha','Trapézio'],e:'Pipa: sem lados paralelos, lembra uma pipa.'},
+{t:'mc',svg:'@shape(flecha)',q:'Qual é o nome desta figura?',o:['Ponta de flecha','Pipa','Trapézio','Paralelogramo'],e:'Ponta de flecha: sem lados paralelos, com o bico para dentro.'},
+{t:'mc',q:'Qual quadrilátero tem apenas dois lados paralelos?',o:['Trapézio','Paralelogramo','Losango','Retângulo'],e:'O trapézio tem só um par de lados paralelos.'},
+{t:'mc',q:'Qual quadrilátero tem dois pares de lados paralelos e parece um retângulo empurrado de lado?',o:['Paralelogramo','Trapézio','Pipa','Ponta de flecha'],e:'É o paralelogramo.'},
+{t:'mc',q:'Qual quadrilátero tem todos os lados com a mesma medida e parece um quadrado em pé na ponta?',o:['Losango','Trapézio','Pipa','Paralelogramo'],e:'É o losango.'},
+{t:'tf',q:'Trapézios não têm lados paralelos.',a:false,e:'Falso. O trapézio tem dois lados paralelos.'},
+{t:'tf',q:'O paralelogramo tem dois pares de lados paralelos.',a:true,e:'Verdadeiro.'},
+{t:'tf',q:'Retângulos e losangos têm todos os lados de mesma medida.',a:false,e:'Falso. O losango tem, mas o retângulo não: só os lados opostos são iguais.'},
+{t:'tf',q:'A pipa e a ponta de flecha não têm lados paralelos.',a:true,e:'Verdadeiro.'},
+{t:'mc',q:'Quantos lados tem um quadrilátero?',o:['4','3','5','6'],e:'Quadri = quatro. Quatro lados.'},
+{t:'mc',q:'Mondrian nasceu em 1872. Em que século ele nasceu?',o:['Século XIX (19)','Século XVIII (18)','Século XX (20)','Século XXI (21)'],e:'Os anos de 1801 a 1900 são o século 19.'},
+{t:'num',q:'Mondrian nasceu em 1872 e morreu em 1944. Quantos anos ele tinha? (1944 − 1872)',a:'72',e:'1944 − 1872 = 72 anos.'},
+{t:'mc',q:'Quais figuras planas aparecem nos quadros de Mondrian?',o:['Quadrados e retângulos','Círculos e triângulos','Pipas e losangos','Estrelas'],e:'Ele usava só linhas horizontais e verticais: quadrados e retângulos.'},
+{t:'mc',q:'Papel dobrado 2 vezes, marcando distâncias IGUAIS a partir do canto reto e cortando. Que figura sai ao desdobrar?',o:['Quadrado','Triângulo','Pipa','Trapézio'],e:'Com distâncias iguais, sai um quadrado.'},
+{t:'mc',q:'Papel dobrado 2 vezes e cortado com uma linha qualquer no canto. Que figura sai ao desdobrar?',o:['Losango','Trapézio','Círculo','Ponta de flecha'],e:'Os quatro lados ficam iguais: é um losango. Com distâncias iguais vira quadrado.'}
+]},
+{id:'resto',ic:'➗',nm:'Divisão com resto',sb:'O resto é sempre menor que o divisor',color:'#f08c00',
+video:[
+{em:'🍬',a:'a-bounce',big:'Divisão não exata',sub:'O que sobra é o RESTO',say:'Nem toda divisão é exata. Quando sobra alguma coisa, essa sobra se chama resto. Dezessete balas divididas para três crianças: cada uma ganha cinco, e sobram duas. Duas é o resto.'},
+{em:'3️⃣',a:'a-pop',big:'15 ÷ 3 · 16 ÷ 3 · 17 ÷ 3 · 18 ÷ 3',sub:'restos: 0 · 1 · 2 · 0',say:'Veja a sequência dividindo por três. Quinze dividido por três, resto zero. Dezesseis, resto um. Dezessete, resto dois. Dezoito: o quociente vira seis e o resto volta a ser zero!'},
+{em:'👑',a:'a-wob',big:'Regra de ouro',sub:'O resto é SEMPRE menor que o divisor',say:'Regra de ouro: o resto é sempre menor que o divisor. Dividindo por dois, o resto só pode ser zero ou um. Por três: zero, um ou dois. Por quatro: zero, um, dois ou três. Por cinco: de zero a quatro. O resto nunca pode ser igual ao divisor.'},
+{em:'🧩',a:'a-bounce',big:'23 ÷ 5 = 4, resto 3',sub:'divisor × quociente + resto = dividendo · 5 × 4 + 3 = 23',say:'Para escrever a divisão como uma conta de vezes, usamos esta expressão: divisor vezes quociente, mais o resto, é igual ao dividendo. Vinte e três dividido por cinco dá quatro e sobram três. Então cinco vezes quatro, mais três, é igual a vinte e três.'},
+{em:'🧮',a:'a-pop',big:'Resto na calculadora',sub:'30 ÷ 4 = 7,5 → 7 × 4 = 28 → 30 − 28 = 2',say:'Na calculadora, quando aparece vírgula, a divisão não é exata. Para achar o resto: pegue só a parte antes da vírgula, que é sete. Multiplique pelo divisor: sete vezes quatro, vinte e oito. Tire do dividendo: trinta menos vinte e oito, dois. O resto é dois!'},
+{em:'➕5️⃣',a:'a-bounce',big:'6, 11, 16, 21, 26...',sub:'Divididos por 5 deixam resto 1 · soma 5 a cada vez',say:'E tem sequências com resto. Seis, onze, dezesseis, vinte e um: todos divididos por cinco deixam resto um. A cada número somamos cinco, que é o divisor. Por isso quarenta e um, quarenta e seis e cinquenta e um também deixam resto um.'}
+],
+pool:[
+{t:'mc',q:'Qual pode ser o resto de uma divisão por 3?',o:['0, 1 ou 2','0, 1, 2 ou 3','Só 0','1, 2, 3 ou 4'],e:'O resto é sempre menor que o divisor.'},
+{t:'mc',q:'Dá para sobrar resto 2 numa divisão por 2?',o:['Não, o resto tem que ser menor que 2','Sim, sempre','Só se o número for par','Só na calculadora'],e:'Por 2, o resto só pode ser 0 ou 1.'},
+{t:'tf',q:'Em uma divisão, o resto pode ser igual ao divisor.',a:false,e:'Falso. O resto é sempre menor que o divisor.'},
+{t:'tf',q:'Numa divisão por 4, podemos ter resto 4.',a:false,e:'Falso. Por 4, os restos são 0, 1, 2 ou 3.'},
+{t:'num',q:'17 ÷ 3 dá 5. Qual é o resto?',a:'2',e:'3 × 5 = 15. 17 − 15 = 2.'},
+{t:'num',q:'34 ÷ 4 dá 8. Qual é o resto?',a:'2',e:'4 × 8 = 32. 34 − 32 = 2.'},
+{t:'num',q:'35 ÷ 5 = ?',a:'7',e:'35 ÷ 5 = 7, resto 0. Divisão exata.'},
+{t:'mc',q:'Como escrever 23 ÷ 5 = 4, resto 3, numa expressão?',o:['5 × 4 + 3 = 23','5 + 4 × 3 = 23','23 × 5 + 4 = 3','4 × 3 + 5 = 23'],e:'Divisor × quociente + resto = dividendo.'},
+{t:'mc',q:'Qual expressão representa 94 ÷ 7 = 13, resto 3?',o:['7 × 13 + 3 = 94','7 × 3 + 13 = 94','94 × 7 + 13 = 3','13 + 7 + 3 = 94'],e:'7 × 13 = 91. 91 + 3 = 94.'},
+{t:'num',q:'29 ÷ 3 dá 9. Complete: 3 × 9 + ? = 29',a:'2',e:'3 × 9 = 27. 27 + 2 = 29.'},
+{t:'num',q:'Na calculadora, 30 ÷ 4 = 7,5. Qual é o resto?',a:'2',e:'7 × 4 = 28. 30 − 28 = 2.'},
+{t:'num',q:'Na calculadora, 78 ÷ 5 = 15,6. Qual é o resto?',a:'3',e:'15 × 5 = 75. 78 − 75 = 3.'},
+{t:'num',q:'Na calculadora, 196 ÷ 6 = 32,666... Qual é o resto?',a:'4',e:'32 × 6 = 192. 196 − 192 = 4.'},
+{t:'num',q:'Na calculadora, 157 ÷ 3 = 52,333... Qual é o resto?',a:'1',e:'52 × 3 = 156. 157 − 156 = 1.'},
+{t:'mc',q:'Qual é o resto de 41 ÷ 5, de 46 ÷ 5 e de 51 ÷ 5?',o:['1 em todas','1, 2 e 3','0 em todas','5 em todas'],e:'Somando 5 de cada vez, o resto continua 1.'},
+{t:'mc',q:'Na sequência 14, 17, 20, 23, 26, 29, quanto somamos de um número para o outro?',o:['3','2','4','5'],e:'Soma 3. Divididos por 3, todos deixam resto 2.'},
+{t:'num',q:'Sequência: 13, 20, 27, 34, 41, 48... Qual é o próximo número?',a:'55',e:'Soma 7: 48 + 7 = 55. Depois vem 62.'},
+{t:'mc',q:'Numa divisão na calculadora, o que quer dizer aparecer um número com vírgula?',o:['Que a divisão não é exata','Que deu erro','Que o resto é zero','Que a conta era de vezes'],e:'Tem resto! A calculadora só não mostra qual.'},
+{t:'num',q:'18 dividido por 7 dá 2. Qual é o resto? (18 = 7 × 2 + ?)',a:'4',e:'7 × 2 = 14. 18 − 14 = 4.'}
+]},
+{id:'prob',ic:'🧩',nm:'Problemas de repartir',sb:'Latinhas, balas, bonecas, armário e tábuas',color:'#5c940d',
+video:[
+{em:'📚',a:'a-bounce',big:'Repartir igualmente',sub:'18 revistas: 3 prateleiras com 6 ou 6 com 3',say:'Repartir igualmente é dividir. Carlos tem dezoito revistas para arrumar igualmente nas prateleiras, sem sobrar nenhuma. Ele pode usar três prateleiras, com seis em cada, ou seis prateleiras, com três em cada. Com cinco prateleiras não dá: sobrariam três.'},
+{em:'🍵',a:'a-wob',big:'5 prateleiras, sobraram 3',sub:'13, 23, 33 ou 48 latinhas: todos deixam resto 3',say:'A Juliana arrumou latinhas de chá igualmente em cinco prateleiras e sobraram três. Quantas latinhas ela podia ter? Treze, vinte e três, trinta e três ou quarenta e oito: todos esses, divididos por cinco, deixam resto três. Quarenta e oito, por exemplo, é cinco vezes nove, mais três.'},
+{em:'👕',a:'a-pop',big:'Tire a sobra primeiro',sub:'15 camisetas, sobraram 3 → 12 guardadas',say:'Lélia tinha quinze camisetas, guardou igualmente em caixas e sobraram três. Primeiro tire a sobra: quinze menos três, doze. Doze dá para guardar quatro em cada caixa, ou seis em cada caixa. Tem que ser mais do que três, senão daria para guardar a sobra também!'},
+{em:'🍭',a:'a-bounce',big:'15 balas, sobrou 1',sub:'14 ÷ 2 = 7 · 14 ÷ 7 = 2',say:'Simone repartiu quinze balas e sobrou uma. Tirando a sobra, ficam catorze. Catorze dá para dividir entre duas crianças, ou entre sete crianças.'},
+{em:'🗄️',a:'a-pop',big:'O armário do André',sub:'7 × 17 = 119 · 119 + 12 = 131 cm',say:'O André fez um armário com sete gavetas de dezessete centímetros, mais doze centímetros de pés. Sete vezes dezessete, cento e dezenove. Mais doze, cento e trinta e um centímetros de altura.'},
+{em:'🪵',a:'a-wob',big:'Use o resto para pensar',sub:'156 ÷ 18 sobra 12 · 162 = 156 + 6 → sobra 0',say:'Uma tábua de cento e cinquenta e seis centímetros, cortada em pedaços de dezoito, sobrou doze. Outra tábua tem seis centímetros a mais: cento e sessenta e dois. Os doze que sobravam, mais seis, dão dezoito, que é mais um pedaço inteiro! Então não sobra nada: dezoito vezes nove é cento e sessenta e dois.'}
+],
+pool:[
+{t:'mc',q:'Carlos arrumou igualmente 18 revistas nas prateleiras, sem sobrar nenhuma. Quantas prateleiras ele pode ter usado?',o:['3 ou 6','5','4','7'],e:'18 ÷ 3 = 6 e 18 ÷ 6 = 3. Com 5, sobrariam 3.'},
+{t:'mc',q:'Juliana arrumou latinhas igualmente em 5 prateleiras e sobraram 3. Quantas latinhas ela pode ter recebido?',o:['23','25','30','20'],e:'5 × 4 + 3 = 23. Também servem 13, 33 e 48.'},
+{t:'mc',q:'Qual destas quantidades NÃO deixa resto 3 na divisão por 5?',o:['30','13','33','48'],e:'30 ÷ 5 = 6, resto 0. Os outros deixam resto 3.'},
+{t:'mc',q:'Lélia guardou 15 camisetas igualmente em caixas e sobraram 3. Quantas camisetas ela pode ter colocado em cada caixa?',o:['4 ou 6','3 ou 5','5','2'],e:'15 − 3 = 12. 12 ÷ 4 = 3 caixas, ou 12 ÷ 6 = 2 caixas. Tem que ser mais que 3.'},
+{t:'mc',q:'Simone repartiu 15 balas igualmente e sobrou 1. Quantas crianças podem ter ganhado balas?',o:['2 ou 7','3 ou 5','4','6'],e:'15 − 1 = 14. 14 ÷ 2 = 7 e 14 ÷ 7 = 2.'},
+{t:'num',q:'Marisa tem 36 bonecas. A caixa M cabe 9 bonecas. Quantas caixas M ela precisa?',a:'4',e:'36 ÷ 9 = 4.'},
+{t:'num',q:'36 bonecas em caixas G, que cabem 12. Quantas caixas?',a:'3',e:'36 ÷ 12 = 3.'},
+{t:'num',q:'36 bonecas em caixas PP, que cabem 4. Quantas caixas?',a:'9',e:'36 ÷ 4 = 9.'},
+{t:'num',q:'36 bonecas em caixas P, que cabem 6. Quantas caixas?',a:'6',e:'36 ÷ 6 = 6.'},
+{t:'num',q:'Armário: 7 gavetas de 17 cm, mais 12 cm de pés. Qual é a altura? (em cm)',a:'131',e:'7 × 17 = 119. 119 + 12 = 131 cm.'},
+{t:'mc',q:'Luíza dividiu uma tira de 42 cm em partes iguais, sem sobrar. Cada parte é maior que 3 cm e menor que 15 cm. Quanto pode medir cada parte?',o:['6, 7 ou 14 cm','5, 8 ou 10 cm','2 ou 21 cm','3 ou 15 cm'],e:'42 ÷ 6 = 7, 42 ÷ 7 = 6, 42 ÷ 14 = 3.'},
+{t:'num',q:'Uma tábua de 162 cm foi cortada em pedaços de 18 cm. Quantos centímetros sobraram?',a:'0',e:'18 × 9 = 162. Não sobra nada.'},
+{t:'num',q:'Uma linha de 14 cm foi dividida em 7 partes iguais. Quantos cm tem cada parte?',a:'2',e:'14 ÷ 7 = 2 cm.'},
+{t:'num',q:'Um trem com 12 vagões leva 64 pessoas em cada vagão e faz 8 viagens por dia. Quantas pessoas por dia? (12 × 64 × 8)',a:'6144',e:'12 × 64 = 768. 768 × 8 = 6 144. O trem de 8 vagões com 12 viagens leva o mesmo!'},
+{t:'num',q:'Alice digitou 12 páginas por dia durante 4 dias. Quantas páginas ela digitou?',a:'48',e:'12 × 4 = 48. Camilo, com 4 páginas por 12 dias, também fez 48!'}
+]},
+{id:'graf',ic:'📊',nm:'Gráficos e pesquisa',sb:'Tabelas, colunas agrupadas, metade e um quarto',color:'#0b7285',
+video:[
+{em:'🌍',a:'a-spin',big:'Dia Mundial do Meio Ambiente',sub:'5 de junho · criado em 1972, em Estocolmo (Suécia)',say:'O capítulo doze começa com o meio ambiente. O Dia Mundial do Meio Ambiente foi criado no dia cinco de junho de mil novecentos e setenta e dois, em Estocolmo, na Suécia. Em dois mil e dezoito o tema foi acabar com a poluição plástica. Em dois mil e dezenove, combater a poluição do ar.'},
+{em:'📝',a:'a-wob',big:'Fazendo uma pesquisa',sub:'Ouvir pessoas de várias idades, sexos e profissões',say:'A turma fez uma pesquisa: qual atitude é a mais importante para cuidar do meio ambiente? Para a pesquisa representar a opinião de todos, é preciso ouvir pessoas de várias idades, dos dois sexos e de profissões diferentes.'},
+{em:'📋',a:'a-pop',big:'Organizando numa tabela',sub:'Por sexo ou por faixa de idade',say:'Depois das entrevistas, organizamos as respostas numa tabela. Dá para separar por sexo, feminino e masculino, ou por faixas de idade: até dezoito anos, de dezenove a quarenta, e mais de quarenta. No exemplo do livro foram vinte e três mulheres e dezoito homens, quarenta e uma pessoas ao todo.'},
+{html:'@chart',big:'Gráfico de colunas agrupadas',sub:'Cada quadradinho = 1 pessoa',say:'Para mostrar a tabela num desenho, fazemos um gráfico de colunas agrupadas: para cada atitude, uma coluna para cada grupo. A legenda mostra a cor de cada grupo. Aqui cada quadradinho vale uma pessoa. Se cada quadradinho valer duas pessoas, é só contar e multiplicar por dois!'},
+{html:'@pie(0.25)',big:'Um quarto e metade',sub:'Partes de um círculo',say:'Também dá para mostrar partes num círculo. Se o círculo é a população toda, a metade é uma de duas partes iguais. E um quarto é uma de quatro partes iguais. Uma pesquisa mostrou que mais ou menos um quarto dos brasileiros acha que a maior ameaça ao meio ambiente é a poluição das águas.'}
+],
+pool:[
+{t:'num',chart:1,q:'Quantas pessoas do sexo feminino escolheram "Separar o lixo"?',a:'8',e:'A coluna vermelha de "Separar o lixo" tem 8 quadradinhos.'},
+{t:'num',chart:1,q:'Quantas pessoas do sexo masculino escolheram "Plantar árvores"?',a:'4',e:'A coluna amarela de "Plantar árvores" tem 4 quadradinhos.'},
+{t:'mc',chart:1,q:'Em qual atitude feminino e masculino tiveram o mesmo número de votos?',o:['Cuidar da água','Separar o lixo','Plantar árvores','Em nenhuma'],e:'Cuidar da água: 4 e 4.'},
+{t:'num',chart:1,q:'Quantas pessoas foram representadas neste gráfico ao todo?',a:'31',e:'Feminino 8 + 6 + 4 = 18. Masculino 5 + 4 + 4 = 13. 18 + 13 = 31.'},
+{t:'num',chart:1,q:'Se cada quadradinho valesse 2 pessoas, quantas mulheres A MAIS que homens escolheram "Separar o lixo"?',a:'6',e:'8 − 5 = 3 quadradinhos. 3 × 2 = 6 pessoas.'},
+{t:'mc',chart:1,q:'Qual atitude teve mais votos somando os dois grupos?',o:['Separar o lixo','Plantar árvores','Cuidar da água','Empate'],e:'Separar o lixo: 8 + 5 = 13.'},
+{t:'mc',pie:0.25,q:'Que parte do círculo está pintada?',o:['Um quarto (1/4)','A metade','Mais da metade','Menos de 1/4'],e:'Uma de quatro partes iguais: um quarto.'},
+{t:'mc',pie:0.5,q:'Que parte do círculo está pintada?',o:['A metade','Um quarto (1/4)','Mais da metade','Menos de 1/4'],e:'Uma de duas partes iguais: a metade.'},
+{t:'mc',pie:0.68,q:'Que parte do círculo está pintada?',o:['Mais da metade','A metade','Um quarto (1/4)','Menos de 1/4'],e:'Passou da metade do círculo.'},
+{t:'mc',pie:0.12,q:'Que parte do círculo está pintada?',o:['Menos de 1/4','Um quarto (1/4)','A metade','Mais da metade'],e:'É menor que um quarto.'},
+{t:'mc',q:'O que é um gráfico de colunas agrupadas?',o:['Um gráfico com mais de uma coluna para cada item','Um gráfico redondo','Uma tabela sem números','Um gráfico com uma coluna só'],e:'Para cada atitude, uma coluna para cada grupo (por sexo ou idade).'},
+{t:'mc',q:'Para que serve a legenda de um gráfico?',o:['Mostrar o que cada cor representa','Mostrar o título','Somar os votos','Só para enfeitar'],e:'A legenda diz o que cada cor significa.'},
+{t:'mc',q:'Por que a pesquisa deve ouvir pessoas de idades, sexos e profissões diferentes?',o:['Para representar a opinião da comunidade toda','Para terminar mais rápido','Porque é preciso usar régua','Para ter só uma resposta'],e:'Ouvindo pessoas diferentes, a pesquisa mostra a opinião de todos.'},
+{t:'mc',q:'Quando foi criado o Dia Mundial do Meio Ambiente?',o:['5 de junho de 1972','22 de abril de 1500','7 de setembro de 1822','25 de dezembro de 2019'],e:'5 de junho de 1972, em Estocolmo, na Suécia.'},
+{t:'num',q:'Foram entrevistadas 23 mulheres e 18 homens. Quantas pessoas ao todo?',a:'41',e:'23 + 18 = 41.'},
+{t:'num',q:'Por idade: 14 pessoas até 18 anos, 14 de 19 a 40 anos e 13 com mais de 40. Quantas ao todo?',a:'41',e:'14 + 14 + 13 = 41.'},
+{t:'mc',q:'Em 2018, o tema do Dia Mundial do Meio Ambiente foi:',o:['Acabe com a poluição plástica','Combata a poluição do ar','Plante uma árvore','Salve as baleias'],e:'2018: poluição plástica. 2019: poluição do ar.'}
+]}
+];
+
+UNITS.forEach(u=>u.pool.forEach((q,i)=>q.id=u.id+'-'+i));
+const ALLQ={};UNITS.forEach(u=>u.pool.forEach(q=>ALLQ[q.id]=q));
+
+/* ---------- home ---------- */
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0)}
+function paintVoz(){document.querySelectorAll('.vz').forEach(b=>b.classList.toggle('on',b.dataset.vz===P.voz));$('#autoT').classList.toggle('off',!P.auto);$('#autoT').textContent=P.auto?'🔊 Ler perguntas: ligado':'🔇 Ler perguntas: desligado'}
+function home(){hush();
+  const lv=Math.floor(P.xp/150);
+  $('#hLvl').textContent='Nível '+(lv+1)+' · '+LV[Math.min(lv,LV.length-1)];
+  $('#hXp').textContent=P.xp+' XP';$('#hBar').style.width=(P.xp%150)/1.5+'%';
+  $('#hStreak').textContent='🔥 '+P.streak+(P.streak===1?' dia':' dias');
+  $('#hStars').textContent='⭐ '+Object.values(P.stars).reduce((a,b)=>a+b,0);
+  paintVoz();
+  const st=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+  let h='<div class="sec">Etapas da corrida (faça na ordem)</div>'+UNITS.map((u,i)=>`<button class="unit${P.stars[u.id]?' done':''}" data-u="${i}"><span class="ic">${u.ic}</span><span class="tx"><div class="nm">${i+1}. ${esc(u.nm)}</div><div class="sb">${P.seen[u.id]?'✅ aula vista · ':'🎬 aula + '}treino · ${esc(u.sb)}</div></span><span class="stars">${st(P.stars[u.id]||0)}</span></button>`).join('');
+  if(P.miss.length)h+=`<button class="unit rev" data-u="rev"><span class="ic">🔁</span><span class="tx"><div class="nm">Revisar meus erros</div><div class="sb">${P.miss.length} pergunta${P.miss.length>1?'s':''} para treinar de novo</div></span></button>`;
+  h+=`<div class="sec">A grande final</div><button class="unit final" data-u="exam"><span class="ic">🏆</span><span class="tx"><div class="nm">Simulado da Prova</div><div class="sb">20 perguntas de tudo · ${P.best==null?'vale nota de 0 a 10':'melhor nota: '+String(P.best).replace('.',',')}</div></span></button>`;
+  h+=`<button class="unit" data-u="sum"><span class="ic">📒</span><span class="tx"><div class="nm">Resumo para a prova</div><div class="sb">Tudo o que cai, numa tela só, com áudio</div></span></button>`;
+  $('#units').innerHTML=h;show('home');
+}
+$('#units').addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(!b)return;tone(500,.06,0);const u=b.dataset.u;
+  if(u==='exam')start({mode:'exam',name:'Simulado',qs:examSet()});
+  else if(u==='sum')summary();
+  else if(u==='rev')start({mode:'rev',name:'Revisão',qs:shuffle(P.miss.map(id=>ALLQ[id]).filter(Boolean)).slice(0,10)});
+  else openUnit(+u)});
+document.querySelectorAll('.vz').forEach(b=>b.addEventListener('click',()=>{P.voz=b.dataset.vz;save();loadVoice();paintVoz();clip('Oi, Lorenzo! Eu sou a '+(P.voz==='thalita'?'Thalita':'Francisca')+'. Vamos estudar Matemática juntos para você tirar nota dez!')}));
+$('#autoT').addEventListener('click',()=>{P.auto=!P.auto;save();paintVoz();if(P.auto)clip('Leitura das perguntas ligada!');else hush()});
+
+/* ---------- tela da unidade ---------- */
+let CU=null;
+function openUnit(i){hush();CU=UNITS[i];$('#uIc').textContent=CU.ic;$('#uNm').textContent=(i+1)+'. '+CU.nm;
+  const secs=Math.round(CU.video.reduce((a,s)=>a+s.say.length,0)/13);
+  $('#uBtns').innerHTML=`<button class="big" data-a="v" style="background:${CU.color}"><span class="e">🎬</span><span>Aula animada<small>com a voz da professora · cerca de ${Math.max(1,Math.round(secs/60))} min</small></span></button>
+  <button class="big" data-a="q" style="background:#3b2f25"><span class="e">🏎️</span><span>Corrida de treino<small>10 perguntas · ganhe até 3 estrelas</small></span></button>
+  <div class="card"><h3>💡 Dica</h3><p>Primeiro assista à aula, depois faça o treino. Nas contas, use o tecladinho de números. Os erros vão para "Revisar meus erros".</p></div>`;
+  show('unit');prefetch(CU.video[0].say)}
+$('#uBtns').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a==='v')playVideo(CU);else start({mode:'lesson',unit:CU,name:CU.nm,qs:shuffle(CU.pool).slice(0,10)})});
+$('#uBack').addEventListener('click',home);
+
+/* ---------- aula animada (vídeo vertical) ---------- */
+let V=null;
+function playVideo(u){V={u,i:0,paused:false,timer:null,tick:null,t0:0,dur:0};
+  $('#vTitle').textContent=u.ic+' '+u.nm;
+  $('#vBars').innerHTML=u.video.map(()=>'<span><i></i></span>').join('');
+  $('#video').style.background=`radial-gradient(circle at 50% 30%,#ffffff33,transparent 60%),linear-gradient(170deg,${u.color},#151515 130%)`;$('#video').style.backgroundColor=u.color;
+  $('#video').classList.add('on');$('#vPause').textContent='⏸';
+  try{if(!document.fullscreenElement)document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{})}catch(e){}
+  slide()}
+function slide(){clearTimeout(V.timer);clearInterval(V.tick);const s=V.u.video[V.i];
+  const top=s.html?`<div class="vfig a-pop">${art(s.html)}</div>`:`<div class="vem a-pop"><span class="${s.a}" style="display:inline-block">${s.em}</span></div>`;
+  $('#vStage').innerHTML=`${top}<div class="vbig a-up">${esc(s.big)}</div><div class="vsub a-up" style="animation-delay:.25s">${esc(s.sub)}</div>`;
+  [...$('#vBars').children].forEach((b,j)=>b.firstChild.style.width=j<V.i?'100%':'0');
+  V.dur=Math.max(5000,s.say.length*75);V.t0=Date.now();let ended=false;
+  const next=()=>{if(ended||!V||V.paused)return;ended=true;setTimeout(()=>{if(V&&!V.paused)go(1)},900)};
+  if(!V.paused){V.timer=setTimeout(next,V.dur+9000);
+    clip(s.say,next,ms=>{if(!V)return;V.dur=ms;V.t0=Date.now();clearTimeout(V.timer);V.timer=setTimeout(next,ms+3000)});
+    if(V.i+1<V.u.video.length)prefetch(V.u.video[V.i+1].say)}
+  V.tick=setInterval(()=>{if(!V||V.paused)return;const p=Math.min(1,(Date.now()-V.t0)/V.dur);$('#vBars').children[V.i].firstChild.style.width=p*100+'%'},120)}
+function go(d){if(!V)return;const n=V.i+d;if(n<0)return;if(n>=V.u.video.length){endVideo(true);return}V.i=n;slide()}
+function endVideo(done){if(!V)return;clearTimeout(V.timer);clearInterval(V.tick);hush();const u=V.u;V=null;$('#video').classList.remove('on');
+  if(done){if(!P.seen[u.id]){P.seen[u.id]=1;P.xp+=20;save()}sWin();openUnit(UNITS.indexOf(u))}}
+$('#vNext').addEventListener('click',()=>{if(V){V.paused=false;$('#vPause').textContent='⏸';go(1)}});
+$('#vPrev').addEventListener('click',()=>{if(V){V.paused=false;$('#vPause').textContent='⏸';go(-1)}});
+$('#vClose').addEventListener('click',()=>endVideo(false));
+$('#vPause').addEventListener('click',()=>{if(!V)return;V.paused=!V.paused;$('#vPause').textContent=V.paused?'▶️':'⏸';if(V.paused){hush();clearTimeout(V.timer)}else slide()});
+
+/* ---------- quiz ---------- */
+function examSet(){const per=[3,3,3,2,3,3,2,1];let out=[];UNITS.forEach((u,i)=>out=out.concat(shuffle(u.pool).slice(0,per[i])));return shuffle(out)}
+let S=null;
+function start(o){hush();if(!o.qs.length){home();return}S=Object.assign({i:0,ok:0,err:0,combo:0,best:0,xp:0,wrongs:[]},o);S.total=S.qs.length;show('lesson');ask()}
+function progress(){const p=S.i/S.total;$('#fill').style.width=p*100+'%';$('#kart').style.left=(4+p*92)+'%';$('#count').textContent=Math.min(S.i+1,S.total)+'/'+S.total}
+function qFig(q){if(q.chart)return `<div class="fig">${chartHTML(CH1)}</div>`;if(q.pie!=null)return `<div class="fig">${pie(q.pie)}</div>`;if(q.svg)return `<div class="fig">${art(q.svg)}</div>`;return''}
+function ask(){progress();const q=S.qs[S.i];let h='';
+  const tag=S.mode==='exam'?'Simulado':(S.unit?S.unit.nm:'Revisão');
+  const spk='<button class="speak" data-say>🔊 Ouvir</button>';
+  if(q.t==='tf'){h=`<div class="qtag">${esc(tag)} · Verdadeiro ou falso?</div>${qFig(q)}<div class="qq">${esc(q.q)}</div>${spk}<div class="tf"><button class="opt" data-v="1">✅ Verdadeiro</button><button class="opt" data-v="0">❌ Falso</button></div>`}
+  else if(q.t==='num'){S.typed='';h=`<div class="qtag">${esc(tag)} · Digite a resposta</div>${qFig(q)}<div class="qq">${esc(q.q)}</div>${spk}<div class="numbox" id="nbox">&nbsp;</div><div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join('')}<button data-k="del" aria-label="Apagar">⌫</button><button data-k="0">0</button><button data-k="ok" class="go">OK</button></div>`}
+  else{S.opts=shuffle(q.o.map((t,k)=>({t,k})));h=`<div class="qtag">${esc(tag)}</div>${qFig(q)}<div class="qq">${esc(q.q)}</div>${spk}${S.opts.map((o,j)=>`<button class="opt" data-o="${j}">${esc(o.t)}</button>`).join('')}`}
+  $('#qbox').innerHTML=h;S.locked=false;
+  talk(q.q);const nq=S.qs[S.i+1];if(nq&&P.auto)prefetch(nq.q)}
+$('#qbox').addEventListener('click',e=>{if(!S||S.locked)return;const q=S.qs[S.i];
+  if(e.target.closest('[data-say]')){clip(q.t==='mc'?q.q+' As opções são: '+S.opts.map(o=>o.t).join('; ')+'.':q.q);return}
+  const k=e.target.closest('[data-k]');if(k){const v=k.dataset.k;
+    if(v==='del')S.typed=S.typed.slice(0,-1);
+    else if(v==='ok'){if(!S.typed)return;const good=S.typed===q.a;$('#nbox').classList.add(good?'ok':'no');if(!good)$('#nbox').innerHTML=`<s style="opacity:.5">${esc(S.typed)}</s> → ${esc(q.a)}`;answer(good,'A resposta é '+q.a+'.');return}
+    else if(S.typed.length<6){S.typed=(S.typed==='0'?'':S.typed)+v}
+    tone(600,.04,0);$('#nbox').innerHTML=S.typed?esc(S.typed):'&nbsp;';return}
+  const o=e.target.closest('[data-o]');if(o){const j=+o.dataset.o,good=S.opts[j].k===0;o.classList.add(good?'ok':'no');if(!good)[...document.querySelectorAll('[data-o]')].find(b=>S.opts[+b.dataset.o].k===0).classList.add('ok');answer(good,'A resposta é: '+q.o[0]+'.');return}
+  const v=e.target.closest('[data-v]');if(v){const good=(v.dataset.v==='1')===q.a;v.classList.add(good?'ok':'no');if(!good)document.querySelector(`[data-v="${q.a?1:0}"]`).classList.add('ok');answer(good,'É '+(q.a?'VERDADEIRO':'FALSO')+'.');return}
+});
+const PRAISE=['Mandou bem!','Isso aí, piloto!','Acelerou!','Na mosca!','Show de bola!'];
+function answer(good,right){S.locked=true;const q=S.qs[S.i];
+  if(good){S.ok++;S.combo++;S.best=Math.max(S.best,S.combo);S.xp+=10+(S.combo>=3?5:0);sGood();P.miss=P.miss.filter(id=>id!==q.id)}
+  else{S.err++;S.combo=0;sBad();S.wrongs.push(q);if(!P.miss.includes(q.id))P.miss.push(q.id)}
+  save();
+  $('#combo').textContent=S.combo>=3?'🔥 Combo x'+S.combo+'!':'';
+  const pr=PRAISE[Math.random()*PRAISE.length|0];
+  $('#fbT').textContent=good?pr+(pr==='Acelerou!'?' 🏎️':''):'Quase! Bora aprender:';
+  $('#fbP').innerHTML=(good?'':'<b>'+esc(right)+'</b><br>')+esc(q.e);
+  $('#fb').classList.toggle('bad',!good);$('#fb').classList.add('on');
+  /* errou: a professora sempre explica; acertou: só elogia se a leitura estiver ligada */
+  if(!good)clip('Quase! '+right+' '+q.e);else if(P.auto)clip(pr)}
+$('#fbBtn').addEventListener('click',()=>{$('#fb').classList.remove('on');hush();S.i++;if(S.i>=S.total)finish();else ask()});
+$('#quit').addEventListener('click',()=>{hush();$('#fb').classList.remove('on');if(S&&S.unit)openUnit(UNITS.indexOf(S.unit));else home()});
+function finish(){progress();const pct=S.ok/S.total;let h='',fala='';P.xp+=S.xp;
+  if(S.mode==='exam'){const g=Math.round(pct*100)/10;if(P.best==null||g>P.best)P.best=g;
+    h=`<div class="trophy">${g>=9?'🏆':g>=7?'🥈':'💪'}</div><h2>${g>=10?'NOTA 10! CAMPEÃO!':g>=7?'Muito bom!':'Continue treinando!'}</h2><div class="grade">${String(g).replace('.',',')}</div><p>Nota do simulado (0 a 10)</p>`;
+    fala=g>=10?'Nota dez! Você é o campeão da Matemática!':'Sua nota foi '+String(g).replace('.',',')+'. '+(g>=7?'Muito bom! Revise os erros para chegar no dez.':'Vamos treinar mais um pouco. Você consegue!')}
+  else{const st=pct>=.9?3:pct>=.7?2:pct>=.4?1:0;if(S.unit)P.stars[S.unit.id]=Math.max(P.stars[S.unit.id]||0,st);
+    h=`<div class="trophy">${st===3?'🏆':st===2?'🥈':st===1?'🥉':'💪'}</div><h2>${st===3?'Perfeito!':st>=1?'Boa corrida!':'Bora de novo?'}</h2><div style="font-size:40px;color:#e0a800">${'★'.repeat(st)+'☆'.repeat(3-st)}</div>`;
+    fala=st===3?'Perfeito! Três estrelas!':st>=1?'Boa corrida! Você acertou '+S.ok+' de '+S.total+'.':'Bora de novo? Assista à aula mais uma vez e tente de novo.'}
+  save();
+  h+=`<div class="statrow"><span class="stat">✅ ${S.ok} certas</span><span class="stat">❌ ${S.err} erradas</span><span class="stat">🔥 combo ${S.best}</span><span class="stat">+${S.xp} XP</span></div>`;
+  if(S.wrongs.length)h+=`<div class="card" style="text-align:left;width:100%"><h3>Para revisar</h3><ul>${S.wrongs.map(q=>`<li>${esc(q.e)}</li>`).join('')}</ul></div>`;
+  h+=`<button class="btn" id="again" style="width:100%">🔁 Correr de novo</button><button class="btn alt" id="toHome" style="width:100%">🏠 Início</button>`;
+  $('#resBox').innerHTML=h;show('result');clip(fala);
+  if(pct>=.7){sWin();confetti()}}
+$('#resBox').addEventListener('click',e=>{if(e.target.id==='toHome')home();if(e.target.id==='again'){if(S.mode==='exam')start({mode:'exam',name:'Simulado',qs:examSet()});else if(S.unit)start({mode:'lesson',unit:S.unit,name:S.unit.nm,qs:shuffle(S.unit.pool).slice(0,10)});else home()}});
+function confetti(){const c=document.createElement('div');c.className='confetti';const cols=['#e8590c','#ffc93c','#7048e8','#0ca678','#1c7ed6'];for(let i=0;i<60;i++){const s=document.createElement('i');s.style.left=Math.random()*100+'%';s.style.background=cols[i%5];s.style.animationDelay=Math.random()*.6+'s';c.appendChild(s)}document.body.appendChild(c);setTimeout(()=>c.remove(),2600)}
+
+/* ---------- resumo ---------- */
+const SUM=[
+['🔢 Múltiplos e sequências','<ul><li><b>Infinito</b> = não tem fim. As sequências de múltiplos são infinitas.</li><li><b>Dobros</b> = múltiplos de 2 (sempre pares) · <b>triplos</b> = de 3 · <b>quádruplos</b> = de 4 · <b>quíntuplos</b> = de 5.</li><li><b>Truque do 3:</b> some os algarismos. 312 → 3 + 1 + 2 = 6 → é múltiplo de 3. 137 → 11 → não é.</li><li>Múltiplos de 5 terminam em <b>0 ou 5</b>.</li><li>⚠️ Nem todo número terminado em 4 é múltiplo de 4 (14 não é).</li></ul>','Dobros são múltiplos de dois, triplos de três, quádruplos de quatro e quíntuplos de cinco. Para saber se um número é múltiplo de três, some os algarismos. Múltiplos de cinco terminam em zero ou cinco. Nem todo número terminado em quatro é múltiplo de quatro.'],
+['✖️ Tabuadas e truques','<ul><li>Decompor: 6 × 9 = 3 × 9 + 3 × 9 = 27 + 27 = <b>54</b> · 7 × 8 = 3 × 8 + 4 × 8 = 24 + 32 = <b>56</b>.</li><li>Truque do 9: 09, 18, 27, 36, 45, 54, 63, 72, 81, 90 (os algarismos somam 9).</li><li>Tabuada do 2: só pares · do 3: ímpar, par, ímpar, par.</li><li>Múltiplos de 6 estão na tabuada do 3, mas nem todo múltiplo de 3 está na do 6.</li></ul>','Quando esquecer uma tabuada, decomponha: seis vezes nove é três vezes nove mais três vezes nove, cinquenta e quatro. Sete vezes oito é três vezes oito mais quatro vezes oito, cinquenta e seis.'],
+['🔄 Multiplicação e divisão','<p><b>fator × fator = produto</b> · <b>dividendo ÷ divisor = quociente</b> (e o que sobra é o <b>resto</b>).</p><p>São <b>operações inversas</b>: 6 × 9 = 54 → 54 ÷ 6 = 9 e 54 ÷ 9 = 6.</p><p><b>Propriedade comutativa:</b> trocar a ordem dos fatores não muda o produto (2 × 3 = 3 × 2; vale com 3 fatores). Não vale na divisão!</p>','Fator vezes fator é igual ao produto. Dividendo dividido pelo divisor é igual ao quociente, e o que sobra é o resto. Multiplicação e divisão são operações inversas. Na multiplicação, a ordem dos fatores não muda o produto.'],
+['⬛ Perímetro e área','<p><b>Perímetro</b> = contorno = soma dos lados. 8 × 22 → 8 + 22 + 8 + 22 = 60 cm.</p><p><b>Área</b> = quadradinhos dentro = base × altura. 8 × 22 = 176 cm² · 10 × 20 = 200 cm² · 12 × 18 = 216 cm².</p><p>Mesmo perímetro não quer dizer mesma área!</p>','Perímetro é o contorno: somamos todos os lados. Área é o espaço de dentro: base vezes altura. Retângulos com o mesmo perímetro podem ter áreas diferentes.'],
+['🔷 Quadriláteros (4 lados)','<ul><li><b>Trapézio:</b> apenas 1 par de lados paralelos.</li><li><b>Paralelogramo:</b> 2 pares de lados paralelos.</li><li><b>Losango:</b> todos os lados iguais.</li><li><b>Pipa</b> e <b>ponta de flecha:</b> sem lados paralelos.</li><li>Mondrian: holandês, 1872 (século 19) a 1944 → 72 anos. Quadros com quadrados e retângulos.</li><li>Dobradura: corte no canto → losango · distâncias iguais → quadrado.</li></ul>','O trapézio tem apenas um par de lados paralelos. O paralelogramo tem dois pares. O losango tem todos os lados iguais. A pipa e a ponta de flecha não têm lados paralelos.'],
+['➗ Divisão com resto','<p>O resto é <b>sempre menor que o divisor</b>. Por 2: resto 0 ou 1 · por 3: 0, 1 ou 2.</p><p><b>divisor × quociente + resto = dividendo</b> → 23 ÷ 5 = 4 resto 3 → 5 × 4 + 3 = 23.</p><p>Calculadora: 30 ÷ 4 = 7,5 → 7 × 4 = 28 → 30 − 28 = <b>2</b> de resto.</p>','O resto é sempre menor que o divisor. Divisor vezes quociente, mais o resto, é igual ao dividendo. Na calculadora, pegue a parte antes da vírgula, multiplique pelo divisor e tire do dividendo.'],
+['🧩 Problemas de repartir','<ul><li>Sobrou alguma coisa? <b>Tire a sobra primeiro</b> e divida o resto: 15 camisetas, sobram 3 → 12 → 4 ou 6 por caixa.</li><li>36 bonecas: caixas de 9 → 4 · de 12 → 3 · de 4 → 9 · de 6 → 6.</li><li>Armário: 7 × 17 + 12 = 131 cm.</li><li>Tábua de 162 cm em pedaços de 18 → sobra 0.</li></ul>','Nos problemas de repartir com sobra, tire a sobra primeiro e depois divida.'],
+['📊 Gráficos e pesquisa','<ul><li>Dia Mundial do Meio Ambiente: <b>5 de junho de 1972</b>, em Estocolmo (Suécia).</li><li>Pesquisa boa ouve pessoas de várias idades, sexos e profissões.</li><li><b>Colunas agrupadas:</b> várias colunas para cada item; a <b>legenda</b> mostra as cores.</li><li>Círculo: <b>metade</b> = 1 de 2 partes · <b>um quarto</b> = 1 de 4 partes.</li></ul>','No gráfico de colunas agrupadas, cada item tem uma coluna para cada grupo, e a legenda mostra o que cada cor quer dizer. No círculo, a metade é uma de duas partes iguais e um quarto é uma de quatro partes iguais.']
+];
+function summary(){$('#sumBox').innerHTML=SUM.map((c,i)=>`<div class="card"><button class="sbtn" data-s="${i}">🔊 Ouvir</button><h3>${c[0]}</h3>${c[1]}</div>`).join('')+`<div class="card"><h3>🏁 Para tirar 10</h3><p>Assista às 8 aulas, faça os treinos até ganhar 3 estrelas, limpe o "Revisar meus erros" e tire 10 no Simulado duas vezes seguidas.</p></div>`;show('summary')}
+$('#sumBox').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)clip(SUM[+b.dataset.s][2])});
+$('#sumBack').addEventListener('click',home);
+
+$('#fsBtn').addEventListener('click',async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen({navigationUI:'hide'});else await document.exitFullscreen()}catch(e){}});
+home();
+}
+</script>
+</body>
+</html>
