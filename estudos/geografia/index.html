@@ -48,6 +48,13 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
 .btn{background:var(--grn);color:#fff;font-weight:700;font-size:19px;padding:14px 18px;border-radius:16px;border-bottom:5px solid var(--grn2)}
 .btn:active{transform:translateY(2px);border-bottom-width:3px}
 .btn.alt{background:var(--card);color:var(--ink);border:2px solid var(--line);border-bottom-width:5px}
+/* resumão em vídeo */
+.unit.vid{background:#fff1e0;border-color:#ffc58a}.unit.vid .ic{background:#ffd9ad}
+.rv{padding:0 14px 30px;display:flex;flex-direction:column;gap:10px}
+.rv video{width:100%;max-height:68vh;background:#000;border-radius:18px;aspect-ratio:9/16;object-fit:contain}
+.chap{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 12px;text-align:left;width:100%;font-size:16px}
+.chap b{flex:1}.chap span{color:var(--mute);font-size:14px}
+.chap.on{border-color:#ff8a00;background:#fff1e0}
 /* video */
 #video{position:fixed;inset:0;z-index:30;display:none;flex-direction:column;color:#fff;overflow:hidden}
 #video.on{display:flex}
@@ -150,6 +157,11 @@ table.t th{background:#eaf7e4}
 </section>
 
 <section class="screen" id="result"><div class="res" id="resBox"></div></section>
+
+<section class="screen" id="resumao">
+  <div class="uhead"><button class="x" id="rvBack" aria-label="Voltar">←</button><h2>🎬 Resumão em vídeo</h2></div>
+  <div class="rv"><video id="rvVid" controls playsinline preload="metadata"></video><div id="rvList"></div></div>
+</section>
 
 <section class="screen" id="summary">
   <div class="uhead"><button class="x" id="sumBack" aria-label="Voltar">←</button><h2>📒 Resumo para a prova</h2></div>
@@ -394,7 +406,7 @@ function home(){
   $('#hStreak').textContent='🔥 '+P.streak+(P.streak===1?' dia':' dias');
   $('#hStars').textContent='⭐ '+Object.values(P.stars).reduce((a,b)=>a+b,0);
   const st=n=>'★'.repeat(n)+'☆'.repeat(3-n);
-  let h='<div class="sec">Etapas da corrida (faça na ordem)</div>'+UNITS.map((u,i)=>`<button class="unit${P.stars[u.id]?' done':''}" data-u="${i}"><span class="ic">${u.ic}</span><span class="tx"><div class="nm">${i+1}. ${esc(u.nm)}</div><div class="sb">${P.seen[u.id]?'✅ aula vista · ':'🎬 aula + '}treino</div></span><span class="stars">${st(P.stars[u.id]||0)}</span></button>`).join('');
+  let h=`<div class="sec">Comece por aqui</div><button class="unit vid" data-u="vid"><span class="ic">🎬</span><span class="tx"><div class="nm">Resumão em vídeo</div><div class="sb">${P.rv?'✅ assistido · ':''}Todo o capítulo em 20 min, com a Francisca</div></span></button>`+'<div class="sec">Etapas da corrida (faça na ordem)</div>'+UNITS.map((u,i)=>`<button class="unit${P.stars[u.id]?' done':''}" data-u="${i}"><span class="ic">${u.ic}</span><span class="tx"><div class="nm">${i+1}. ${esc(u.nm)}</div><div class="sb">${P.seen[u.id]?'✅ aula vista · ':'🎬 aula + '}treino</div></span><span class="stars">${st(P.stars[u.id]||0)}</span></button>`).join('');
   if(P.miss.length)h+=`<button class="unit rev" data-u="rev"><span class="ic">🔁</span><span class="tx"><div class="nm">Revisar meus erros</div><div class="sb">${P.miss.length} pergunta${P.miss.length>1?'s':''} para treinar de novo</div></span></button>`;
   h+=`<div class="sec">A grande final</div><button class="unit final" data-u="exam"><span class="ic">🏆</span><span class="tx"><div class="nm">Simulado da Prova</div><div class="sb">20 perguntas de tudo · ${P.best==null?'vale nota de 0 a 10':'melhor nota: '+String(P.best).replace('.',',')}</div></span></button>`;
   h+=`<button class="unit" data-u="sum"><span class="ic">📒</span><span class="tx"><div class="nm">Resumo para a prova</div><div class="sb">Tudo o que cai, numa tela só</div></span></button>`;
@@ -403,6 +415,7 @@ function home(){
 $('#units').addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(!b)return;tone(500,.06,0);const u=b.dataset.u;
   if(u==='exam')start({mode:'exam',name:'Simulado',qs:examSet()});
   else if(u==='sum')summary();
+  else if(u==='vid')openRV(0);
   else if(u==='rev')start({mode:'rev',name:'Revisão',qs:shuffle(P.miss.map(id=>ALLQ[id]).filter(Boolean)).slice(0,10)});
   else openUnit(+u)});
 
@@ -484,6 +497,16 @@ function finish(){progress();const pct=S.ok/S.total;let h='';P.xp+=S.xp;
   if(pct>=.7){sWin();confetti()}}
 $('#resBox').addEventListener('click',e=>{if(e.target.id==='toHome')home();if(e.target.id==='again'){if(S.mode==='exam')start({mode:'exam',name:'Simulado',qs:examSet()});else if(S.unit)start({mode:'lesson',unit:S.unit,name:S.unit.nm,qs:shuffle(S.unit.pool).slice(0,10)});else home()}});
 function confetti(){const c=document.createElement('div');c.className='confetti';const cols=['#1f9d55','#ffc93c','#e63946','#2a6fdb','#7a4fd6'];for(let i=0;i<60;i++){const s=document.createElement('i');s.style.left=Math.random()*100+'%';s.style.background=cols[i%5];s.style.animationDelay=Math.random()*.6+'s';c.appendChild(s)}document.body.appendChild(c);setTimeout(()=>c.remove(),2600)}
+
+/* ---------- resumão em vídeo ---------- */
+const RV=[['🏁','Abertura','1:12'],['🌾','Agricultura no Nordeste','2:39'],['🚜','Agricultura nas regiões','3:01'],['🐄','Pecuária','2:45'],['🏭','Agroindústria e a usina','2:41'],['⚙️','Indústria no Brasil','3:07'],['🗺️','Indústria nas regiões','2:04'],['⚡','Desafio relâmpago','1:52'],['🏆','Fechamento','0:30']];
+let rvI=0;const vid=$('#rvVid');
+function rvList(){$('#rvList').innerHTML=RV.map((c,i)=>`<button class="chap${i===rvI?' on':''}" data-c="${i}">${c[0]} <b>${i}. ${esc(c[1])}</b><span>${c[2]}</span></button>`).join('')}
+function rvLoad(i,play){rvI=i;vid.src='resumao/p'+i+'.mp4';rvList();if(play){const p=vid.play();if(p&&p.catch)p.catch(()=>{})}}
+function openRV(i){hush();show('resumao');rvLoad(i,true)}
+$('#rvList').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)rvLoad(+b.dataset.c,true)});
+vid.addEventListener('ended',()=>{if(rvI<RV.length-1)rvLoad(rvI+1,true);else{if(!P.rv){P.rv=1;P.xp+=50;save()}sWin();confetti()}});
+$('#rvBack').addEventListener('click',()=>{vid.pause();home()});
 
 /* ---------- resumo ---------- */
 function summary(){$('#sumBox').innerHTML=`
