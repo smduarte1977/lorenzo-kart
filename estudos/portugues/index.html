@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#6a1b9a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Lorenzo Português Race</title>
+<style>
+:root{--roxo:#6a1b9a;--roxo2:#8e24aa;--lilas:#f3e5f5;--ama:#ffc107;--verde:#2e9d4f;--verm:#d93636;--tx:#2b1d33;--card:#fff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:linear-gradient(160deg,#7b1fa2,#4a148c 70%);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--tx)}
+#app{max-width:640px;margin:0 auto;min-height:100dvh;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 20px)}
+.screen{display:none}.screen.on{display:block;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.hero{background:#fff;border-radius:22px;padding:18px;box-shadow:0 6px 0 rgba(0,0,0,.18)}
+.hero h1{margin:0 0 4px;font-size:27px;color:var(--roxo);line-height:1.1}
+.hero p{margin:6px 0 12px;font-size:16px}
+.chips{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.chip{background:var(--lilas);border-radius:99px;padding:6px 12px;font-weight:700;font-size:15px}
+.lvl{font-size:15px}
+.xpbar{height:12px;background:#eee;border-radius:99px;margin-top:6px;overflow:hidden}
+.xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--ama),#ff9800);border-radius:99px;transition:width .5s}
+.sec{color:#fff;font-weight:800;font-size:17px;margin:20px 4px 8px;letter-spacing:.3px}
+.unit{display:flex;align-items:center;gap:12px;width:100%;background:#fff;border:0;border-radius:18px;padding:13px 14px;margin-bottom:10px;text-align:left;font:inherit;color:inherit;box-shadow:0 5px 0 rgba(0,0,0,.18);cursor:pointer}
+.unit:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.unit .ic{font-size:30px;width:42px;text-align:center}
+.unit .tx{flex:1}.unit .nm{font-weight:800;font-size:17px}.unit .sb{font-size:13.5px;color:#6b5a75;margin-top:2px}
+.unit .stars{font-size:18px;white-space:nowrap}
+.unit.final{background:linear-gradient(90deg,#ffe082,#ffca28)}
+.unit.rev{background:#ffebee}
+.toggle{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:14px;background:rgba(255,255,255,.16);border:0;border-radius:16px;padding:12px 14px;color:#fff;font:inherit;font-weight:700;font-size:15.5px;cursor:pointer}
+.toggle .sw{width:46px;height:26px;border-radius:99px;background:rgba(255,255,255,.35);position:relative;transition:.2s;flex:none}
+.toggle .sw::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+.toggle.on .sw{background:var(--ama)}.toggle.on .sw::after{left:23px}
+.vozes{display:flex;align-items:center;gap:8px;margin-top:10px;color:#fff;font-weight:700;font-size:15px}
+.vz{flex:1;background:rgba(255,255,255,.16);border:2px solid transparent;color:#fff;border-radius:14px;padding:10px;font:inherit;font-weight:700;cursor:pointer}
+.vz.on{background:#fff;color:var(--roxo);border-color:var(--ama)}
+.lhead{display:flex;align-items:center;gap:10px;margin-bottom:12px;color:#fff}
+.x{background:rgba(255,255,255,.2);border:0;color:#fff;font-size:20px;width:42px;height:42px;border-radius:12px;cursor:pointer}
+.track{flex:1;height:30px;background:rgba(255,255,255,.18);border-radius:99px;position:relative;overflow:visible}
+.track .fill{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,#ffd54f,#ffb300);border-radius:99px;transition:width .4s}
+.kart{position:absolute;top:-8px;font-size:30px;transform:translateX(-50%) scaleX(-1);transition:left .4s}
+.hearts{font-weight:800;min-width:46px;text-align:right}
+.combo{color:#ffe082;font-weight:800;text-align:center;min-height:22px;font-size:16px}
+.qbox{background:#fff;border-radius:22px;padding:18px;box-shadow:0 6px 0 rgba(0,0,0,.18)}
+.tag{display:inline-block;background:var(--lilas);color:var(--roxo);font-weight:800;font-size:12.5px;border-radius:99px;padding:4px 10px;margin-bottom:8px}
+.ctx{background:#fff8e1;border-left:5px solid var(--ama);border-radius:10px;padding:10px 12px;margin:0 0 12px;font-size:16px;line-height:1.45}
+.q{font-size:20px;font-weight:700;line-height:1.35;margin:0 0 14px}
+.q b,.ctx b{color:var(--roxo)}
+.spk{float:right;background:var(--lilas);border:0;border-radius:10px;font-size:18px;width:40px;height:36px;margin:0 0 6px 8px;cursor:pointer}
+.opts{display:grid;gap:10px}
+.opt{background:#fff;border:3px solid #e2d6ea;border-radius:16px;padding:14px;font:inherit;font-size:17.5px;font-weight:600;text-align:left;color:inherit;cursor:pointer}
+.opt:active{transform:scale(.98)}
+.opt.ok{border-color:var(--verde);background:#e7f6ec}
+.opt.bad{border-color:var(--verm);background:#fdecec}
+.opt:disabled{cursor:default}
+.tf{grid-template-columns:1fr 1fr}.tf .opt{text-align:center;font-size:19px}
+.inp{width:100%;font:inherit;font-size:20px;padding:14px;border:3px solid #e2d6ea;border-radius:16px;outline:none}
+.inp:focus{border-color:var(--roxo2)}
+.btn{background:var(--roxo);color:#fff;border:0;border-radius:16px;padding:15px 18px;font:inherit;font-size:18px;font-weight:800;box-shadow:0 5px 0 #38006b;cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #38006b}
+.btn.sec2{background:#fff;color:var(--roxo);box-shadow:0 5px 0 #c9b3d6}
+.hint{font-size:13px;color:#7a6a85;margin-top:8px}
+.fb{position:fixed;left:0;right:0;bottom:0;transform:translateY(110%);transition:transform .28s ease;z-index:9}
+.fb.on{transform:none}
+.fb .in{max-width:640px;margin:0 auto;background:#fff;border-radius:22px 22px 0 0;padding:16px 18px calc(env(safe-area-inset-bottom) + 16px);box-shadow:0 -6px 24px rgba(0,0,0,.25)}
+.fb h4{margin:0 0 6px;font-size:21px}.fb p{margin:0 0 12px;font-size:16.5px;line-height:1.45}
+.fb.good h4{color:var(--verde)}.fb.wrong h4{color:var(--verm)}
+.res{background:#fff;border-radius:22px;padding:22px;text-align:center;box-shadow:0 6px 0 rgba(0,0,0,.18)}
+.res .big{font-size:64px;line-height:1}.res h2{margin:10px 0 4px;color:var(--roxo)}
+.res .nota{font-size:54px;font-weight:900;color:var(--roxo)}
+.res .row{display:flex;gap:10px;margin-top:16px}.res .row .btn{flex:1}
+.wl{text-align:left;margin-top:14px;font-size:15px;background:#fafafa;border-radius:12px;padding:10px 12px}
+.wl div{padding:6px 0;border-bottom:1px solid #eee}.wl div:last-child{border:0}
+.sum{background:#fff;border-radius:22px;padding:6px 16px 16px;box-shadow:0 6px 0 rgba(0,0,0,.18)}
+.sum h3{color:var(--roxo);margin:16px 0 6px;font-size:18px}
+.sum p,.sum li{font-size:15.5px;line-height:1.5}
+.sum ul{padding-left:20px;margin:4px 0}
+.sum .box{background:var(--lilas);border-radius:12px;padding:8px 12px;margin:6px 0}
+.conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:20}
+.conf i{position:absolute;top:-20px;width:10px;height:14px;border-radius:2px;animation:fall 1.8s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+.vtop{display:flex;align-items:center;gap:8px;color:#fff;margin-bottom:8px}
+.vtop .chip2{background:rgba(255,255,255,.18);border-radius:99px;padding:6px 10px;font-weight:800;font-size:13.5px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;border:0;color:#fff;font-family:inherit}
+.vtop small{font-weight:700;opacity:.85;font-size:12.5px;white-space:nowrap}
+.vprog{height:6px;background:rgba(255,255,255,.2);border-radius:99px;overflow:hidden;margin-bottom:10px}.vprog i{display:block;height:100%;background:var(--ama);transition:width .4s}
+.vstage{position:relative;background:linear-gradient(170deg,#fff8e1,#f3e5f5);border-radius:24px;min-height:calc(100dvh - 210px);padding:16px 14px 14px;display:flex;flex-direction:column;box-shadow:0 6px 0 rgba(0,0,0,.18);overflow:hidden}
+.vart{font-size:58px;text-align:center;min-height:78px;line-height:1.2}
+.vart span{display:inline-block;margin:0 4px}
+.pop{animation:pop .6s both}.float{animation:pop .6s both,flt 3s ease-in-out .6s infinite}.wig{animation:pop .6s both,wig 1.6s ease-in-out .6s infinite}.bounce{animation:pop .6s both,bnc 1.4s ease-in-out .6s infinite}.spin{animation:pop .6s both,spn 4s linear .6s infinite}
+@keyframes pop{0%{transform:scale(0) rotate(-20deg);opacity:0}70%{transform:scale(1.2)}100%{transform:scale(1);opacity:1}}
+@keyframes flt{50%{transform:translateY(-10px)}}@keyframes wig{25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}@keyframes bnc{50%{transform:translateY(-14px)}}@keyframes spn{to{transform:rotate(360deg)}}
+.vboard{flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:8px 2px}
+.vboard .ln{background:#fff;border-radius:14px;padding:10px 12px;font-size:19px;font-weight:800;color:#3b1d4a;box-shadow:0 3px 0 rgba(106,27,154,.18);animation:lnin .5s both;line-height:1.3}
+.vboard .ln:first-child{background:var(--roxo);color:#fff;font-size:21px}.vboard .ln:first-child b{color:var(--ama)}
+.vboard b{color:var(--roxo)}
+.vboard.many{flex-direction:row;flex-wrap:wrap;align-content:center;gap:8px}.vboard.many .ln{font-size:16px;padding:8px 11px;flex:1 1 auto}
+.vboard.many .ln:first-child{background:#fff;color:#3b1d4a;font-size:16px}
+@media (max-height:700px){.vart{font-size:44px;min-height:58px}.vboard .ln{font-size:17px}.vboard .ln:first-child{font-size:18px}}
+@keyframes lnin{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
+.vboard.q .qt{font-size:22px;font-weight:900;color:#e65100;text-align:center;animation:pop .5s both}
+.vboard.q .qq{background:#fff;border:3px dashed var(--ama);border-radius:16px;padding:14px;font-size:20px;font-weight:800;text-align:center;line-height:1.35}
+.vboard.q .qa{min-height:60px;text-align:center;font-size:18px;font-weight:800;color:var(--verde);padding:8px}
+.vboard.q .qa.show{background:#e7f6ec;border-radius:14px;animation:pop .5s both}
+.think{color:#7a6a85;font-size:22px}
+.vcap{background:rgba(43,29,51,.88);color:#cfc3d8;border-radius:14px;padding:10px 12px;font-size:15.5px;line-height:1.45;max-height:7.5em;overflow:auto}
+.vcap span.on{color:#fff}
+.vmas{position:absolute;right:12px;top:10px;font-size:30px}.vmas.talk{animation:bnc .5s ease-in-out infinite}
+.vctl{display:flex;gap:10px;margin-top:12px}.vctl button{flex:1;border:0;border-radius:16px;padding:14px 0;font-size:22px;background:#fff;color:var(--roxo);box-shadow:0 4px 0 rgba(0,0,0,.2);cursor:pointer}.vctl #vPlay{flex:1.6;background:var(--ama);color:#3b1d4a}
+.vstart{position:absolute;inset:0;background:rgba(74,20,140,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;text-align:center;padding:20px;z-index:3;border-radius:24px}
+.vstart h3{margin:0;font-size:24px}.vstart p{margin:0;opacity:.9}
+.vstart .btn{background:var(--ama);color:#3b1d4a;box-shadow:0 5px 0 #b38600;font-size:20px;padding:16px 26px}
+.vend{position:absolute;inset:0;background:rgba(255,255,255,.97);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px;z-index:4;border-radius:24px}.vend.on{display:flex}
+.vsheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;z-index:30}.vsheet.on{display:flex}
+.vsheet .in{background:#fff;width:100%;max-width:640px;margin:0 auto;border-radius:22px 22px 0 0;padding:14px 14px calc(env(safe-area-inset-bottom) + 14px);display:grid;gap:8px}
+.vsheet button{border:0;background:var(--lilas);border-radius:14px;padding:13px;font:inherit;font-weight:800;font-size:16px;text-align:left;color:var(--roxo)}
+.unit.video{background:linear-gradient(90deg,#e1bee7,#fff)}
+</style>
+</head>
+<body>
+<div id="app">
+
+<section class="screen on" id="home">
+  <div class="hero">
+    <h1>🏎️ Lorenzo Português Race</h1>
+    <div class="chips"><span class="chip" id="hStreak">🔥 0 dias</span><span class="chip" id="hStars">⭐ 0</span></div>
+    <p>Capítulos 10, 11 e 12 · 4º ano. Faça as corridas de treino e depois o Simulado. Meta: <b>nota 10</b>!</p>
+    <div class="lvl"><b id="hLvl">Nível 1 · Kart Novato</b> <span id="hXp" style="float:right">0 XP</span><div class="xpbar"><i id="hBar" style="width:0"></i></div></div>
+  </div>
+  <div id="units"></div>
+</section>
+
+<section class="screen" id="lesson">
+  <div class="lhead">
+    <button class="x" id="quit" aria-label="Sair">✕</button>
+    <div class="track"><div class="fill" id="fill"></div><div class="kart" id="kart" style="left:4%">🏎️</div></div>
+    <span class="hearts" id="count">1/10</span>
+  </div>
+  <div class="combo" id="combo"></div>
+  <div class="qbox" id="qbox"></div>
+</section>
+
+
+<section class="screen" id="video">
+  <div class="vtop"><button class="x" id="vBack" aria-label="Voltar">✕</button><button class="chip2" id="vChBtn">📑 <span id="vCh"></span></button><small id="vNum"></small></div>
+  <div class="vprog"><i id="vBar"></i></div>
+  <div class="vstage">
+    <div class="vmas" id="vMas">👩‍🏫</div>
+    <div class="vart" id="vArt"></div>
+    <div class="vboard" id="vBoard"></div>
+    <div class="vcap" id="vCap"></div>
+    <div class="vstart" id="vStart"><div style="font-size:64px">🎬</div><h3 id="vStartT">Resumão de Português</h3><p id="vDur"></p><button class="btn" id="vGo">▶ Começar</button><button class="btn sec2" id="vRestart" style="display:none">↺ Começar do início</button></div>
+    <div class="vend" id="vEnd"><div style="font-size:70px">🏆</div><h2 style="color:var(--roxo);margin:0">Resumão concluído!</h2><p>+50 XP. Agora é hora do Simulado da Prova!</p><button class="btn" id="vEndExam">🏆 Fazer o Simulado</button><button class="btn sec2" id="vEndHome">Início</button></div>
+  </div>
+  <div class="vctl"><button id="vPrev" aria-label="Cena anterior">⏮</button><button id="vPlay" aria-label="Tocar ou pausar">▶</button><button id="vNext" aria-label="Próxima cena">⏭</button></div>
+  <div class="vfoot" style="color:#fff;text-align:center;font-size:13px;margin-top:8px;opacity:.85"><span id="vLeft"></span></div>
+</section>
+<div class="vsheet" id="vChSheet"><div class="in"><b style="color:var(--roxo);padding:4px">Ir para o assunto:</b><div id="vChList" style="display:grid;gap:8px"></div></div></div>
+
+<section class="screen" id="result"><div class="res" id="resBox"></div></section>
+
+<section class="screen" id="summary">
+  <div class="lhead"><button class="x" id="sumBack" aria-label="Voltar">←</button><h2 style="margin:0;font-size:22px">📒 Resumo para a prova</h2></div>
+  <div class="sum" id="sumBox"></div>
+</section>
+
+</div>
+
+<div class="fb" id="fb"><div class="in"><h4 id="fbT"></h4><p id="fbP"></p><button class="btn" id="fbBtn" style="width:100%">Continuar</button></div></div>
+<div class="conf" id="conf"></div>
+
+<script>
+{
+/* ---------- utilidades ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const strip=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const norm=s=>String(s).toLowerCase().trim().replace(/\s+/g,' ').replace(/[.!?;,]+$/,'');
+
+/* ---------- voz da professora: Francisca ou Thalita (Microsoft, neural, pt-BR) ----------
+   O áudio é gerado no servidor do site (/api/tts) e fica guardado em cache.
+   Se a internet falhar, usa a voz do próprio celular como reserva. */
+const API=(/vercel\.app$/.test(location.hostname)?location.origin:'https://lorenzo-english-race.vercel.app')+'/api/tts';
+let spTok=0,voice=null;const AUD=new Audio();AUD.preload='auto';
+const aCache=new Map();const vozAtual=()=>(typeof P!=='undefined'&&P.voz)||'francisca';
+function getAudio(s){const k=vozAtual()+'|'+s;if(!aCache.has(k)){const p=fetch(API+'?v='+vozAtual()+'&r=-8%25&t='+encodeURIComponent(s)).then(r=>{if(!r.ok)throw new Error(r.status);return r.blob()}).then(b=>URL.createObjectURL(b));p.catch(()=>aCache.delete(k));aCache.set(k,p)}return aCache.get(k)}
+function loadVoice(){try{const v=speechSynthesis.getVoices().filter(x=>/pt[-_]BR/i.test(x.lang));voice=v.find(x=>/thalita|francisca/i.test(x.name))||v.find(x=>/google/i.test(x.name))||v[0]||null}catch(e){}}
+try{loadVoice();speechSynthesis.onvoiceschanged=loadVoice}catch(e){}
+/* texto mais natural para a voz ler */
+function spoken(t){return String(t).replace(/\*\*/g,'').replace(/_{2,}/g,' ... ').replace(/\s*→\s*/g,': ').replace(/➡️/g,'')
+  .replace(/(^|[\s(])-(es)\b/gi,'$1terminação "e ésse"').replace(/(^|[\s(])-(r)\b/gi,'$1terminação "érre"')
+  .replace(/(^|[\s(])-(isar|izar|ndo|ado|ido|ram|rão)\b/gi,'$1terminação "$2"').replace(/\bISS\b/g,'I-S-S').replace(/\bDDH\b/g,'D-D-H')
+  .replace(/1ª/g,'primeira').replace(/2ª/g,'segunda').replace(/3ª/g,'terceira').replace(/\s+/g,' ').trim()}
+function stopVoice(){spTok++;try{AUD.pause()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
+function fallback(s,tok){if(tok!==spTok)return;try{const list=s.match(/[^.!?…]+[.!?…]*/g)||[s];let i=0;const next=()=>{if(tok!==spTok||i>=list.length)return;const u=new SpeechSynthesisUtterance(list[i++].trim());u.lang='pt-BR';u.rate=.9;if(voice)u.voice=voice;u.onend=next;u.onerror=next;speechSynthesis.speak(u)};next()}catch(e){}}
+function say(t){stopVoice();const tok=spTok;const s=spoken(t);if(!s)return;
+  getAudio(s).then(url=>{if(tok!==spTok)return;AUD.src=url;const p=AUD.play();if(p&&p.catch)p.catch(()=>fallback(s,tok))}).catch(()=>fallback(s,tok))}
+const prefetch=t=>{try{getAudio(spoken(t)).catch(()=>{})}catch(e){}};
+
+/* sons */
+let ac=null;
+function tone(f,d,t0,type){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(.18,ac.currentTime+t0);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t0+d);o.connect(g).connect(ac.destination);o.start(ac.currentTime+t0);o.stop(ac.currentTime+t0+d)}catch(e){}}
+const sGood=()=>{tone(660,.15,0);tone(990,.25,.12)};
+const sBad=()=>{tone(220,.3,0,'square')};
+const sWin=()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.25,i*.13))};
+function confetti(){const c=$('#conf');const cols=['#ffc107','#8e24aa','#2e9d4f','#ff5722','#03a9f4'];for(let i=0;i<60;i++){const e=document.createElement('i');e.style.left=Math.random()*100+'vw';e.style.background=cols[i%5];e.style.animationDelay=Math.random()*.6+'s';c.appendChild(e);setTimeout(()=>e.remove(),2600)}}
+
+/* ---------- construtores de perguntas ---------- */
+const M=(q,a,w,e,ctx)=>({t:'mc',q,a,w,e,ctx});
+const T=(q,a,e,ctx)=>({t:'tf',q,a,e,ctx});
+const W=(q,a,e,ctx)=>({t:'w',q,a:[].concat(a),e,ctx});
+
+/* ---------- CONTEÚDO ---------- */
+const UNITS=[
+{id:'manual',ic:'📘',nm:'Manual e texto instrucional',sb:'Franjinha, ABC das Invenções, avião de papel',pool:[
+M('O **manual** é um gênero que serve para…','expor informações e dar instruções ou orientar procedimentos',['contar uma história de fantasia com personagens','dar uma notícia que aconteceu ontem','vender um produto em uma propaganda'],'O manual tem funções variadas: expor informações, dar instruções, orientar procedimentos e ajudar a resolver problemas.'),
+M('Por que Franjinha resolveu criar o seu manual?','Porque sempre pediam para ele consertar brinquedos ou explicar como as coisas funcionam',['Porque a Mônica mandou','Porque queria ganhar um prêmio Nobel','Porque precisava fazer um trabalho da escola'],'No começo do manual ele explica: vivem pedindo para ele consertar brinquedos ou explicar coisas, então ele juntou suas melhores experiências.'),
+M('Franjinha apresenta a justificativa do manual usando qual gênero?','Carta',['Notícia','Fábula','Receita'],'É uma carta: tem saudação ao leitor ("Oi, leitor!") e assinatura do Franjinha no final.'),
+M('Como sabemos que o texto de abertura do Franjinha é uma carta?','Tem saudação ao leitor e a assinatura de quem escreveu',['Tem título e data de publicação no jornal','Tem uma moral no final','Tem perguntas e respostas'],'Saudação + mensagem + assinatura = carta.'),
+M('As palavras da seção "ABC das Invenções" seguem qual ordem?','Ordem alfabética',['Ordem de tamanho','Ordem das datas','Nenhuma ordem'],'Aerodinâmica, Aeronáutica, Androide, Condutor… seguem o alfabeto. Por isso o título tem "ABC".'),
+M('No título "ABC das Invenções", o que as letras **ABC** indicam?','Que as palavras estão em ordem alfabética',['O nome de um cientista','Que o texto é uma poesia','O nome de três robôs'],'"ABC" lembra o alfabeto: as palavras aparecem em ordem alfabética.'),
+M('E o que significa "**das Invenções**" no título?','O assunto das palavras explicadas: invenções e ciência',['O nome da cidade do Franjinha','Que o texto é inventado e não é verdade','O nome do cachorro do Franjinha'],'Indica o tema: todas as palavras são sobre invenções e ciência.'),
+M('As explicações do "ABC das Invenções" são do gênero…','verbete (definição de palavras, como no dicionário)',['notícia','carta','fábula'],'Cada palavra vem com sua definição, como em um dicionário ou glossário: são verbetes.'),
+M('O que é um **androide**?','Robô com forma humana',['Avião que pousa na água','Aparelho antigo que toca sons','Documento de quem inventou algo'],'ABC das Invenções: androide = robô com forma humana.'),
+M('O que é uma **patente**?','Documento que prova quem é o dono de uma invenção',['Técnica de construir robôs','Fio de metal dentro da lâmpada','Motor que funciona com combustível'],'Patente = documento que prova quem é o dono da invenção.'),
+M('O que é um **isolante elétrico**?','Objeto que NÃO deixa passar corrente elétrica',['Material por onde passa corrente elétrica','Objeto que atrai metais','Fio que acende dentro da lâmpada'],'Isolante não deixa passar. O contrário é o condutor elétrico, que deixa passar.'),
+M('O que é um **condutor elétrico**?','Material por onde pode passar corrente elétrica',['Objeto que não deixa passar corrente','Robô com forma humana','Aparelho que toca discos'],'Condutor deixa a corrente passar (como fios de metal).'),
+M('O que é o **filamento**?','Fio fininho de metal dentro da lâmpada que acende quando é aquecido',['Avião capaz de pousar na água','Ciência da força do ar','História imaginária sobre ciência'],'Filamento acende quando a corrente elétrica o aquece.'),
+M('O que é **ficção científica**?','História imaginária baseada em temas científicos',['Documento de uma invenção','Estudo das viagens aéreas','Notícia sobre um cientista real'],'Ficção = imaginação. Ficção científica = história inventada com temas de ciência.'),
+M('O que é um **hidroavião**?','Avião capaz de decolar e pousar na água',['Robô que nada','Motor a combustão','Barco com asas que não voa'],'Hidro = água. Hidroavião decola e pousa na água.'),
+M('O que é **aerodinâmica**?','Ciência que estuda a força do ar sobre coisas em movimento',['Estudo das viagens aéreas e aeronaves','Técnica de construção de robôs','Aparelho que toca sons'],'Os engenheiros usam a aerodinâmica para projetar aviões e carros.'),
+M('O que é **aeronáutica**?','Estudo das viagens aéreas e das aeronaves',['Força da água nos barcos','Robô programado','Passagem de energia elétrica'],'Aeronáutica = estudo das viagens aéreas e aeronaves.'),
+M('O que é um **fonógrafo**?','Aparelho antigo que toca sons gravados em discos metálicos',['Máquina que tira fotos','Robô com forma humana','Telefone do futuro'],'No livro aparece o avô do Cascão com um fonógrafo.'),
+M('O que é **robótica**?','Técnica de construção de robôs',['Máquina programada para várias tarefas','Documento de invenção','Estudo do ar'],'Robô é a máquina; robótica é a técnica de construir robôs.'),
+M('O que é um **ímã**?','Objeto que atrai certos objetos metálicos',['Objeto que não deixa passar corrente','Fio da lâmpada','Motor de carro'],'Ímã atrai alguns metais.'),
+M('O que são os **reflexos**, segundo o manual?','Movimentos que fazemos sem pensar para defender o corpo de perigos',['Imagens que aparecem no espelho','Exercícios para ficar mais forte','Brincadeiras com a turma'],'Exemplo: tirar o dedo do fogo rapidinho, sem pensar.'),
+M('Qual experimento o manual propõe para testar os reflexos dos olhos?','Pedir para um amigo bater palma na frente dos olhos e tentar não piscar',['Olhar para o sol sem piscar','Fechar os olhos por um minuto','Ler no escuro'],'É quase impossível não piscar, porque o reflexo acontece sem a gente controlar.'),
+M('A seção "Teste seus reflexos"…','explica como acontecem os reflexos e propõe experimentos',['conta como o reflexo foi descoberto','propõe um jogo de tabuleiro','conta a história da Mônica'],'Ela explica e ensina experimentos (palma nos olhos e batidinha no joelho).'),
+M('As páginas do manual do Franjinha mostram que ele…','está dividido em partes com títulos, traz definições e propõe experimentos',['tem uma parte só, sem títulos','conta como o Franjinha virou cientista','é uma história em quadrinhos sem texto'],'O manual tem partes com títulos (ABC das Invenções, Teste seus reflexos), definições e experimentos.'),
+M('Qual é o objetivo de um **texto instrucional**, como "Como fazer um avião de papel"?','Dar instruções de como fazer algo',['Contar uma história de fantasia','Expor diversas informações sobre aviões','Dar uma notícia'],'Texto instrucional ensina a fazer algo, passo a passo.'),
+M('Como o texto "Como fazer um avião de papel" foi organizado?','Materiais necessários e passo a passo numerado',['Em versos e estrofes','Em perguntas e respostas','Em começo, meio e fim com personagens'],'Primeiro os materiais (uma folha A4), depois os passos 1 a 6.'),
+M('Por que as ilustrações são importantes no texto do avião de papel?','Mostram como fazer cada dobra de cada passo',['Só deixam a página bonita','Mostram quem escreveu o texto','Não são importantes'],'As imagens ajudam a entender cada passo.'),
+T('No texto do avião de papel, os verbos "**Dobre**", "**Faça**" e "**Comece**" estão no modo imperativo, porque dão instruções.',true,'Instruções usam o imperativo: dobre, faça, comece, segure.'),
+T('Os textos instrucionais contam histórias de fantasia, com personagens e enredo.',false,'Isso é conto. Texto instrucional dá instruções de como fazer algo.')
+]},
+
+{id:'modos',ic:'🗣️',nm:'Modos verbais',sb:'Imperativo, indicativo e subjuntivo',pool:[
+M('O modo **imperativo** expressa…','ordem, pedido, conselho ou instrução',['certeza','dúvida ou possibilidade','algo que já terminou'],'Imperativo manda, pede, aconselha ou ensina: "Guarde os livros agora!"'),
+M('O modo **indicativo** expressa…','certeza (algo dado como certo)',['ordem ou pedido','dúvida, possibilidade ou hipótese','instrução'],'Indicativo é certeza: "Eu guardo os livros."'),
+M('O modo **subjuntivo** expressa…','dúvida, possibilidade ou hipótese',['certeza','ordem','conselho'],'Subjuntivo é dúvida/possibilidade: "Espero que ele guarde os livros."'),
+M('"**Guarde** o bolo para mim." O verbo está no modo…','imperativo',['indicativo','subjuntivo'],'É um pedido → imperativo.'),
+M('"Faz dez minutos que **estou** esperando." O verbo está no modo…','indicativo',['imperativo','subjuntivo'],'É um fato certo → indicativo.'),
+M('"É possível que o trem **tenha** passado." O verbo está no modo…','subjuntivo',['indicativo','imperativo'],'"É possível que…" mostra possibilidade → subjuntivo.'),
+M('"Talvez eu **vá** ao teatro hoje à noite." O verbo está no modo…','subjuntivo',['indicativo','imperativo'],'"Talvez" é dúvida → subjuntivo. Cuidado: essa é pegadinha!'),
+M('"**Coloque** os presentes embaixo da árvore de Natal." O verbo está no modo…','imperativo',['subjuntivo','indicativo'],'É uma ordem/pedido → imperativo.'),
+M('"**Quero** aquele carro para mim." O verbo está no modo…','indicativo',['subjuntivo','imperativo'],'"Eu quero" é uma afirmação certa → indicativo.'),
+M('"Gostaria que você **ficasse** para terminar o trabalho." O verbo está no modo…','subjuntivo',['indicativo','imperativo'],'"Gostaria que você ficasse" é um desejo, não é certeza → subjuntivo.'),
+M('"**Mantenha** a calma." O verbo está no modo…','imperativo',['indicativo','subjuntivo'],'É um conselho/ordem → imperativo.'),
+M('"Minha mãe **colocou** o cinto de segurança." O verbo está no modo…','indicativo',['imperativo','subjuntivo'],'Aconteceu de verdade → indicativo.'),
+M('"Aquela disputa **estava** emocionante." O verbo está no modo…','indicativo',['subjuntivo','imperativo'],'Fato certo → indicativo.'),
+M('"Se eu **cantasse**, poderia participar do festival." O verbo está no modo…','subjuntivo',['indicativo','imperativo'],'"Se eu cantasse" é uma hipótese → subjuntivo.'),
+M('"Se eu **fizer** o bolo, irei ao aniversário." O verbo está no modo…','subjuntivo',['indicativo','imperativo'],'"Se eu fizer" é uma condição/possibilidade → subjuntivo.'),
+M('"Os músicos **cantaram** lindamente." O verbo está no modo…','indicativo',['subjuntivo','imperativo'],'Aconteceu com certeza → indicativo.'),
+M('"**Use** protetor solar." O verbo está no modo…','imperativo',['indicativo','subjuntivo'],'Conselho → imperativo.'),
+M('"Espero que ela **fale** a verdade." O verbo está no modo…','subjuntivo',['indicativo','imperativo'],'"Espero que…" → desejo/possibilidade → subjuntivo.'),
+M('"O pai **ajuda** o filho com as tarefas." O verbo está no modo…','indicativo',['imperativo','subjuntivo'],'Fato → indicativo.'),
+M('"Talvez eles **cheguem** atrasados." O verbo está no modo…','subjuntivo',['indicativo','imperativo'],'"Talvez" → subjuntivo.'),
+M('"João e Marcelo **viajam** de motocicleta." O verbo está no modo…','indicativo',['subjuntivo','imperativo'],'Fato → indicativo.'),
+M('Qual frase está no modo **imperativo**?','Coma frutas e beba água.',['Eu como frutas todo dia.','Talvez eu coma frutas.','Se eu comesse frutas, ficaria forte.'],'"Coma" e "beba" são conselhos → imperativo.'),
+M('Qual frase está no modo **subjuntivo**?','Se eu ouvisse os conselhos, teria feito diferente.',['Eu ouvi os conselhos.','Ouça os conselhos!','Ele ouve os conselhos.'],'"Se eu ouvisse" é hipótese → subjuntivo.'),
+M('Qual frase está no modo **indicativo**?','Os alunos fazem o projeto na biblioteca.',['Façam o projeto agora!','Espero que façam o projeto.','Talvez façam o projeto.'],'"Fazem" é certeza → indicativo.'),
+M('"Você quer testar os seus reflexos? Então, **peça** para um amigo… e **tente** não piscar." Os verbos destacados expressam…','instruções',['avisos','dúvidas'],'São instruções do manual → modo imperativo.'),
+T('Palavras como "talvez" e "se" costumam aparecer com verbos no modo subjuntivo.',true,'"Talvez ele chegue", "Se eu cantasse" → subjuntivo.'),
+T('"Faça silêncio!" está no modo indicativo.',false,'É uma ordem → imperativo.')
+]},
+
+{id:'entrevista',ic:'🎤',nm:'Entrevista',sb:'Michio Kaku e Flávia Muniz',pool:[
+M('Quais são as partes de uma entrevista, em geral?','Título, apresentação, perguntas e respostas e finalização',['Saudação, mensagem e assinatura','Materiais e passo a passo','Começo, conflito e moral'],'Título, apresentação do entrevistado, perguntas e respostas e, às vezes, a finalização (agradecimento).'),
+M('Na entrevista, a **finalização** é quando…','o entrevistador agradece ao entrevistado por responder',['o entrevistado faz perguntas','aparece o título','aparece a foto'],'A finalização é o agradecimento. Ela costuma aparecer mais na entrevista oral.'),
+M('Para que serve a **apresentação** em uma entrevista?','Apresentar o entrevistado e, às vezes, uma curiosidade sobre ele',['Dar as instruções de um experimento','Agradecer no final','Fazer a primeira pergunta'],'É um texto curto que apresenta quem vai ser entrevistado.'),
+M('Onde a entrevista com Michio Kaku foi publicada?','Na revista Superinteressante (SUPER)',['No blog Dentro da História','No jornal da escola','Em um livro do Franjinha'],'A entrevista é da revista Superinteressante, publicada em 9 de setembro de 2012.'),
+M('Quando a entrevista com Michio Kaku foi publicada?','Em 9 de setembro de 2012',['Em 21 de maio de 2021','Em 2100','Em 1947'],'9 set 2012. 1947 é o ano em que Kaku nasceu; 2100 é o ano das previsões.'),
+M('Quem fez a entrevista com Michio Kaku?','A redação da revista ("Por Da Redação")',['Franjinha','Flávia Muniz','Zeus'],'Quem pergunta é a redação da revista SUPER.'),
+M('Quem é **Michio Kaku**?','Um cientista estadunidense, autor do livro "Física do Futuro"',['Um escritor de contos de fadas','Um astronauta brasileiro','Um personagem da Turma da Mônica'],'Ele é cientista, nasceu em 1947 e explica teorias de forma fácil.'),
+M('O que provavelmente motivou a entrevista com Michio Kaku?','O lançamento do livro "Física do Futuro"',['A vinda dele ao Brasil','O aniversário dele','Uma festa da revista'],'A linha fina fala do "novo livro" dele: o lançamento motivou a entrevista.'),
+M('As previsões de Michio Kaku são para que ano?','2100',['2012','2050','1947'],'Ele fala de como será a vida em 2100.'),
+M('Como diferenciamos as perguntas da revista das respostas de Kaku?','As perguntas estão em negrito (destacadas)',['As perguntas estão em vermelho','As respostas estão entre parênteses','Não dá para saber'],'As perguntas aparecem em negrito, e as respostas vêm logo abaixo em letra normal.'),
+M('Quantas perguntas a revista fez a Michio Kaku no trecho do livro?','5',['3','10','1'],'Máquina do tempo, ler pensamentos, transporte, engenharia genética e carreira do futuro = 5.'),
+M('Segundo Kaku, o que o ser humano já consegue criar em laboratório?','Pele, ossos, narizes, válvulas do coração e bexigas',['Rins e cérebro','Robôs com imaginação','Carros voadores'],'Esses já são feitos. Rins e cérebro ainda são um desafio.'),
+M('Que órgãos ainda são um **desafio** para a engenharia genética?','Rins e cérebro',['Pele e ossos','Nariz e bexiga','Olhos e dentes'],'Órgãos complexos como rins e cérebro ainda são difíceis.'),
+M('Em quantos anos, segundo Kaku, será possível projetar crianças geneticamente?','20 anos',['50 anos','100 anos','2 anos'],'Em 20 anos. Em 50 anos, talvez desvendar o envelhecimento.'),
+M('Segundo Kaku, as carreiras do futuro serão aquelas que…','não podem ser feitas por robôs',['usam muitos robôs','não precisam de estudo','são feitas só em casa'],'Robôs não têm imaginação, criatividade, liderança, experiência ou talento.'),
+M('Que características um profissional do futuro deve ter, segundo Kaku?','Imaginação, criatividade, liderança, experiência e talento',['Força e rapidez','Só saber usar computador','Trabalhar sem pensar'],'São coisas que robôs não têm.'),
+M('Segundo Kaku, o futuro do transporte pode estar em…','superímãs, que fariam os veículos flutuarem',['carros a lenha','cavalos robôs','aviões de papel'],'Com superímãs, os veículos flutuariam sobre o asfalto, sem fricção (atrito).'),
+M('No glossário da entrevista, **fricção** significa…','atrito entre dois corpos em contato',['um tipo de combustível','uma célula do corpo','um deus grego'],'Fricção = atrito.'),
+M('Na mitologia grega, **Zeus** é…','o mais poderoso dos deuses',['um cientista','uma espécie humana extinta','um superímã'],'Kaku diz que teremos poderes parecidos com os de Zeus.'),
+M('O que é o **neandertal**, segundo o glossário?','Uma variante extinta da espécie humana',['Um robô','Um planeta','Um tipo de motor'],'Neandertal = variante extinta da espécie humana.'),
+M('A linha fina da entrevista de Kaku (loja de órgãos, carros flutuantes…)…','antecipa o que Kaku diz nas respostas',['mostra a opinião da revista','conta a vida do Franjinha','é a última pergunta'],'Ela adianta assuntos que aparecem nas respostas.'),
+M('Onde foi publicada a entrevista com **Flávia Muniz**?','No blog Dentro da História, na internet',['Na revista Superinteressante','Em um jornal impresso','No livro do Franjinha'],'Tem endereço de site: é um blog na internet, publicado em 21 de maio de 2021.'),
+M('Qual é a profissão de Flávia Muniz?','Escritora (e pedagoga)',['Cientista','Astronauta','Jornalista da SUPER'],'Escritora com mais de 80 livros infantis, formada em Pedagogia.'),
+M('Qual é o principal tema da entrevista com Flávia Muniz?','Os contos de fadas e a criatividade das crianças',['O futuro do transporte','A energia nuclear','A vida dos astronautas'],'O título já diz: contos de fadas e a criatividade.'),
+M('Na entrevista com Flávia Muniz, o que significa **DDH**?','Dentro da História, o nome do blog que pergunta',['Diretora Da História','Dicas De Hoje','O nome da entrevistada'],'DDH é a abreviação de Dentro da História. Serve para mostrar quem está perguntando.'),
+M('Os parágrafos iniciais da entrevista com Flávia Muniz servem para…','apresentar o tema e a entrevistada',['mostrar os dados do blog','dar as respostas','agradecer no final'],'Eles apresentam o tema (contos de fadas e criatividade) e a escritora.'),
+M('Como Flávia Muniz começa a escrever uma história?','Pelo título',['Pelo final','Pelos desenhos','Pela capa'],'Ela diz que sempre começa pelo título. A parte preferida dela é a pesquisa.'),
+M('Qual destes é um livro de Flávia Muniz citado na entrevista?','Em Busca do Unicórnio Perdido',['Física do Futuro','Vinte mil léguas submarinas','Manual do cientista do Franjinha'],'Também aparece "Uma História Dorminhoca".')
+]},
+
+{id:'plural',ic:'✏️',nm:'Plural com S e Z',sb:'país → países, nariz → narizes',pool:[
+M('Como se forma o plural das palavras terminadas em **s** ou **z**?','Acrescentando **-es**',['Acrescentando só -s','Trocando o z por s','Tirando a última letra'],'nariz → narizes, país → países.'),
+W('Escreva o plural de **nariz**.','narizes','nariz + es = narizes'),
+W('Escreva o plural de **país**.','países','país + es = países (com acento no í).'),
+W('Escreva o plural de **rapaz**.','rapazes','rapaz + es = rapazes'),
+W('Escreva o plural de **feroz**.','ferozes','feroz + es = ferozes'),
+W('Escreva o plural de **raiz**.','raízes','raiz + es = raízes (ganha acento no í).'),
+W('Escreva o plural de **português**.','portugueses','português + es = portugueses (o acento sai!).'),
+W('Escreva o plural de **francês**.','franceses','francês + es = franceses (o acento sai).'),
+W('Escreva o plural de **matriz**.','matrizes','matriz + es = matrizes'),
+W('Escreva o plural de **perdiz**.','perdizes','perdiz + es = perdizes'),
+W('Escreva o plural de **chafariz**.','chafarizes','chafariz + es = chafarizes'),
+W('Escreva o plural de **capuz**.','capuzes','capuz + es = capuzes'),
+W('Escreva o plural de **anis**.','anises','anis + es = anises'),
+W('Escreva o plural de **luz**.','luzes','luz + es = luzes'),
+W('Escreva o plural de **mês**.','meses','mês + es = meses (o acento sai).'),
+M('Qual é o plural de **lápis**?','os lápis',['os lápises','os lápiz','os lápiss'],'Lápis não muda: o lápis, os lápis.'),
+M('Qual é o plural de **tênis**?','os tênis',['os tênises','os tênizes','os têniss'],'Tênis não muda no plural.'),
+M('Qual é o plural de **ônibus**?','os ônibus',['os ônibuses','os ônibusz','os ônibos'],'Ônibus não muda no plural.'),
+M('Qual é o plural de **pires**?','os pires',['os pireses','os pirezes','os pirs'],'Pires (o pratinho da xícara) não muda.'),
+M('Qual é o plural de **vírus**?','os vírus',['os víruses','os virusz','os víros'],'Vírus não muda no plural.'),
+M('Qual é o plural de **bônus**?','os bônus',['os bônuses','os bônusz','os bônos'],'Bônus não muda no plural.'),
+M('Qual palavra **NÃO muda** no plural?','óculos',['nariz','país','rapaz'],'Óculos, lápis, tênis, pires, ônibus, vírus e bônus não mudam.'),
+M('Qual destas palavras **muda** no plural (ganha -es)?','cartaz',['lápis','tênis','ônibus'],'cartaz → cartazes.'),
+M('Qual é o singular de **países** e **narizes**?','país e nariz',['paíse e narize','pais e narizes','paí e nari'],'Tira o -es: país, nariz.'),
+T('O plural de "feliz" é "felizes".',true,'feliz + es = felizes.'),
+T('O plural de "lápis" é "lápises".',false,'Lápis não muda: os lápis.')
+]},
+
+{id:'formas',ic:'🔤',nm:'Formas nominais e -ram/-rão',sb:'Infinitivo, gerúndio, particípio',pool:[
+M('O verbo no **infinitivo** termina com…','-r (amar, correr, rir)',['-ndo','-ado ou -ido','-ram'],'Infinitivo é o verbo "de dicionário", sem flexão: amar, correr, sorrir.'),
+M('O verbo no **gerúndio** termina com…','-ndo',['-r','-ado ou -ido','-rão'],'Gerúndio: pulando, fazendo, dormindo.'),
+M('O verbo no **particípio** termina, em geral, com…','-ado ou -ido',['-ndo','-r','-ram'],'Particípio: estacionado, cozido, participado.'),
+M('O **gerúndio** indica uma ação…','que está acontecendo',['que já terminou','que vai acontecer daqui a um ano','que é uma ordem'],'"O cachorro está fazendo um buraco": está acontecendo agora.'),
+M('O **particípio** indica uma ação…','já finalizada (concluída)',['que está acontecendo','que é uma dúvida','que é uma ordem'],'"O feijão já está cozido": ação concluída.'),
+M('"Seu lema é **sorrir**." A forma nominal é…','infinitivo',['gerúndio','particípio'],'Termina em -r → infinitivo.'),
+M('"A salada está **lavada**." A forma nominal é…','particípio',['gerúndio','infinitivo'],'Termina em -ada, ação concluída → particípio.'),
+M('"O gato está **ronronando**." A forma nominal é…','gerúndio',['particípio','infinitivo'],'Termina em -ndo → gerúndio.'),
+M('"O escoteiro havia **participado** da trilha." A forma nominal é…','particípio',['gerúndio','infinitivo'],'-ado → particípio.'),
+M('"As amigas de Carla foram **brincar** na piscina." A forma nominal é…','infinitivo',['gerúndio','particípio'],'-r → infinitivo.'),
+M('"As pessoas estão **usando** máscaras." A forma nominal é…','gerúndio',['infinitivo','particípio'],'-ndo → gerúndio.'),
+M('"Divirta-se **criando** diferentes designs de aviões." A forma nominal é…','gerúndio',['infinitivo','particípio'],'-ndo → gerúndio.'),
+M('"Um passatempo que pode ser **apreciado** por todas as idades." A forma nominal é…','particípio',['gerúndio','infinitivo'],'-ado → particípio.'),
+M('"Siga o passo a passo para **fazer** o seu avião." A forma nominal é…','infinitivo',['gerúndio','particípio'],'-r → infinitivo.'),
+M('Qual destas palavras está no **infinitivo**?','refogar',['busquei','lavaram','dormiu'],'Refogar termina em -r, sem flexão. Também: cozinhar, separar, escrever, repor, gelar, sorrir, ficar, pular, dormir.'),
+M('Qual destas palavras é um **particípio**?','escrito',['dançando','digitar','dizendo'],'Escrito e feito são particípios irregulares (não terminam em -ado/-ido).'),
+M('Qual destas palavras está no **gerúndio**?','brincando',['vencida','cantar','uivado'],'Brincando termina em -ndo.'),
+W('Passe para o gerúndio: "O atleta **corre** todos os dias." → "O atleta está ___ todos os dias."','correndo','correr → correndo'),
+W('Passe para o gerúndio: "Dona Margarida **vende** flores." → "Dona Margarida está ___ flores."','vendendo','vender → vendendo'),
+W('Passe para o gerúndio: "As galinhas **comem** o milho." → "As galinhas estão ___ o milho."','comendo','comer → comendo'),
+M('Formas verbais terminadas em **-ram** indicam ações no…','passado (pretérito)',['futuro','presente'],'"Surgiram", "estudaram" → já aconteceu.'),
+M('Formas verbais terminadas em **-rão** indicam ações no…','futuro',['passado','presente'],'"Viajarão", "farão" → ainda vai acontecer.'),
+M('"As pessoas ___ no navio esta manhã." (embarcar, pretérito)','embarcaram',['embarcarão','embarcar'],'Pretérito (passado) → -ram: embarcaram.'),
+M('"Meus pais ___ para a Grécia no ano que vem." (viajar, futuro)','viajarão',['viajaram','viajando'],'Futuro → -rão: viajarão.'),
+M('"Os alunos ___ para a prova ontem." (estudar, pretérito)','estudaram',['estudarão','estudar'],'"Ontem" → passado → estudaram.'),
+M('"O capitão e seus tripulantes ___ uma festa no navio." (fazer, futuro)','farão',['fizeram','fazerão'],'Futuro de fazer → farão.'),
+T('"Com o tempo, **surgiram** vários tipos de embarcações." O verbo está no passado.',true,'-ram → passado.')
+]},
+
+{id:'divulgacao',ic:'🔬',nm:'Divulgação científica',sb:'Urânio cheio de energia e Estação Espacial',pool:[
+M('Qual é a principal característica do **texto de divulgação científica**?','Divulgar o conhecimento científico de forma acessível para um público amplo',['Contar uma história inventada','Dar instruções de um jogo','Falar só para cientistas, com palavras difíceis'],'Ele explica conceitos, processos e fenômenos com linguagem fácil, para todo mundo.'),
+M('Qual é o objetivo do texto "Urânio cheio de energia"?','Oferecer uma explicação científica',['Dar uma notícia','Contar uma história'],'Ele explica como funciona a energia nuclear. Não é uma notícia!'),
+M('Qual é o público leitor do texto "Urânio cheio de energia"?','Crianças e jovens',['Só cientistas nucleares','Só engenheiros','Só professores'],'Fala de videogame e internet, conversa com o leitor e foi publicado na Ciência Hoje das Crianças.'),
+M('Qual destas é uma estratégia do texto do urânio para facilitar a leitura?','Conversar com o leitor ("Se você gosta de jogar videogame…")',['Apresentar muitos dados estatísticos','Usar só palavras difíceis','Não explicar nenhum termo'],'Ele conversa com o leitor, define termos e usa linguagem clara.'),
+M('Segundo o texto, o que é o **urânio**?','Elemento químico que tem seu núcleo dividido naturalmente em vários pedaços',['Um tipo de rio','Uma usina','Um gás do efeito estufa'],'A cada divisão, libera energia em forma de calor.'),
+M('Segundo o texto, como é produzida grande parte da eletricidade no Brasil?','A partir da força dos rios em movimento',['Com energia nuclear','Com carvão','Com o vento'],'São as usinas hidrelétricas.'),
+M('Como a usina nuclear gera eletricidade?','O calor do urânio esquenta a água, que vira vapor e gira uma turbina ligada a um gerador',['Queimando gasolina','Com painéis solares','Com a força dos rios'],'Calor → água vira vapor → gira a turbina → gerador → eletricidade.'),
+M('Por que a energia nuclear provoca medo?','Porque o uso inadequado pode emitir raios perigosos e causar doenças graves e até mortes',['Porque faz muito barulho','Porque é muito cara','Porque solta fumaça preta'],'Mesmo uma pastilha pequena alimentando uma cidade, o perigo da radiação assusta.'),
+M('O que aconteceu em **Chernobil**, na Ucrânia, nos anos 1980?','Uma usina nuclear explodiu e espalhou radioatividade por vários países',['Foi construída a primeira hidrelétrica','Marie Curie descobriu o polônio','Pousou o primeiro foguete'],'Por isso a cidade ficou tristemente famosa.'),
+M('A legenda "Usina nuclear em Angra dos Reis, Rio de Janeiro"…','identifica o que está sendo mostrado na foto',['dá mais informações sobre o urânio','completa o título','é a opinião do autor'],'A legenda diz o que aparece na foto.'),
+M('No trecho da Helen Khoury, o que as **aspas** indicam?','A fala da pesquisadora, com as palavras dela',['Que a frase é mentira','Um título de livro','Uma palavra estrangeira'],'As aspas mostram que é a fala exata de outra pessoa.'),
+M('A fala da física Helen Khoury tem o objetivo de…','justificar o uso da energia nuclear, mostrando suas vantagens',['explicar do que é feita a energia nuclear','contar a história de Chernobil'],'Ela diz que é preciso olhar as vantagens da energia nuclear.'),
+M('No título "Urânio **cheio de energia**", a palavra energia tem duplo sentido. Quais?','Energia elétrica e energia de disposição (animação)',['Energia do sol e da lua','Energia de rio e de vento','Não tem duplo sentido'],'O urânio gera energia elétrica e parece "cheio de energia", animado.'),
+M('O **duplo sentido** no título serve para…','despertar o interesse pela leitura',['confundir o leitor','esconder o assunto'],'Duplo sentido = palavra com mais de uma interpretação, para chamar a atenção.'),
+M('Segundo o texto, a energia nuclear tem qual vantagem em relação a outras?','Não libera gases que causam o efeito estufa',['É totalmente sem riscos','Não precisa de água','Funciona sem urânio'],'Além disso, uma pastilha pequena pode alimentar uma cidade inteira.'),
+M('O que é a **ISS** (Estação Espacial Internacional)?','Um laboratório e observatório em órbita ao redor da Terra',['Um planeta novo','Uma nave que foi à Lua em 1969','Um satélite natural'],'Lá são feitos estudos que não poderiam ser feitos na Terra, como com pouca gravidade.'),
+M('A que altitude a ISS orbita a Terra?','Cerca de 400 quilômetros',['Cerca de 40 quilômetros','Cerca de 28 000 quilômetros','Cerca de 90 quilômetros'],'400 km de altitude, a cerca de 28 000 km/h.'),
+M('A ISS dá uma volta na Terra a cada…','90 minutos',['24 horas','1 semana','1 ano'],'Super-rápida: uma volta a cada 90 minutos.'),
+M('O tamanho da ISS é parecido com o de…','um campo de futebol',['uma casa pequena','um carro','uma cidade'],'105 m de comprimento e 68 m de largura, e pesa mais de 400 toneladas.'),
+M('De onde vem a energia que abastece a ISS?','De oito painéis solares que recebem a luz do Sol',['De uma usina nuclear','De gasolina','De um fio ligado à Terra'],'Geram 84 kW, o suficiente para cerca de 40 casas.'),
+M('Quem é o único astronauta brasileiro que esteve na ISS?','Marcos Pontes',['Neil Armstrong','Michio Kaku','Buzz Aldrin'],'Ele partiu em 30 de março de 2006 na nave russa Soyuz e voltou em 8 de abril.'),
+M('Quando começou a construção da ISS?','Em 1998',['Em 1969','Em 2006','Em 1867'],'Começou em 1998, com 15 nações, lideradas por Estados Unidos e Rússia.'),
+M('Por que não há geladeira nem fogão na ISS?','Porque a comida chega enlatada ou desidratada, pronta para consumir',['Porque os astronautas não comem','Porque é proibido cozinhar no espaço','Porque eles comem só na Terra'],'A comida já chega pronta.'),
+M('Como os astronautas dormem na ISS?','Dentro de um saco de dormir',['Em camas normais','Em pé, sem nada','Sentados em cadeiras'],'Cada astronauta descansa dentro de um saco de dormir.'),
+T('O texto de divulgação científica tem uma estrutura rígida, sempre igual.',false,'Não tem estrutura rígida. Tem título e pode ter subtítulo, às vezes com duplo sentido e perguntas ao leitor.'),
+T('O texto sobre a ISS tem subtítulos como "Super-rápida" e "Tudo encaixado".',true,'Os subtítulos organizam as partes do texto.')
+]},
+
+{id:'biografia',ic:'👩‍🔬',nm:'Biografia, linha do tempo e pátrios',sb:'Marie Curie, Neil Armstrong, Júlio Verne',pool:[
+M('Qual é o objetivo da biografia de Marie Curie?','Apresentar fatos da vida pessoal e profissional de Marie Curie',['Informar só sobre radioatividade','Contar uma história engraçada','Dar instruções de um experimento'],'Biografia conta a vida de uma pessoa real.'),
+M('Qual era o nome de nascença de Marie Curie?','Maria Salomea Sklodowska',['Marie Pierre','Irène Curie','Manya Becquerel'],'Ela nasceu Maria. O apelido era Manya. Depois de casada, virou Marie Sklodowska Curie.'),
+M('Qual era a nacionalidade de Marie Curie?','Polonesa',['Francesa','Russa','Brasileira'],'Nasceu na Polônia, em 1867, e morava em Varsóvia, a capital.'),
+M('Em que ano Marie Curie nasceu?','1867',['1934','1898','1911'],'1867, na Polônia.'),
+M('Por que Marie foi estudar em Paris?','Porque queria estudar na universidade, e na Polônia mulheres não podiam',['Porque foi expulsa da escola','Para morar com Pierre','Para ser governanta'],'Na Polônia, mulheres não podiam estudar na universidade. Ela trabalhou de governanta para juntar dinheiro.'),
+M('Em 1898, Marie e Pierre descobriram…','o polônio, um elemento 400 vezes mais poderoso que o urânio',['os raios X','o urânio','a eletricidade'],'Depois descobriram também o rádio. Os raios X foram descobertos por Roentgen.'),
+M('Por que a descoberta de Henri Becquerel mudou a vida de Marie?','Ele descobriu que o urânio emitia raios misteriosos, e ela foi pesquisar esses raios',['Ele casou com ela','Ele deu dinheiro para ela','Ele inventou os raios X'],'Ninguém sabia que raios eram. Marie pesquisou e deu o nome de radioatividade.'),
+M('Que nome Marie deu à propriedade de alguns átomos de emitir raios misteriosos?','Radioatividade',['Eletricidade','Gravidade','Aerodinâmica'],'Ela batizou de radioatividade e dedicou a vida a estudá-la.'),
+M('Marie Curie foi a primeira pessoa a…','receber dois prêmios Nobel',['pisar na Lua','descobrir os raios X','construir uma usina nuclear'],'Nobel de Física (1903) e Nobel de Química (1911). Também foi a primeira mulher professora da Universidade de Paris (1906).'),
+M('Em 1903, Marie Curie…','ganhou o Nobel de Física com Pierre e Becquerel',['ganhou o Nobel de Química','visitou o Brasil','morreu'],'1903: Nobel de Física. 1911: Nobel de Química.'),
+M('Por que as pesquisas de Marie foram importantes para a medicina?','Deram início a tratamentos com radioatividade, em especial para o câncer',['Criaram vacinas','Inventaram o termômetro','Descobriram as vitaminas'],'Tratamentos por radioatividade ajudam pessoas com câncer.'),
+M('Como Marie ajudou pessoas na Primeira Guerra Mundial?','Montou ambulâncias com aparelhos de raios X para ajudar soldados feridos',['Lutou como soldado','Fez comida para o exército','Escreveu cartas'],'Às vezes ela mesma dirigia a ambulância.'),
+M('Em que ano Marie Curie visitou o Brasil?','1926',['1867','1903','1934'],'Fez palestras sobre radioatividade e sobre a mulher na ciência.'),
+M('Em que ano Marie Curie faleceu?','1934',['1906','1926','1911'],'Morreu em 1934, de uma doença que pode ter sido causada pelas radiações.'),
+M('Quem escreveu a biografia de Marie Curie no livro?','Ildeu de Castro Moreira',['Marie Curie','Pierre Curie','Mauricio de Sousa'],'Está na referência: MOREIRA, Ildeu de C., Ciência Hoje das Crianças.'),
+M('Que tempo verbal predomina na biografia de Marie Curie?','Pretérito (passado)',['Futuro','Imperativo'],'Porque conta fatos que já aconteceram na vida dela.'),
+M('O que é uma **linha do tempo**?','Um gênero que mostra os fatos em ordem cronológica (na ordem em que aconteceram)',['Uma lista em ordem alfabética','Um texto com perguntas e respostas','Uma receita'],'Muito usada para apresentar a biografia de uma pessoa.'),
+M('Qual a nacionalidade de **Neil Armstrong**?','Estadunidense',['Brasileiro','Russo','Polonês'],'Nasceu em 1930 em Wapakoneta, Ohio, nos Estados Unidos.'),
+M('Por que Neil Armstrong ficou famoso em 1969?','Foi o primeiro homem a pisar na Lua',['Descobriu o polônio','Escreveu Vinte mil léguas submarinas','Foi o primeiro brasileiro no espaço'],'Na missão Apollo 11, com Buzz Aldrin e Michael Collins.'),
+M('Na missão Apollo 11, quem ficou dentro da nave enquanto os outros saíram?','Michael Collins',['Buzz Aldrin','Neil Armstrong','Marcos Pontes'],'Armstrong e Buzz saíram. Collins ficou.'),
+M('Qual foi o primeiro emprego de Neil Armstrong, aos 10 anos?','Cortador de grama em um cemitério',['Piloto de avião','Professor','Astronauta'],'Ganhava 10 centavos por hora. Depois trabalhou em padaria, mercearia, loja e farmácia.'),
+M('Onde e quando nasceu **Júlio Verne**?','Em Nantes, na França, em 1828',['Em Paris, em 1905','Em Amiens, em 1870','Na Polônia, em 1867'],'Nasceu em 8 de fevereiro de 1828. Morreu em 1905, em Amiens.'),
+M('Júlio Verne é considerado o pai…','da ficção científica',['da radioatividade','da aviação','dos contos de fadas'],'Escreveu Vinte mil léguas submarinas (1870) e A volta ao mundo em 80 dias.'),
+M('Qual livro Júlio Verne publicou em **1863**?','Cinco semanas em um balão',['Vinte mil léguas submarinas','Física do Futuro','Manual do cientista'],'1863: Cinco semanas em um balão. 1870: Vinte mil léguas submarinas.'),
+M('Em "Vinte mil léguas submarinas", o que significa **engenho**?','Invenção',['Fazenda de cana','Motor de carro','Peixe grande'],'No glossário: engenho = invenção. O engenho é o submarino Nautilus.'),
+M('**Adjetivos pátrios** caracterizam pessoas e coisas de acordo com…','a sua origem (o lugar de onde vêm)',['a sua cor','o seu tamanho','a sua idade'],'Brasil → brasileiro, Japão → japonês.'),
+M('Quem nasce em **Pernambuco** é…','pernambucano',['pernambuquense','pernambucês','pernambino'],'Pernambuco → pernambucano(a).'),
+M('Quem nasce no **Japão** é japonês, que também pode ser chamado de…','nipônico',['japonense','asiático-japa','jápio'],'Japonês = nipônico.'),
+M('Quem nasce no **Canadá** é…','canadense (igual para homem e mulher)',['canadiano','canadês','canadeiro'],'Canadense e belga servem para os dois gêneros.'),
+M('Quem nasce na **Bélgica** é…','belga',['belgo','belguês','belgiano'],'Belga serve para masculino e feminino.'),
+M('Quem nasce na **Holanda** é…','holandês / holandesa',['holandino','holandiano','holandense'],'Holanda → holandês, holandesa.'),
+M('Quem nasce no **Líbano** é…','libanês / libanesa',['libanino','libanense','libanito'],'Líbano → libanês, libanesa.'),
+M('Quem nasce no **Egito** é…','egípcio / egípcia',['egitano','egitense','egitês'],'Egito → egípcio(a).'),
+M('Quem nasce na **Escócia** é…','escocês / escocesa',['escociano','escocino','escocense'],'Escócia → escocês, escocesa.'),
+M('Quem nasce no **Marrocos** é…','marroquino / marroquina',['marrocano','marroquês','marrocense'],'Marrocos → marroquino(a).'),
+M('Quem nasce na **África do Sul** é…','sul-africano / sul-africana',['africano-do-sul','sulafriquês','sul-africense'],'África do Sul → sul-africano(a).'),
+M('Quem nasce na **Índia** é…','indiano / indiana',['indiense','indês','indino'],'Índia → indiano(a).'),
+M('Quem nasce na **Argentina** é…','argentino',['argentinense','argentês','argentiano'],'Argentina → argentino(a).')
+]},
+
+{id:'concord',ic:'🤝',nm:'Concordância verbal',sb:'Pronomes pessoais e sujeito + verbo',pool:[
+M('Quais pronomes indicam **a pessoa que fala**?','eu, nós',['ele, ela, eles, elas','tu, vós, você, vocês'],'1ª pessoa: eu (singular), nós (plural).'),
+M('Quais pronomes indicam **com quem se fala**?','tu, vós, você, vocês',['eu, nós','ele, ela, eles, elas'],'2ª pessoa: tu, vós (e você, vocês).'),
+M('Quais pronomes indicam **de quem se fala**?','ele, ela, eles, elas',['eu, nós','tu, vós, você, vocês'],'3ª pessoa: ele, ela, eles, elas.'),
+M('"Marcos Pontes é o único brasileiro. **Ele** partiu em 2006…" Qual pronome se refere a Marcos Pontes?','Ele (3ª pessoa do singular)',['Nós (1ª pessoa do plural)','Vocês (2ª pessoa do plural)','Eu (1ª pessoa do singular)'],'Ele = de quem se fala, uma pessoa só → 3ª pessoa do singular.'),
+M('"Se você **gosta** de jogar videogame…" O verbo destacado está…','no singular e no presente',['no singular e no passado','no plural e no passado','no singular e no futuro'],'Você gosta → singular, presente.'),
+M('"…já **reparou** que a energia elétrica é importante?" O verbo destacado está…','no singular e no passado',['no singular e no presente','no plural e no passado','no singular e no futuro'],'Você reparou → singular, passado.'),
+M('Como fica "Se você gosta de jogar videogame, já reparou…" trocando você por **vocês**?','Se vocês gostam de jogar videogame, já repararam…',['Se vocês gosta de jogar videogame, já reparou…','Se vocês gostamos de jogar videogame, já reparamos…','Se vocês gostou de jogar videogame, já repararão…'],'Com vocês, o verbo vai para o plural: gostam, repararam.'),
+M('Complete: "___ escrevi um texto longo."','Eu',['Ele','Nós','Elas'],'Escrevi → eu.'),
+M('Complete: "___ lê todos os dias."','Ele',['Eu','Nós','Tu'],'Lê → ele/ela.'),
+M('Complete: "___ vamos à festa com certeza!"','Nós',['Eu','Ele','Elas'],'Vamos → nós.'),
+M('Complete: "___ foram ao estádio."','Elas',['Eu','Ele','Tu'],'Foram → eles/elas.'),
+M('Complete: "___ viste o último episódio?"','Tu',['Eu','Ele','Nós'],'Viste → tu.'),
+M('Complete: "___ compraste um novo computador?"','Tu',['Eu','Nós','Eles'],'Compraste → tu.'),
+M('Complete: "___ levaremos o carro até a loja."','Nós',['Eu','Ele','Tu'],'Levaremos → nós.'),
+M('Complete: "___ corri bastante para alcançar a turma."','Eu',['Nós','Ele','Elas'],'Corri → eu.'),
+M('O que é **concordância verbal**?','O verbo concorda com o sujeito em número (singular/plural) e pessoa',['O verbo concorda com o título','O adjetivo concorda com o verbo','O sujeito fica sempre no singular'],'"Marie gostava" / "Marie e Pierre gostavam".'),
+M('"Em 1898, Marie e Pierre **descobriram** o polônio." Qual é o sujeito de descobriram?','Marie e Pierre',['polônio','urânio'],'Quem descobriu? Marie e Pierre → sujeito no plural, verbo no plural.'),
+M('"Marie e Pierre descobriram o polônio." O sujeito "Marie e Pierre" poderia ser trocado por…','Eles',['Nós','Ele','Eu'],'Duas pessoas de quem se fala = eles. Não é "nós"!'),
+M('Complete: "As descobertas ___ muito importantes para a ciência."','foram',['foi'],'As descobertas (plural) → foram.'),
+M('Complete: "Marie ___ o Brasil."','visitou',['visitaram'],'Marie (singular) → visitou.'),
+M('Complete: "Marie e Einstein ___ de campanhas pela paz."','participaram',['participou'],'Dois sujeitos → plural → participaram.'),
+M('Complete: "A família de Marie ___ pequena."','era',['eram'],'A família (singular) → era.'),
+M('Complete: "Os cientistas geralmente ___ muito curiosos."','são',['é'],'Os cientistas (plural) → são.'),
+M('Complete: "O astronauta ___ na Lua."','pisou',['pisaram'],'O astronauta (singular) → pisou.'),
+M('Complete: "Eles ___ para o sucesso da missão."','contribuíram',['contribuiu'],'Eles (plural) → contribuíram.'),
+M('Complete: "A missão ___ transmitida para a Terra."','foi',['foram'],'A missão (singular) → foi.'),
+M('"Ao chegar à Lua, ele e Buzz saíram da nave, enquanto Collins ficou dentro." Qual verbo está na **3ª pessoa do plural**?','saíram',['ficou','chegar'],'Ele e Buzz saíram (plural). Collins ficou (singular).'),
+M('Qual frase tem a concordância **CORRETA**?','O ônibus espacial pode levar muitos astronautas a bordo.',['Esses cientistas tem interesse pelos fenômenos.','Há muitas estrela vista apenas por telescópio.','Os astronautas colocou o traje.'],'O certo seria: "Esses cientistas **têm**" e "muitas **estrelas vistas**".'),
+M('Qual frase está correta?','Júlia e Vitória adoram comer pastel na feira.',['Júlia e Vitória adora comer pastel na feira.','Júlia e Vitória gostamos de comer pastel.','Júlia e Vitória mergulhou no rio.'],'Júlia e Vitória (eles/elas) → adoram.'),
+M('Qual frase está correta?','Eu, Nina e Débora gostamos de nadar no rio.',['Eu, Nina e Débora gosta de nadar no rio.','Eu, Nina e Débora adoram nadar no rio.','Eu, Nina e Débora ganhei uma mala.'],'Quando "eu" está junto com outras pessoas, vira "nós" → gostamos.'),
+M('"Mais de 200 astronautas já **passaram** pela ISS." O verbo está no…','plural e no pretérito',['singular e no presente','plural e no futuro'],'Passaram → plural, passado.'),
+T('Na frase "A filha de Marie seguiu os passos da mãe", o sujeito é "A filha de Marie".',true,'Quem seguiu? A filha de Marie.')
+]},
+
+{id:'isar',ic:'🧩',nm:'-ISAR ou -IZAR',sb:'pesquisa → pesquisar, útil → utilizar',pool:[
+M('**Palavras primitivas** são aquelas que…','não derivam (não vêm) de outras palavras',['são formadas a partir de outras','são sempre verbos','são muito antigas'],'Ex.: pesquisa, útil, aviso.'),
+M('**Palavras derivadas** são aquelas que…','são formadas a partir das primitivas',['não vêm de nenhuma outra','são sempre substantivos','não têm significado'],'Ex.: pesquisar (de pesquisa), utilizar (de útil).'),
+M('Qual é a regra do -ISAR e -IZAR?','Se a primitiva tem **s** na última sílaba → -isar. Se não tem → -izar.',['Sempre com z','Sempre com s','Verbos longos têm z, curtos têm s'],'pesqui**s**a → pesquisar · útil → utilizar.'),
+W('Complete: pesquisa → pesqui___ar (escreva a palavra inteira)','pesquisar','Pesquisa tem s → pesquisar.'),
+W('Complete: aviso → avi___ar (escreva a palavra inteira)','avisar','Aviso tem s → avisar.'),
+W('Complete: piso → pi___ar (escreva a palavra inteira)','pisar','Piso tem s → pisar.'),
+W('Complete: final → finali___ar (escreva a palavra inteira)','finalizar','Final não tem s → finalizar.'),
+W('Complete: hospital → hospitali___ar (escreva a palavra inteira)','hospitalizar','Hospital não tem s → hospitalizar.'),
+W('Complete: colônia → coloni___ar (escreva a palavra inteira)','colonizar','Colônia não tem s → colonizar.'),
+W('Complete: moderno → moderni___ar (escreva a palavra inteira)','modernizar','Moderno não tem s → modernizar.'),
+W('Transforme em verbo: **alfabeto** + izar','alfabetizar','alfabeto → alfabetizar'),
+W('Transforme em verbo: **símbolo** + izar','simbolizar','símbolo → simbolizar (sem acento)'),
+W('Transforme em verbo: **improviso** + isar','improvisar','improviso → improvisar'),
+M('Qual é o verbo que vem de **útil**?','utilizar',['utilisar','utilar','utilazar'],'Útil não tem s → utilizar.'),
+M('Qual é o verbo que vem de **análise**?','analisar',['analizar','analiser','analisizar'],'Análise tem s → analisar.'),
+M('Qual é o verbo que vem de **liso**?','alisar',['alizar','lisizar','alisizar'],'Liso tem s → alisar.'),
+M('Qual é o verbo que vem de **revisão**?','revisar',['revizar','revisizar','revisonar'],'Revisão tem s → revisar.'),
+M('Qual é o verbo que vem de **local**?','localizar',['localisar','locar','localezar'],'Local não tem s → localizar.'),
+M('Qual é o verbo que vem de **concreto**?','concretizar',['concretisar','concretar','concrezar'],'Concreto não tem s → concretizar.'),
+M('Qual é o verbo que vem de **economia**?','economizar',['economisar','economiar','economar'],'Economia não tem s → economizar.'),
+M('Qual é o verbo que vem de **humano**?','humanizar',['humanisar','humanar','humanezar'],'Humano não tem s → humanizar.'),
+M('Qual é o verbo que vem de **paralisia**?','paralisar',['paralizar','paralisiar','paralar'],'Paralisia tem s → paralisar.'),
+M('Qual é o verbo que vem de **sintonia**?','sintonizar',['sintonisar','sintoniar','sintonar'],'Sintonia não tem s → sintonizar.'),
+M('Na lista "liso, alisar, útil, utilizar", quais são as **primitivas**?','liso e útil',['alisar e utilizar','liso e alisar','útil e utilizar'],'Liso e útil não vêm de outras palavras.'),
+M('**Exceção!** Qual é o verbo que vem de **catequese**?','catequizar',['catequisar','catequesar','catequesizar'],'Catequese tem s, mas o verbo é catequizar. É exceção!'),
+M('**Exceção!** Qual é o verbo que vem de **parabéns**?','parabenizar',['parabenisar','parabensar','parabensizar'],'Parabéns tem s, mas o verbo é parabenizar. Exceção!'),
+M('**Exceção!** Qual é o verbo que vem de **hipnose**?','hipnotizar',['hipnosar','hipnosizar','hipnotisar'],'Hipnose → hipnotizar. Exceção!'),
+M('**Exceção!** Qual é o verbo que vem de **ênfase**?','enfatizar',['enfasar','enfasizar','enfatisar'],'Ênfase → enfatizar. Exceção!'),
+M('Qual é o verbo que vem de **síntese**?','sintetizar',['sintesar','sintesizar','sintetisar'],'Síntese → sintetizar.'),
+M('Qual destes é um **substantivo** (e não verbo)?','improviso',['improvisar','paralisar','economizar'],'Improviso é substantivo. Improvisar é o verbo.')
+]}
+];
+
+/* ---------- progresso ---------- */
+const KEY='lorenzoPT';
+let P={xp:0,stars:{},miss:[],best:null,streak:0,last:'',auto:true,voz:'francisca'};
+try{Object.assign(P,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+if(!P.vozSet)P.voz='francisca';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
+(function(){const d=new Date().toDateString();if(P.last!==d){const y=new Date(Date.now()-864e5).toDateString();P.streak=(P.last===y)?P.streak+1:1;P.last=d;save()}})();
+const LV=['Kart Novato','Piloto da Escola','Piloto Veloz','Mestre das Curvas','Campeão das Palavras','Lenda do Português'];
+const ALL=UNITS.flatMap(u=>u.pool.map(q=>Object.assign(q,{u:u.nm})));
+const byQ=q=>ALL.find(x=>x.q===q);
+const take=(arr,n)=>shuffle(arr).slice(0,n);
+
+function examSet(){
+  const per={manual:2,modos:3,entrevista:2,plural:2,formas:3,divulgacao:2,biografia:2,concord:2,isar:2};
+  return shuffle(UNITS.flatMap(u=>take(u.pool,per[u.id])));
+}
+
+/* ---------- tela inicial ---------- */
+function home(){
+  const lv=Math.floor(P.xp/150);
+  $('#hLvl').textContent='Nível '+(lv+1)+' · '+LV[Math.min(lv,LV.length-1)];
+  $('#hXp').textContent=P.xp+' XP';$('#hBar').style.width=(P.xp%150)/1.5+'%';
+  $('#hStreak').textContent='🔥 '+P.streak+(P.streak===1?' dia':' dias');
+  $('#hStars').textContent='⭐ '+Object.values(P.stars).reduce((a,b)=>a+b,0)+' / '+UNITS.length*3;
+  const st=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+  let h=`<button class="toggle${P.auto?' on':''}" id="autoT"><span>🔊 Professora lê as perguntas e explica</span><span class="sw"></span></button><div class="vozes"><span>Voz:</span><button class="vz${P.voz==='francisca'?' on':''}" data-vz="francisca">👩 Francisca</button><button class="vz${P.voz==='thalita'?' on':''}" data-vz="thalita">👩‍🏫 Thalita</button></div>`+'<div class="sec">🏁 Corridas de treino</div>'+UNITS.map((u,i)=>`<button class="unit" data-u="${i}"><span class="ic">${u.ic}</span><span class="tx"><div class="nm">${esc(u.nm)}</div><div class="sb">${esc(u.sb)}</div></span><span class="stars" style="color:#e0a800">${st(P.stars[u.id]||0)}</span></button>`).join('');
+  if(P.miss.length)h+=`<button class="unit rev" data-u="rev"><span class="ic">🔁</span><span class="tx"><div class="nm">Revisar meus erros</div><div class="sb">${P.miss.length} pergunta${P.miss.length>1?'s':''} para treinar de novo</div></span></button>`;
+  h+=`<div class="sec">🎬 Resumão em vídeo</div><button class="unit video" data-u="res"><span class="ic">🎬</span><span class="tx"><div class="nm">Resumão de Português</div><div class="sb">Toda a matéria em ~${Math.round(totalSec()/60)} min, com perguntas · ${P.resPos?'continuar da cena '+(P.resPos+1):P.resDone?'✅ assistido':'assista antes do simulado'}</div></span></button>`;
+  h+=`<div class="sec">🏆 A grande final</div><button class="unit final" data-u="exam"><span class="ic">🏆</span><span class="tx"><div class="nm">Simulado da Prova</div><div class="sb">20 perguntas de todos os assuntos · ${P.best==null?'vale nota de 0 a 10':'melhor nota: '+String(P.best).replace('.',',')}</div></span></button>`;
+  h+=`<button class="unit" data-u="sum"><span class="ic">📒</span><span class="tx"><div class="nm">Resumo para a prova</div><div class="sb">Todas as regras em uma página</div></span></button>`;
+  $('#units').innerHTML=h;
+  $('#autoT').onclick=()=>{P.auto=!P.auto;save();$('#autoT').classList.toggle('on',P.auto);if(P.auto)say('Oi, Lorenzo! Eu vou ler as perguntas e explicar as respostas para você.');else stopVoice()};
+  document.querySelectorAll('.vz').forEach(b=>b.onclick=()=>{P.voz=b.dataset.vz;P.vozSet=1;save();document.querySelectorAll('.vz').forEach(x=>x.classList.toggle('on',x===b));say('Oi, Lorenzo! Eu sou a '+(P.voz==='thalita'?'Thalita':'Francisca')+'. Vamos estudar português juntos para você tirar nota dez!')});
+  show('home');
+}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0)}
+$('#units').addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(!b)return;tone(500,.06,0);const u=b.dataset.u;
+  if(u==='exam')start({mode:'exam',name:'Simulado',qs:examSet()});
+  else if(u==='sum')summary();
+  else if(u==='res')openRes();
+  else if(u==='rev')start({mode:'rev',name:'Revisão',qs:take(P.miss.map(byQ).filter(Boolean),10)});
+  else{const un=UNITS[+u];start({mode:'lesson',unit:un,name:un.nm,qs:take(un.pool,10)})}});
+
+/* ---------- corrida ---------- */
+let S=null;
+function start(o){S=Object.assign({i:0,ok:0,combo:0,best:0,total:o.qs.length,xp:0,wrongs:[]},o);if(!S.total){home();return}show('lesson');render()}
+$('#quit').onclick=()=>{stopVoice();if(confirm('Sair da corrida? O progresso desta corrida será perdido.'))home()};
+
+function render(){
+  const q=S.qs[S.i];const pct=S.i/S.total*100;
+  $('#fill').style.width=pct+'%';$('#kart').style.left=Math.max(4,Math.min(96,pct))+'%';
+  $('#count').textContent=(S.i+1)+'/'+S.total;
+  $('#combo').textContent=S.combo>=3?'🔥 Combo x'+S.combo+'!':'';
+  let h=`<button class="spk" id="spk" aria-label="Ouvir">🔊</button><span class="tag">${esc(q.u)}</span>`;
+  if(q.ctx)h+=`<div class="ctx">${fmt(q.ctx)}</div>`;
+  h+=`<p class="q">${fmt(q.q)}</p>`;
+  if(q.t==='mc'){S.opts=shuffle([q.a].concat(q.w));h+='<div class="opts">'+S.opts.map((o,i)=>`<button class="opt" data-i="${i}">${fmt(o)}</button>`).join('')+'</div>'}
+  else if(q.t==='tf'){h+='<div class="opts tf"><button class="opt" data-v="1">✅ Verdadeiro</button><button class="opt" data-v="0">❌ Falso</button></div>'}
+  else{h+=`<input class="inp" id="inp" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Escreva aqui"><div class="hint">Atenção aos acentos (segure a letra no teclado para escolher o acento).</div><button class="btn" id="chk" style="width:100%;margin-top:12px">Conferir</button>`}
+  $('#qbox').innerHTML=h;
+  const readQ=()=>say(S.qtext=(q.ctx?q.ctx+'. ':'')+q.q+(q.t==='mc'?' ... As opções são: '+S.opts.map(o=>o.replace(/[.!?]$/,'')).join('. Ou: ')+'.':q.t==='tf'?' ... Verdadeiro ou falso?':' ... Escreva a resposta.'));
+  $('#spk').onclick=readQ;S.said=pickSaid();
+  if(P.auto){readQ();const corr=q.t==='tf'?(q.a?'Verdadeiro':'Falso'):(q.t==='w'?q.a[0]:q.a);prefetch(S.said+' '+q.e);prefetch('A resposta certa é: '+corr+'. '+q.e)}
+  $('#qbox').querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(b));
+  if(q.t==='w'){const inp=$('#inp');$('#chk').onclick=()=>answer(null);inp.addEventListener('keydown',e=>{if(e.key==='Enter')answer(null)});setTimeout(()=>inp.focus(),250)}
+}
+
+function answer(btn){
+  const q=S.qs[S.i];let ok,extra='';
+  if(q.t==='mc'){ok=S.opts[+btn.dataset.i]===q.a;$('#qbox').querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(S.opts[+b.dataset.i]===q.a)b.classList.add('ok')});if(!ok)btn.classList.add('bad')}
+  else if(q.t==='tf'){ok=(btn.dataset.v==='1')===q.a;$('#qbox').querySelectorAll('.opt').forEach(b=>{b.disabled=true;if((b.dataset.v==='1')===q.a)b.classList.add('ok')});if(!ok)btn.classList.add('bad')}
+  else{const v=norm($('#inp').value);if(!v){$('#inp').classList.add('shake');setTimeout(()=>$('#inp').classList.remove('shake'),400);return}
+    ok=q.a.some(a=>norm(a)===v);
+    if(!ok&&q.a.some(a=>strip(norm(a))===strip(v)))extra='Quase! Faltou ou sobrou acento. ';
+    $('#inp').disabled=true;$('#chk').disabled=true;$('#inp').style.borderColor=ok?'var(--verde)':'var(--verm)'}
+  const corr=q.t==='tf'?(q.a?'Verdadeiro':'Falso'):(q.t==='w'?q.a[0]:q.a);
+  if(ok){S.ok++;S.combo++;S.best=Math.max(S.best,S.combo);S.xp+=10+(S.combo>=3?5:0);sGood();P.miss=P.miss.filter(x=>x!==q.q)}
+  else{S.combo=0;sBad();S.wrongs.push(q);if(!P.miss.includes(q.q))P.miss.push(q.q)}
+  save();
+  const fb=$('#fb');fb.className='fb on '+(ok?'good':'wrong');
+  $('#fbT').textContent=ok?pickPraise():'Resposta certa: '+corr.replace(/\*\*/g,'');
+  $('#fbP').innerHTML=fmt(extra+q.e);
+  $('#fbBtn').focus();
+  if(P.auto)say((ok?S.said:'A resposta certa é: '+corr+'.')+' '+extra+q.e);
+}
+const SAID=['Muito bem!','Isso mesmo!','Acertou!','Perfeito!','Excelente!'];const pickSaid=()=>SAID[Math.random()*SAID.length|0];
+const PR=['Isso aí! 🏁','Mandou bem! ⚡','Acelerou! 🏎️','Perfeito! 🌟','Show! 🎉','Na pista certa! ✅'];
+const pickPraise=()=>PR[Math.random()*PR.length|0];
+$('#fbBtn').onclick=()=>{$('#fb').className='fb';stopVoice();S.i++;if(S.i<S.total)render();else finish()};
+
+function finish(){
+  P.xp+=S.xp;const n=S.ok,t=S.total;let h='';
+  if(S.mode==='exam'){
+    const nota=Math.round(n/t*20)/2;if(P.best==null||nota>P.best)P.best=nota;
+    const msg=nota>=10?'NOTA 10! Campeão! 🏆':nota>=8?'Muito bom! Falta pouco para o 10!':nota>=6?'Bom! Revise os erros e tente de novo.':'Continue treinando, você chega lá!';
+    h=`<div class="big">${nota>=10?'🏆':nota>=8?'🥈':'🏁'}</div><h2>${msg}</h2><div class="nota">${String(nota).replace('.',',')}</div><p>Você acertou <b>${n}</b> de ${t} · +${S.xp} XP</p>`;
+  }else{
+    const st=n>=t?3:n>=t*.8?2:n>=t*.6?1:0;
+    if(S.unit)P.stars[S.unit.id]=Math.max(P.stars[S.unit.id]||0,st);
+    h=`<div class="big">${st===3?'🏆':st===2?'🥈':st===1?'🥉':'🏁'}</div><h2>${st===3?'Corrida perfeita!':st>=1?'Boa corrida!':'Vamos tentar de novo?'}</h2><div style="font-size:34px;color:#e0a800">${'★'.repeat(st)+'☆'.repeat(3-st)}</div><p>Acertos: <b>${n}</b> de ${t} · Maior combo: ${S.best} · +${S.xp} XP</p>`;
+  }
+  if(S.wrongs.length)h+='<div class="wl"><b>Para revisar:</b>'+S.wrongs.map(q=>`<div>${fmt(q.q)}<br>➡️ <b>${fmt(q.t==='tf'?(q.a?'Verdadeiro':'Falso'):(q.t==='w'?q.a[0]:q.a))}</b></div>`).join('')+'</div>';
+  h+='<div class="row"><button class="btn sec2" id="rHome">Início</button><button class="btn" id="rAgain">De novo</button></div>';
+  save();$('#resBox').innerHTML=h;show('result');
+  if(n/t>=.8){sWin();confetti()}
+  $('#rHome').onclick=home;
+  $('#rAgain').onclick=()=>{if(S.mode==='exam')start({mode:'exam',name:'Simulado',qs:examSet()});else if(S.mode==='rev')start({mode:'rev',name:'Revisão',qs:take(P.miss.map(byQ).filter(Boolean),10)});else start({mode:'lesson',unit:S.unit,name:S.unit.nm,qs:take(S.unit.pool,10)})};
+}
+
+/* ---------- RESUMÃO: roteiro (cenas) ----------
+   R(capítulo, emojis, quadro, narração)  ·  Q(capítulo, emojis, pergunta, resposta)
+   No quadro, " · " quebra em linhas. */
+const R=(c,e,b,t)=>({c,e,b,t});
+const Q=(c,e,t,a)=>({c,e,t,a,q:1});
+const CH={ab:'🏁 Abertura',ma:'📘 Manual e instrucional',mo:'🗣️ Modos verbais',en:'🎤 Entrevista',pl:'✏️ Plural com S e Z',fo:'🔤 Formas nominais',di:'🔬 Divulgação científica',bi:'👩‍🔬 Biografia e pátrios',co:'🤝 Concordância verbal',is:'🧩 -ISAR ou -IZAR',fi:'🏆 Reta final'};
+const RES=[
+R('ab','🏎️ 📚 ✨','RESUMÃO DE PORTUGUÊS · Capítulos 10, 11 e 12','Oi, Lorenzo! Agora é o nosso resumão de Português, com toda a matéria da prova: os capítulos dez, onze e doze. Fica confortável, e vamos juntos!'),
+R('ab','🗺️','Manual · Modos verbais · Entrevista · Plural · Formas nominais · Divulgação científica · Biografia · Concordância · -isar e -izar','Olha o nosso mapa: manual, modos verbais, entrevista, plural, formas nominais, divulgação científica, biografia, concordância verbal, e isar ou izar.'),
+R('ab','⏸️ 🧠','Quando aparecer uma PERGUNTA · pense antes da resposta!','Quando aparecer uma pergunta, tente responder na sua cabeça antes de eu falar a resposta. Assim você memoriza mais. Preparado? Dada a largada!'),
+R('ma','📘 🔬','MANUAL · informa · dá instruções · orienta · ajuda a resolver problemas','O manual é um gênero de texto que informa, dá instruções, orienta como fazer as coisas e ajuda o leitor a resolver problemas.'),
+R('ma','👦 🧪','Manual do cientista do Franjinha · Turma da Mônica','No livro, lemos o Manual do cientista do Franjinha, da Turma da Mônica. Todo mundo vive pedindo para ele consertar brinquedos ou explicar como as coisas funcionam.'),
+R('ma','💡 📘','Justificativa: sempre pediam ajuda · então ele criou o manual','Por isso ele criou o manual. Essa é a justificativa: como sempre pediam ajuda, ele juntou as suas melhores experiências e contou um pouco sobre o mundo da ciência.'),
+R('ma','✉️ ✍️','A justificativa é uma CARTA · saudação: "Oi, leitor!" · assinatura: Franjinha','Essa justificativa é apresentada numa carta. Sabemos que é carta porque tem saudação, "Oi, leitor!", e a assinatura do Franjinha no final.'),
+R('ma','🔤','ABC das Invenções · ABC = ordem alfabética · das Invenções = o assunto','O manual tem partes com títulos. No ABC das Invenções, as letras A, B, C mostram a ordem alfabética, e "das Invenções" mostra o assunto.'),
+R('ma','📖','Palavra + definição = VERBETE','Cada palavra vem com a sua definição, igual no dicionário. Esse tipo de explicação se chama verbete.'),
+R('ma','🤖','Androide = robô com forma humana · Robô = máquina programada · Robótica = técnica de construir robôs','Vamos lembrar algumas palavras. Androide é um robô com forma humana. Robô é uma máquina programada para fazer várias tarefas. E robótica é a técnica de construir robôs.'),
+R('ma','⚡ 💡','Condutor: DEIXA passar corrente · Isolante: NÃO deixa · Filamento: fio da lâmpada','Condutor elétrico deixa a corrente elétrica passar. Isolante elétrico não deixa. E filamento é o fiozinho de metal da lâmpada, que acende quando esquenta.'),
+R('ma','🛩️ 🌊 📜','Hidroavião: pousa na água · Patente: prova o dono da invenção · Fonógrafo: toca discos antigos','Hidroavião decola e pousa na água. Patente prova quem é o dono de uma invenção. E fonógrafo é um aparelho antigo que toca sons gravados em discos.'),
+R('ma','👁️ 👏','REFLEXOS · movimentos SEM pensar · para proteger o corpo','Em "Teste seus reflexos", aprendemos que reflexos são movimentos que fazemos sem pensar, para proteger o corpo, como tirar o dedo do fogo. O manual explica e propõe experimentos.'),
+R('ma','✈️ 📄','TEXTO INSTRUCIONAL · ensina a fazer algo · materiais + passo a passo + ilustrações','O texto instrucional, como "Como fazer um avião de papel", ensina a fazer algo. Tem os materiais, o passo a passo, e ilustrações que mostram cada dobra.'),
+Q('ma','❓ ✈️','O texto do avião de papel serve para contar uma história, ou para dar instruções?','Para dar instruções! Ele não conta história, e também não serve só para dar informações sobre aviões. Ele ensina a fazer.'),
+R('mo','🗣️','MODOS VERBAIS · imperativo · indicativo · subjuntivo','Agora, os modos verbais, que caem muito! O modo verbal mostra como quem fala se relaciona com o que quer dizer. São três: imperativo, indicativo e subjuntivo.'),
+R('mo','👉 📢','IMPERATIVO · ordem, pedido, conselho, instrução · "Guarde os livros agora!"','O imperativo expressa ordem, pedido, conselho ou instrução. Guarde os livros agora! Mantenha a calma. Use protetor solar.'),
+R('mo','✅','INDICATIVO · certeza · "Eu guardo os livros."','O indicativo expressa certeza. Eu guardo os livros. Minha mãe colocou o cinto. Os músicos cantaram lindamente.'),
+R('mo','🤔 💭','SUBJUNTIVO · dúvida, possibilidade, hipótese · "Espero que ele guarde os livros."','O subjuntivo expressa dúvida, possibilidade ou hipótese. Espero que ele guarde os livros. Talvez eles cheguem atrasados. Se eu cantasse, poderia participar do festival.'),
+R('mo','🔑','Pistas do SUBJUNTIVO · talvez · se · espero que · é possível que · gostaria que','Dica de ouro: com talvez, se, espero que, é possível que, ou gostaria que, o verbo quase sempre está no subjuntivo.'),
+Q('mo','🎭','"Talvez eu VÁ ao teatro hoje à noite." Qual é o modo do verbo?','Subjuntivo! Por causa do talvez, que mostra dúvida. Cuidado, que essa é pegadinha.'),
+Q('mo','🎄 🎁','"COLOQUE os presentes embaixo da árvore de Natal." Qual é o modo?','Imperativo! É um pedido, uma ordem.'),
+Q('mo','🚗','"QUERO aquele carro para mim." Qual é o modo?','Indicativo! A pessoa afirma, com certeza, o que ela quer. Não é ordem, e não é dúvida.'),
+Q('mo','🙏','"Gostaria que você FICASSE para terminar o trabalho." E agora?','Subjuntivo! "Gostaria que você ficasse" é um desejo, não é uma certeza.'),
+Q('mo','😌','"MANTENHA a calma." Qual é o modo?','Imperativo! É um conselho.'),
+R('mo','📄 ✈️','Instruções usam o IMPERATIVO · dobre · faça · comece · peça · tente','Os textos de instrução usam muito o imperativo: dobre, faça, comece. No manual: peça para um amigo bater palma, e tente não piscar.'),
+R('mo','🏁','Imperativo MANDA · Indicativo AFIRMA · Subjuntivo IMAGINA','Para guardar fácil: o imperativo manda, o indicativo afirma, e o subjuntivo imagina, duvida, deseja.'),
+R('en','🎤','ENTREVISTA · título · apresentação · perguntas e respostas · finalização','Vamos para a entrevista. Uma entrevista, em geral, tem título, apresentação, perguntas e respostas e, às vezes, a finalização.'),
+R('en','📰','Título: chama a atenção · Apresentação: apresenta o entrevistado','O título chama a atenção do leitor. A apresentação é um textinho que apresenta o entrevistado, às vezes com uma curiosidade sobre ele.'),
+R('en','🙏','Finalização = agradecimento · aparece mais na entrevista falada','Nas perguntas e respostas aparecem as falas de quem pergunta e de quem responde. E a finalização é o agradecimento do entrevistador, mais comum na entrevista falada.'),
+R('en','👨‍🔬 📗','Michio Kaku · cientista estadunidense · livro "Física do Futuro"','A primeira entrevista é com Michio Kaku, cientista estadunidense, nascido em 1947, autor do livro Física do Futuro.'),
+R('en','🗞️ 📅','Revista Superinteressante · 9 de setembro de 2012 · perguntas feitas pela redação','Ela foi publicada na revista Superinteressante, em 9 de setembro de 2012. Quem perguntou foi a redação da revista, e o motivo foi o lançamento do livro.'),
+R('en','🔮','Previsões para o ano 2100 · 5 perguntas · perguntas em NEGRITO','Kaku fez previsões para o ano 2100. A revista fez cinco perguntas, e dá para saber o que é pergunta porque elas aparecem em negrito.'),
+R('en','🧬','Já criamos: pele, ossos, narizes, válvulas do coração, bexigas · Desafio: rins e cérebro · Em 20 anos: projetar crianças','Já conseguimos criar em laboratório pele, ossos, narizes, válvulas do coração e bexigas. Mas rins e cérebro ainda são um desafio. E, em vinte anos, será possível projetar crianças geneticamente.'),
+R('en','🎨 🤖','Carreira do futuro: o que o robô NÃO faz · imaginação · criatividade · liderança · experiência · talento','As carreiras do futuro serão as que robôs não conseguem fazer, porque robôs não têm imaginação, criatividade, liderança, experiência nem talento.'),
+R('en','🧲 🚗','Transporte: superímãs · carros flutuando · Fricção = atrito','Sobre o transporte, ele falou de superímãs, que fariam os carros flutuarem sobre o asfalto, sem fricção. E fricção quer dizer atrito.'),
+R('en','📚 🧚','Flávia Muniz · escritora e pedagoga · blog Dentro da História (DDH) · 2021','A segunda entrevista é com Flávia Muniz, escritora e pedagoga. Foi publicada no blog Dentro da História, em 2021, e o tema é contos de fadas e criatividade. D D H quer dizer Dentro da História.'),
+Q('en','❓ 📚','Na entrevista da Flávia Muniz, para que servem os parágrafos do começo?','Para apresentar o tema e a entrevistada. E mais: ela sempre começa a escrever pelo título, e a parte preferida dela é a pesquisa.'),
+R('pl','✏️','Terminou em S ou Z? · acrescente -ES','Agora, o plural das palavras que terminam com S ou com Z. A regra é simples: acrescenta E, S no final.'),
+R('pl','👃 💡','nariz → narizes · rapaz → rapazes · feroz → ferozes · luz → luzes · capuz → capuzes','Nariz vira narizes. Rapaz vira rapazes. Feroz vira ferozes. Luz vira luzes. Capuz vira capuzes, e chafariz vira chafarizes.'),
+R('pl','🌍 🌱','país → países · raiz → raízes · (ganham acento!)','Atenção ao acento! País vira países, com acento no i. E raiz vira raízes, também com acento no i.'),
+R('pl','🇵🇹 🇫🇷','português → portugueses · francês → franceses · mês → meses · (o acento SAI!)','E tem o contrário: palavras que perdem o acento. Português vira portugueses, sem acento. Francês vira franceses. E mês vira meses.'),
+R('pl','🧩','matriz → matrizes · perdiz → perdizes · anis → anises','Lembra da atividade "O que eu aprendi"? Matriz vira matrizes, perdiz vira perdizes, e anis vira anises.'),
+R('pl','✏️ 👟 🚌','NÃO MUDAM: lápis · tênis · pires · ônibus · vírus · bônus · óculos','Cuidado: algumas palavras terminadas em S não mudam! O lápis, os lápis. O tênis, os tênis. E também pires, ônibus, vírus, bônus e óculos.'),
+Q('pl','👃','Qual é o plural de NARIZ?','Narizes! Com Z, e E, S no final.'),
+Q('pl','✏️','E o plural de LÁPIS?','Os lápis! Não muda nada. Só muda a palavrinha antes: o lápis, os lápis.'),
+Q('pl','🇵🇹','E o plural de PORTUGUÊS?','Portugueses! E o acento sai.'),
+R('fo','🔤','FORMAS NOMINAIS · infinitivo · gerúndio · particípio','Vamos para as formas nominais do verbo. São três: infinitivo, gerúndio e particípio.'),
+R('fo','📕','INFINITIVO · termina em -R · amar · correr · sorrir · fazer','O infinitivo é o verbo como aparece no dicionário. Ele termina com R: amar, correr, sorrir, criar, fazer, escrever.'),
+R('fo','🏃 🐕','GERÚNDIO · termina em -NDO · ação ACONTECENDO · pulando · fazendo · dormindo','O gerúndio termina com N, D, O, e mostra a ação acontecendo. Bernardo está pulando corda. A menina ainda está dormindo.'),
+R('fo','✅ 🍲','PARTICÍPIO · termina em -ADO / -IDO · ação TERMINADA · estacionado · cozido · lavada','O particípio termina com ado ou ido, e mostra a ação terminada. O carro está estacionado. O feijão já está cozido. E tem os diferentes, como feito e escrito.'),
+R('fo','✈️','criando, competindo = gerúndio · criar, fazer = infinitivo · apreciado = particípio','No texto do avião de papel: criando e competindo são gerúndio. Criar e fazer são infinitivo. E apreciado é particípio.'),
+Q('fo','😄 🐱 🥗','"Seu lema é SORRIR." · "O gato está RONRONANDO." · "A salada está LAVADA." · Quais são as formas nominais?','Sorrir é infinitivo, termina em R. Ronronando é gerúndio, termina em N, D, O. E lavada é particípio, termina em ada.'),
+R('fo','📝','O atleta corre · O atleta está CORRENDO','Para passar para o gerúndio, usamos o verbo estar. O atleta corre: o atleta está correndo. As galinhas comem: as galinhas estão comendo.'),
+R('fo','⏪ ⏩','-RAM = passado: estudaram, surgiram · -RÃO = futuro: viajarão, farão','Verbo terminado em ram, sem acento, é passado: estudaram, surgiram. Terminado em rão, com til, é futuro: viajarão, farão.'),
+R('fo','🚢 🇬🇷','Os alunos ESTUDARAM ontem · Meus pais VIAJARÃO no ano que vem','Os alunos estudaram ontem: passado. Meus pais viajarão no ano que vem: futuro. O capitão e os tripulantes farão uma festa: futuro.'),
+Q('fo','🚢','"As pessoas ___ no navio esta manhã." (verbo embarcar, no passado)','As pessoas embarcaram no navio! Com ram, porque é passado.'),
+R('di','🔬','TEXTO DE DIVULGAÇÃO CIENTÍFICA · ciência com linguagem fácil · para todo mundo','O texto de divulgação científica divulga a ciência com linguagem fácil, para um público amplo, e não só para cientistas.'),
+R('di','📐','Explica conceitos, processos e fenômenos · NÃO tem estrutura rígida · título, subtítulos, perguntas ao leitor','Ele explica conceitos, processos e fenômenos. Não tem estrutura rígida: tem título, pode ter subtítulos e faz perguntas ao leitor.'),
+R('di','⚛️ ⚡','"Urânio cheio de energia" · objetivo: EXPLICAÇÃO CIENTÍFICA · (não é notícia!)','No livro, lemos "Urânio cheio de energia". O objetivo é oferecer uma explicação científica. Atenção: não é notícia! Essa é uma pegadinha.'),
+R('di','👦 🎮','Público: crianças e jovens · conversa com o leitor · explica palavras difíceis · linguagem clara','O público são crianças e jovens. O texto conversa com o leitor, explica as palavras difíceis e usa linguagem clara.'),
+R('di','🏞️ 💧','No Brasil, a maior parte da eletricidade vem da força dos rios','No Brasil, a maior parte da eletricidade vem da força dos rios. Mas a energia nuclear está crescendo.'),
+R('di','⚛️ 🔥 💨','Urânio: o núcleo se divide · calor · água vira vapor · gira a turbina · gerador','O núcleo do urânio se divide e solta calor. O calor esquenta a água, a água vira vapor, o vapor gira a turbina, e a turbina alimenta o gerador de eletricidade.'),
+R('di','☢️ ⚠️','Vantagem: não solta gases do efeito estufa · Medo: radiação · Chernobil, Ucrânia, anos 1980','A vantagem: não solta gases do efeito estufa. Mas dá medo, porque o uso errado solta raios perigosos, como em Chernobil, na Ucrânia, nos anos 1980, quando uma usina explodiu.'),
+R('di','💬 📸','ASPAS = a fala exata de alguém · LEGENDA = diz o que a foto mostra','As aspas mostram a fala exata de outra pessoa, como a da pesquisadora Helen Khoury. E a legenda diz o que a foto mostra: a usina de Angra dos Reis.'),
+R('di','🔋 😄','DUPLO SENTIDO · energia elétrica + energia de animação · desperta o interesse','O título tem duplo sentido: energia elétrica e energia de animação. Isso serve para despertar o interesse do leitor.'),
+R('di','🛰️ ⚽','Estação Espacial (ISS) · laboratório em órbita · 400 km de altura · 1 volta a cada 90 min · tamanho de um campo de futebol','A Estação Espacial Internacional é um laboratório em órbita, a quatrocentos quilômetros de altura. Dá uma volta na Terra a cada noventa minutos e tem o tamanho de um campo de futebol.'),
+R('di','☀️ 👨‍🚀 🇧🇷','8 painéis solares · construção começou em 1998 · Marcos Pontes: único brasileiro (2006)','A energia vem de oito painéis solares. A construção começou em 1998. E o único brasileiro que esteve lá foi Marcos Pontes, em 2006.'),
+R('bi','📜','BIOGRAFIA · a vida de uma pessoa real · verbos no PRETÉRITO (passado)','A biografia conta a vida de uma pessoa real, com os verbos quase todos no pretérito, porque são fatos que já aconteceram.'),
+R('bi','📏 ⏳','LINHA DO TEMPO · os fatos em ordem cronológica','A linha do tempo mostra os fatos em ordem cronológica, na ordem em que aconteceram.'),
+R('bi','🇵🇱 👧','Marie Curie · nasceu Maria Salomea Sklodowska · Polônia, 1867 · POLONESA','Marie Curie nasceu na Polônia, em 1867, com o nome Maria Salomea Sklodowska. Então, ela era polonesa.'),
+R('bi','🎓 🗼','1878: perde a mãe · 1882: 1º lugar aos 15 anos · 1891: vai estudar em Paris','Em 1878, perdeu a mãe. Em 1882, tirou o primeiro lugar da turma. E, como na Polônia mulher não podia ir à universidade, em 1891 foi estudar em Paris.'),
+R('bi','💍 🔬','1895: casa com Pierre Curie · 1898: descobrem o POLÔNIO · depois, o rádio · RADIOATIVIDADE','Em 1895, casou com Pierre Curie. Em 1898, os dois descobriram o polônio, quatrocentas vezes mais poderoso que o urânio. Depois veio o rádio, e ela criou o nome radioatividade.'),
+R('bi','🏅 🏅','1903: Nobel de Física · 1906: 1ª mulher professora da Universidade de Paris · 1911: Nobel de Química','Em 1903, ganhou o Nobel de Física. Em 1906, virou a primeira mulher professora da Universidade de Paris. Em 1911, ganhou o Nobel de Química: a primeira pessoa com dois Nobel!'),
+R('bi','🚑 🇧🇷','Guerra: ambulâncias com raios X · 1926: visita o Brasil · 1934: morre','Na Primeira Guerra, montou ambulâncias com raios X para ajudar soldados feridos. Em 1926 visitou o Brasil, e morreu em 1934.'),
+Q('bi','❓ 👩‍🔬','Qual é o objetivo da biografia de Marie Curie?','Apresentar fatos da vida pessoal e profissional dela. Não é só informar sobre radioatividade. E quem escreveu a biografia foi Ildeu de Castro Moreira.'),
+R('bi','🌕 👨‍🚀','Neil Armstrong · estadunidense · nasceu em 1930 · 1969: 1º homem a pisar na Lua','Neil Armstrong, estadunidense, nasceu em 1930. Em 1969, na Apollo 11, foi o primeiro homem a pisar na Lua. Ele e Buzz Aldrin saíram da nave; Michael Collins ficou dentro.'),
+R('bi','🎈 🐙','Júlio Verne · francês · 1828 · 1863: Cinco semanas em um balão · 1870: Vinte mil léguas submarinas · 1905','Júlio Verne, francês, nasceu em 1828 e é o pai da ficção científica. Publicou Cinco semanas em um balão em 1863, Vinte mil léguas submarinas em 1870, e morreu em 1905.'),
+R('bi','🌎','ADJETIVOS PÁTRIOS = a origem · brasileiro · pernambucano · argentino · japonês (nipônico)','Adjetivos pátrios mostram a origem. Brasil, brasileiro. Pernambuco, pernambucano. Argentina, argentino. Japão, japonês, ou nipônico.'),
+R('bi','🗺️','libanês · escocês · holandês · egípcio · marroquino · sul-africano · indiano · mexicano · russo · colombiano','Líbano, libanês. Escócia, escocês. Holanda, holandês. Egito, egípcio. Marrocos, marroquino. África do Sul, sul-africano. Índia, indiano.'),
+Q('bi','❓ 🌎','Quais adjetivos pátrios são IGUAIS para homem e mulher?','Belga e canadense! O belga, a belga. O canadense, a canadense.'),
+R('co','🤝','CONCORDÂNCIA VERBAL · primeiro: os pronomes pessoais','Vamos para a concordância verbal. Primeiro, os pronomes pessoais.'),
+R('co','🙋 👉 👤','Quem fala: EU, NÓS · Com quem se fala: TU, VÓS, VOCÊ, VOCÊS · De quem se fala: ELE, ELA, ELES, ELAS','Quem fala é eu e nós. Com quem se fala é tu, vós, você e vocês. E de quem se fala é ele, ela, eles e elas.'),
+R('co','👨‍🚀','"Marcos Pontes é o único brasileiro. ELE partiu…" · Ele = 3ª pessoa do singular','No texto da estação espacial: "Marcos Pontes é o único brasileiro. Ele partiu em 2006." O pronome é ele, terceira pessoa do singular, porque é de quem se fala.'),
+R('co','🔗','CONCORDÂNCIA: o verbo combina com o sujeito · Marie gostava · Marie e Pierre gostavam','Concordância é quando o verbo combina com o sujeito. Marie gostava de ciência: singular. Marie e Pierre gostavam de ciência: plural.'),
+R('co','🔍','Quem descobriu? · Marie e Pierre = ELES · descobriram','Para achar o sujeito, pergunte: quem? Quem descobriu o polônio? Marie e Pierre, ou seja, eles. Por isso, descobriram. Atenção: é eles, e não nós!'),
+R('co','🎮','Você gosta · já reparou · Vocês gostam · já repararam','"Se você gosta, já reparou": singular. Com vocês, fica: se vocês gostam, já repararam.'),
+R('co','🧩','Eu escrevi · Ele lê · Nós vamos · Elas foram · Tu viste','Treine o ouvido: eu escrevi, ele lê, nós vamos, elas foram, tu viste. Cada pronome tem o seu verbo.'),
+Q('co','🔬','"As descobertas ___ muito importantes." · FOI ou FORAM?','Foram! "As descobertas" está no plural.'),
+Q('co','🏊','"Eu, Nina e Débora ___ de nadar no rio." · gosta, gostam ou gostamos?','Gostamos! Quando o eu está junto com outras pessoas, vira nós. Nós gostamos.'),
+R('co','⚠️','Esses cientistas TÊM (com acento) · muitas ESTRELAS VISTAS','Cuidado com as frases erradas: o certo é "esses cientistas têm", com acento, e "muitas estrelas vistas".'),
+R('co','🌕','O astronauta PISOU · Eles CONTRIBUÍRAM · A missão FOI transmitida','Mais exemplos: o astronauta pisou na Lua. Eles contribuíram para o sucesso da missão. A missão foi transmitida para a Terra. Singular com singular, plural com plural.'),
+R('is','🧩','-ISAR ou -IZAR?','Último assunto: palavras com isar ou com izar. Primeiro, duas ideias.'),
+R('is','🌱 🌳','PRIMITIVA: não vem de outra (pesquisa) · DERIVADA: vem da primitiva (pesquisar)','Palavra primitiva é a que não vem de outra, como pesquisa. Palavra derivada é formada a partir da primitiva, como pesquisar.'),
+R('is','🔎','A primitiva tem S na última sílaba? · SIM: -ISAR · NÃO: -IZAR','A regra: se a palavra primitiva tem S na última sílaba, o verbo termina em isar, com S. Se não tem S, termina em izar, com Z.'),
+R('is','🐍','COM S: pesquisa → pesquisar · aviso → avisar · piso → pisar · análise → analisar · liso → alisar','Com S: pesquisa, pesquisar. Aviso, avisar. Piso, pisar. Análise, analisar. Liso, alisar. Revisão, revisar.'),
+R('is','⚡','COM Z: útil → utilizar · final → finalizar · hospital → hospitalizar · moderno → modernizar · economia → economizar','Com Z: útil, utilizar. Final, finalizar. Hospital, hospitalizar. Moderno, modernizar. Economia, economizar. Símbolo, simbolizar.'),
+R('is','⚠️','EXCEÇÕES · catequese → catequizar · parabéns → parabenizar · hipnose → hipnotizar · ênfase → enfatizar','As exceções: catequese, catequizar. Parabéns, parabenizar. Hipnose, hipnotizar. Ênfase, enfatizar. Todas com Z!'),
+Q('is','🛠️','O verbo que vem de ÚTIL é com S ou com Z?','Com Z: utilizar! Porque útil não tem S.'),
+Q('is','📢','E o verbo que vem de AVISO?','Avisar, com S! Porque aviso tem S.'),
+R('fi','📝','Na prova: leia com calma · procure as pistas · confira os acentos','Chegamos ao fim, Lorenzo! Na prova, leia com calma, procure as pistas, como talvez e se, e confira os acentos nos plurais.'),
+R('fi','⚠️ 🧠','PEGADINHAS · urânio = explicação, não notícia · talvez = subjuntivo · Marcos Pontes = ele · lápis não muda','Pegadinhas: o texto do urânio é explicação, não notícia. Talvez é subjuntivo. Marcos Pontes é ele. E lápis não muda no plural.'),
+R('fi','🏎️ 🏆','Agora: faça o SIMULADO DA PROVA!','Agora, vá para o Simulado da Prova e veja a sua nota. Se errar alguma, use o Revisar meus erros.'),
+R('fi','🎉 🏁','Você consegue! · NOTA 10!','Você estudou muito, e vai mandar muito bem. Eu acredito em você! Até a próxima, piloto!')
+];
+
+/* ---------- RESUMÃO: player ---------- */
+const RATE_RES='-4%25';let V=null;
+const resUrl=t=>API+'?v='+vozAtual()+'&r='+RATE_RES+'&t='+encodeURIComponent(spoken(t));
+const rCache=new Map();
+function resAudio(t){const k=vozAtual()+'|'+t;if(!rCache.has(k)){const p=fetch(resUrl(t)).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>URL.createObjectURL(b));p.catch(()=>rCache.delete(k));rCache.set(k,p)}return rCache.get(k)}
+const estSec=t=>t.split(/\s+/).length/2.25+.9;
+const totalSec=()=>RES.reduce((a,s)=>a+estSec(s.t)+(s.a?estSec(s.a)+4:0),0);
+const mmss=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function playLine(t,tok,onProg,done){
+  resAudio(t).then(url=>{if(tok!==spTok)return;AUD.src=url;AUD.ontimeupdate=()=>{if(AUD.duration)onProg(AUD.currentTime/AUD.duration)};AUD.onended=()=>{AUD.ontimeupdate=null;if(tok===spTok)done()};
+    const p=AUD.play();if(p&&p.catch)p.catch(()=>fbLine(t,tok,onProg,done))}).catch(()=>fbLine(t,tok,onProg,done))}
+function fbLine(t,tok,onProg,done){if(tok!==spTok)return;const s=spoken(t),dur=estSec(t)*1000,t0=Date.now();const iv=setInterval(()=>{if(tok!==spTok){clearInterval(iv);return}onProg(Math.min(1,(Date.now()-t0)/dur))},200);
+  let fin=false;const end=()=>{if(fin)return;fin=true;clearInterval(iv);if(tok===spTok)done()};setTimeout(end,dur+4000);
+  try{const u=new SpeechSynthesisUtterance(s);u.lang='pt-BR';u.rate=.95;if(voice)u.voice=voice;u.onend=end;u.onerror=end;speechSynthesis.speak(u)}catch(e){setTimeout(end,dur)}}
+function openRes(){stopVoice();const i=Math.min(P.resPos||0,RES.length-1);V={i,playing:false};$('#vStart').style.display='flex';
+  $('#vStartT').textContent=i>0?'Continuar de onde parou':'Resumão de Português';$('#vDur').textContent='🎧 cerca de '+Math.round(totalSec()/60)+' minutos · ligue o som';$('#vRestart').style.display=i>0?'inline-block':'none';vRender();show('video')}
+function vRender(){const s=RES[V.i];
+  $('#vCh').textContent=CH[s.c];$('#vNum').textContent=(V.i+1)+'/'+RES.length;
+  const rest=RES.slice(V.i).reduce((a,x)=>a+estSec(x.t)+(x.a?estSec(x.a)+4:0),0);$('#vLeft').textContent='faltam '+mmss(rest);
+  $('#vBar').style.width=(V.i/RES.length*100)+'%';
+  const fx=['pop','float','wig','bounce','spin'];
+  $('#vArt').innerHTML=s.e.split(' ').map((x,k)=>`<span class="${fx[(V.i+k)%fx.length]}" style="animation-delay:${k*.18}s">${x}</span>`).join('');
+  if(s.q){$('#vBoard').className='vboard q';$('#vBoard').innerHTML=`<div class="qt">🤔 PERGUNTA!</div><div class="qq">${fmt(s.t)}</div><div class="qa" id="vAns"></div>`}
+  else{const L=s.b.split(' · ');$('#vBoard').className='vboard'+(L.length>5?' many':'');$('#vBoard').innerHTML=L.map((l,k)=>`<div class="ln" style="animation-delay:${.15+k*.35}s">${fmt(l)}</div>`).join('')}
+  $('#vCap').innerHTML=capHtml(s.t);$('#vPlay').textContent=V.playing?'⏸':'▶';$('#vMas').classList.toggle('talk',V.playing);
+}
+function capHtml(t){return t.split(/(\s+)/).map(w=>/^\s+$/.test(w)?w:`<span>${esc(w)}</span>`).join('')}
+function capProg(p){const sp=document.querySelectorAll('#vCap span');const n=Math.floor(p*sp.length*1.02);sp.forEach((x,k)=>x.classList.toggle('on',k<n))}
+function vScene(){vRender();P.resPos=V.i;save();if(!V.playing)return;const tok=++spTok;try{AUD.pause()}catch(e){}try{speechSynthesis.cancel()}catch(e){}
+  const s=RES[V.i];[1,2].forEach(d=>{const n=RES[V.i+d];if(n){resAudio(n.t).catch(()=>{});if(n.a)resAudio(n.a).catch(()=>{})}});
+  playLine(s.t,tok,capProg,()=>{
+    if(s.q){let c=4;const box=$('#vAns');const tick=()=>{if(tok!==spTok)return;if(c>0){box.innerHTML=`<span class="think">Pense… ${c}</span>`;c--;setTimeout(tick,1000)}else{box.innerHTML=`✅ ${fmt(s.a)}`;box.classList.add('show');$('#vCap').innerHTML=capHtml(s.a);playLine(s.a,tok,capProg,next)}};tick()}
+    else next()});
+  function next(){setTimeout(()=>{if(tok!==spTok||!V||!V.playing)return;if(V.i<RES.length-1){V.i++;vScene()}else vFinish()},650)}
+}
+function vPlay(){V.playing=true;$('#vStart').style.display='none';$('#vEnd').className='vend';vScene()}
+function vPause(){V.playing=false;stopVoice();vRender()}
+function vGo(i){V.i=Math.max(0,Math.min(RES.length-1,i));stopVoice();if(V.playing)vScene();else{vRender();P.resPos=V.i;save()}}
+function vFinish(){V.playing=false;stopVoice();P.resPos=0;P.resDone=(P.resDone||0)+1;P.xp+=50;save();vRender();sWin();confetti();$('#vEnd').className='vend on'}
+$('#vPlay').onclick=()=>V.playing?vPause():vPlay();
+$('#vPrev').onclick=()=>vGo(V.i-1);$('#vNext').onclick=()=>vGo(V.i+1);
+$('#vGo').onclick=vPlay;$('#vRestart').onclick=()=>{V.i=0;vPlay()};
+$('#vBack').onclick=()=>{vPause();home()};
+$('#vChBtn').onclick=()=>{const seen=new Set();$('#vChList').innerHTML=RES.map((s,i)=>{if(seen.has(s.c))return'';seen.add(s.c);return`<button data-i="${i}">${esc(CH[s.c])}</button>`}).join('');$('#vChSheet').classList.add('on')};
+$('#vChSheet').onclick=e=>{const b=e.target.closest('[data-i]');$('#vChSheet').classList.remove('on');if(b){vGo(+b.dataset.i);if(!V.playing)vPlay()}};
+$('#vEndHome').onclick=()=>{$('#vEnd').className='vend';home()};
+$('#vEndExam').onclick=()=>{$('#vEnd').className='vend';start({mode:'exam',name:'Simulado',qs:examSet()})};
+
+/* ---------- resumo ---------- */
+function summary(){
+  $('#sumBox').innerHTML=`
+<h3>📘 Manual e texto instrucional</h3>
+<p><b>Manual:</b> expõe informações, dá instruções, orienta procedimentos e ajuda a resolver problemas. O do Franjinha tem partes com títulos, definições (ABC das Invenções, em ordem alfabética) e experimentos (Teste seus reflexos). A abertura é uma <b>carta</b> (saudação + assinatura).</p>
+<p><b>Texto instrucional:</b> ensina a fazer algo. Tem materiais, passo a passo e ilustrações. Usa verbos no imperativo (dobre, faça).</p>
+<div class="box">Androide = robô com forma humana · Patente = prova quem é o dono da invenção · Condutor deixa passar corrente, isolante não · Filamento = fio da lâmpada · Fonógrafo = toca discos antigos · Hidroavião = pousa na água · Robótica = técnica de construir robôs</div>
+<h3>🗣️ Modos verbais</h3>
+<ul><li><b>Imperativo:</b> ordem, pedido, conselho, instrução → <i>Guarde os livros!</i></li>
+<li><b>Indicativo:</b> certeza → <i>Eu guardo os livros.</i></li>
+<li><b>Subjuntivo:</b> dúvida, possibilidade, hipótese → <i>Talvez ele guarde. Se eu cantasse… Espero que fale.</i></li></ul>
+<div class="box">Dica: <b>talvez</b>, <b>se</b>, <b>espero que</b>, <b>é possível que</b>, <b>gostaria que</b> → subjuntivo.</div>
+<h3>🎤 Entrevista</h3>
+<p>Partes: <b>título</b>, <b>apresentação</b>, <b>perguntas e respostas</b> e <b>finalização</b> (agradecimento, mais comum na oral). As perguntas costumam vir em negrito.</p>
+<div class="box">Michio Kaku: revista Superinteressante, 9/9/2012, feita pela redação, motivada pelo livro "Física do Futuro", previsões para 2100, 5 perguntas.<br>Flávia Muniz: blog Dentro da História (DDH), 21/5/2021, escritora e pedagoga, tema: contos de fadas e criatividade.</div>
+<h3>✏️ Plural com S e Z</h3>
+<p>Acrescenta <b>-es</b>: nariz → narizes, país → países, raiz → raízes, rapaz → rapazes, português → portugueses, francês → franceses, matriz → matrizes, capuz → capuzes.</p>
+<div class="box">Não mudam: lápis, tênis, pires, ônibus, vírus, bônus, óculos.</div>
+<h3>🔤 Formas nominais e -ram/-rão</h3>
+<ul><li><b>Infinitivo:</b> termina em <b>-r</b> (amar, correr, sorrir)</li>
+<li><b>Gerúndio:</b> termina em <b>-ndo</b>, ação acontecendo (pulando, dormindo)</li>
+<li><b>Particípio:</b> termina em <b>-ado/-ido</b>, ação terminada (lavada, cozido). Irregulares: feito, escrito.</li></ul>
+<div class="box"><b>-ram</b> = passado (estudaram, embarcaram) · <b>-rão</b> = futuro (viajarão, farão)</div>
+<h3>🔬 Divulgação científica</h3>
+<p>Divulga o conhecimento científico com <b>linguagem acessível</b> para um público amplo. Explica conceitos, processos e fenômenos. Não tem estrutura rígida. Pode ter título com <b>duplo sentido</b> (para despertar interesse) e perguntas ao leitor. As <b>aspas</b> mostram a fala de outra pessoa. A <b>legenda</b> identifica a foto.</p>
+<div class="box">Urânio: núcleo se divide e libera calor → vapor → turbina → eletricidade. No Brasil a maior parte vem dos rios. Medo: radiação (Chernobil, anos 1980).<br>ISS: laboratório em órbita, 400 km de altura, volta a cada 90 min, tamanho de campo de futebol, 8 painéis solares, construção em 1998. Marcos Pontes: único brasileiro (2006).</div>
+<h3>👩‍🔬 Biografia e linha do tempo</h3>
+<p><b>Biografia</b> conta a vida de uma pessoa real, quase toda no <b>pretérito</b>. <b>Linha do tempo</b> mostra os fatos em ordem cronológica.</p>
+<div class="box"><b>Marie Curie</b> (polonesa): 1867 nasce · 1878 mãe morre · 1882 1º lugar aos 15 anos · 1891 vai para Paris · 1895 casa com Pierre · 1898 descobre o polônio · 1903 Nobel de Física · 1906 Pierre morre, ela vira a 1ª professora da Universidade de Paris · 1911 Nobel de Química (1ª pessoa com dois Nobel) · 1926 visita o Brasil · 1934 morre.</div>
+<div class="box"><b>Neil Armstrong</b> (estadunidense): 1930 nasce · 1940 cortador de grama · 1955 forma em engenharia aeronáutica · 1956 casa · 1969 1º homem na Lua (Apollo 11, com Buzz Aldrin e Michael Collins).</div>
+<div class="box"><b>Júlio Verne</b> (francês): 1828 nasce em Nantes · 1863 Cinco semanas em um balão · 1870 Vinte mil léguas submarinas · 1905 morre. Pai da ficção científica.</div>
+<p><b>Adjetivos pátrios</b> indicam a origem: brasileiro, pernambucano, japonês (nipônico), argentino, sul-africano, libanês, escocês, egípcio, marroquino, mexicano, indiano, russo, colombiano, holandês. Iguais nos dois gêneros: <b>belga</b> e <b>canadense</b>.</p>
+<h3>🤝 Concordância verbal</h3>
+<ul><li>Quem fala: <b>eu, nós</b></li><li>Com quem se fala: <b>tu, vós, você, vocês</b></li><li>De quem se fala: <b>ele, ela, eles, elas</b></li></ul>
+<p>O verbo concorda com o sujeito em número e pessoa: <i>Marie gostava</i> / <i>Marie e Pierre gostavam</i>. "Eu, Nina e Débora" = nós → <i>gostamos</i>.</p>
+<div class="box">Cuidado: "Esses cientistas <b>têm</b>" (com acento no plural) · "muitas <b>estrelas vistas</b>".</div>
+<h3>🧩 -ISAR ou -IZAR</h3>
+<p>Primitiva com <b>s</b> na última sílaba → <b>-isar</b>: pesquisa → pesquisar, aviso → avisar, análise → analisar, liso → alisar, paralisia → paralisar.<br>Sem <b>s</b> → <b>-izar</b>: útil → utilizar, final → finalizar, hospital → hospitalizar, moderno → modernizar, economia → economizar.</p>
+<div class="box">Exceções: catequese → catequizar · parabéns → parabenizar · hipnose → hipnotizar · ênfase → enfatizar · síntese → sintetizar</div>
+<p style="text-align:center;margin-top:16px"><button class="btn sec2" id="sumVid" style="margin-bottom:10px">🎬 Ver o Resumão em vídeo</button><br><button class="btn" id="sumGo">🏆 Fazer o Simulado</button></p>`;
+  $('#sumVid').onclick=openRes;
+  $('#sumGo').onclick=()=>start({mode:'exam',name:'Simulado',qs:examSet()});
+  show('summary');
+}
+$('#sumBack').onclick=home;
+
+home();
+}
+</script>
+</body>
+</html>
