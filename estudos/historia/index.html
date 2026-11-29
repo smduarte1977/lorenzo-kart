@@ -54,6 +54,8 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 .unit.final{background:var(--asf);color:#fff;box-shadow:0 4px 0 #000}
 .unit.final .ic{background:var(--grn)}.unit.final .sb{color:#d9d3e4}
 .unit.rev .ic{background:#ffd9dc}
+.unit.big{background:linear-gradient(135deg,#ffc93c,#ff8a3d);color:#1d1a24;box-shadow:0 5px 0 #c96a1c;min-height:92px}.unit.big .ic{background:#fff;font-size:34px}.unit.big .sb{color:#4a3510}.unit.big .nm{font-size:21px}
+#resumo{background:#0d0a14;color:#fff}#resumo video{width:100%;max-height:calc(100dvh - 80px);background:#000;display:block;margin:0 auto}
 .toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border-radius:16px;padding:10px 14px;border:2px solid var(--line);font-weight:600;width:100%;text-align:left;min-height:52px}
 .sw{width:52px;height:30px;border-radius:99px;background:var(--line);position:relative;flex:none;transition:background .2s}
 .sw:after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s}
@@ -220,6 +222,11 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 </section>
 
 <section class="screen" id="result"><div class="res" id="resBox"></div></section>
+
+<section class="screen" id="resumo">
+  <div class="lhead"><button class="x" id="rzBack" aria-label="Voltar" style="background:#2a2338;color:#fff">←</button><h2 style="margin:0;font-size:22px">🎬 Resumão de História</h2></div>
+  <video id="rzV" controls playsinline preload="metadata"></video>
+</section>
 
 <section class="screen" id="summary">
   <div class="lhead"><button class="x" id="sumBack" aria-label="Voltar">←</button><h2 style="margin:0;font-size:24px">📒 Resumo para a prova</h2></div>
@@ -510,7 +517,8 @@ function home(){
   $('#hStreak').textContent='🔥 '+P.streak+(P.streak===1?' dia':' dias');
   $('#hStars').textContent='⭐ '+Object.values(P.stars).reduce((a,b)=>a+b,0);
   const st=n=>'★'.repeat(n)+'☆'.repeat(3-n);
-  let h=`<button class="toggle${P.auto?' on':''}" id="autoT"><span>🔊 Ler as perguntas em voz alta</span><span class="sw"></span></button><div class="sec">Siga a ordem: vídeo primeiro, depois treino</div>`;
+  let h=`<button class="unit big" data-u="rz"><span class="ic">🎬</span><span class="tx"><div class="nm">Resumão: tudo em 12 minutos</div><div class="sb">${P.seen.rz?'✅ Já assistiu · ver de novo':'Novo! Vídeo com toda a matéria'}</div></span></button>
+  <button class="toggle${P.auto?' on':''}" id="autoT"><span>🔊 Ler as perguntas em voz alta</span><span class="sw"></span></button><div class="sec">Siga a ordem: vídeo primeiro, depois treino</div>`;
   h+=UNITS.map((u,i)=>`<div class="topic"><div class="thead"><span class="ic"><span class="num">${i+1}</span>${u.ic}</span><span class="tx"><div class="nm">${esc(u.nm)}</div><div class="sb">${esc(u.sb)}</div></span><span class="stars">${st(P.stars[u.id]||0)}</span></div><div class="tbtns"><button class="tb" data-v="${i}">${P.seen[u.id]?'✅':'🎬'} Vídeo ${mmss(DUR[u.id]||estSec(VIDEOS[u.id]))}</button><button class="tb g" data-u="${i}">✏️ Treinar</button></div></div>`).join('');
   if(P.miss.length)h+=`<button class="unit rev" data-u="rev"><span class="ic">🔁</span><span class="tx"><div class="nm">Revisar meus erros</div><div class="sb">${P.miss.length} pergunta${P.miss.length>1?'s':''} para treinar de novo</div></span></button>`;
   h+=`<div class="sec">A grande final</div><button class="unit final" data-u="exam"><span class="ic">🏆</span><span class="tx"><div class="nm">Simulado da Prova</div><div class="sb">20 perguntas, igual à revisão · ${P.best==null?'nota de 0 a 10':'melhor nota: '+String(P.best).replace('.',',')}</div></span></button>`;
@@ -523,6 +531,7 @@ $('#units').addEventListener('click',e=>{
   if(e.target.closest('#autoT')){P.auto=!P.auto;save();home();if(P.auto)say('Leitura em voz alta ligada!');return}
   const v=e.target.closest('[data-v]');if(v){tone(500,.06,0);openVideo(UNITS[+v.dataset.v]);return}
   const b=e.target.closest('[data-u]');if(!b)return;tone(500,.06,0);const u=b.dataset.u;
+  if(u==='rz'){openRz();return}
   if(u==='exam')start({mode:'exam',name:'Simulado',qs:examSet()});
   else if(u==='sum')summary();
   else if(u==='rev')start({mode:'rev',name:'Revisão',qs:shuffle(P.miss).slice(0,10).map(mat)});
@@ -686,6 +695,14 @@ $('#sumBack').addEventListener('click',()=>{stopVoice();home()});
 
 $('#fsBtn').addEventListener('click',async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen({navigationUI:'hide'});else await document.exitFullscreen()}catch(e){}});
 
+function openRz(){stopVoice();const v=$('#rzV');if(!v.src)v.src='resumao.mp4';show('resumo');try{v.play()}catch(e){}}
+$('#rzV').addEventListener('ended',()=>{if(!P.seen.rz){P.seen.rz=1;P.xp+=50;bumpStreak();save()}sWin();confetti(80)});
+$('#rzBack').addEventListener('click',()=>{try{$('#rzV').pause()}catch(e){}home()});
+/* atualização automática: ao voltar para o início, confere se há versão nova */
+const MYV=(document.baseURI.match(/@([0-9a-f]{40})/)||[])[1];
+function checkUpdate(){if(!MYV||!$('#home').classList.contains('on'))return;fetch('/historia/version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j&&j.v&&j.v!==MYV&&$('#home').classList.contains('on'))location.reload()}).catch(()=>{})}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
+const _home=home;home=function(){_home();checkUpdate()};
 home();
 }
 </script>
