@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#4b2d83">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Lorenzo History Race</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: alegre e calmo, um narrador conversando com um piloto de 9 anos
+   IDEA: a Máquina do Tempo da Comunicação — cada tópico é uma parada na linha do tempo
+   PICTURE: vídeos verticais narrados (estilo stories) e a pista de kart do progresso
+   COLOUR and TYPE: roxo e verde do livro de História, amarelo de destaque; Fredoka arredondada
+   LAYOUT: uma coluna de celular, botões grandes, painel de resposta embaixo */
+:root{color-scheme:light dark;--bg:light-dark(#f4f0ff,#15121d);--card:light-dark(#ffffff,#241f30);--ink:light-dark(#1d1a24,#f6f2ff);--mute:light-dark(#6c6577,#a59fb3);--pur:#4b2d83;--pur2:#331c5e;--grn:#5fae3a;--grn2:#3f8a22;--yel:#ffc93c;--ok:#2bb24c;--ok2:#1f8a3a;--bad:#e63946;--line:light-dark(#e3dcf2,#3a3348);--asf:light-dark(#3b3742,#0f0e13)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Fredoka,"Trebuchet MS",system-ui,sans-serif;overflow-x:clip;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.app{max-width:560px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.screen{display:none;flex:1;flex-direction:column}.screen.on{display:flex}
+.hero{background:var(--pur);color:#fff;padding:18px 18px 82px;position:relative;overflow:hidden}
+.toprow{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.chip{background:rgba(0,0,0,.25);border-radius:99px;padding:6px 12px;font-weight:600;font-size:15px;white-space:nowrap;text-decoration:none;color:#fff}
+.fsbtn{background:rgba(0,0,0,.25);border-radius:12px;width:44px;height:44px;font-size:20px}
+.hero h1{font-size:30px;line-height:1.05;margin:14px 0 4px;font-weight:700}
+.hero p{margin:0;opacity:.92}
+.lvl{margin-top:14px;background:rgba(0,0,0,.25);border-radius:16px;padding:10px 12px}
+.lvl b{font-weight:600}
+.xpbar{height:12px;background:rgba(255,255,255,.3);border-radius:9px;margin-top:6px;overflow:hidden}
+.xpbar i{display:block;height:100%;background:var(--yel);border-radius:9px;transition:width .6s}
+.tl{position:absolute;left:0;right:0;bottom:40px;display:flex;justify-content:space-around;font-weight:700;font-size:14px;color:var(--yel)}
+.tl:before{content:"";position:absolute;left:4%;right:4%;top:50%;height:3px;background:rgba(255,255,255,.35);z-index:0}
+.tl span{position:relative;background:var(--pur);padding:0 6px}
+.list{padding:0 16px 28px;margin-top:-30px;position:relative;display:grid;gap:12px}
+.sec{font-weight:600;color:var(--mute);font-size:15px;margin:8px 4px -2px}
+.topic{background:var(--card);border-radius:20px;padding:12px;box-shadow:0 4px 0 var(--line);display:grid;gap:10px}
+.thead{display:flex;align-items:center;gap:12px}
+.num{position:absolute;margin:-6px 0 0 -6px;background:var(--pur);color:#fff;font-size:13px;font-weight:700;border-radius:99px;width:22px;height:22px;display:grid;place-items:center}
+.ic{width:56px;height:56px;flex:none;border-radius:16px;background:var(--yel);display:grid;place-items:center;font-size:30px;position:relative}
+.tx{flex:1}.nm{font-weight:600;font-size:19px;line-height:1.15}.sb{color:var(--mute);font-size:14px}
+.stars{font-size:16px;letter-spacing:1px;white-space:nowrap;color:#e0a800}
+.tbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tb{border-radius:14px;padding:10px;font-weight:600;font-size:16px;min-height:48px;background:var(--pur);color:#fff;box-shadow:0 4px 0 var(--pur2)}
+.tb.g{background:var(--grn);box-shadow:0 4px 0 var(--grn2)}
+.tb:active{transform:translateY(3px);box-shadow:none}
+.unit{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:20px;padding:14px;text-align:left;box-shadow:0 4px 0 var(--line);width:100%;min-height:76px}
+.unit:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.unit.final{background:var(--asf);color:#fff;box-shadow:0 4px 0 #000}
+.unit.final .ic{background:var(--grn)}.unit.final .sb{color:#d9d3e4}
+.unit.rev .ic{background:#ffd9dc}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border-radius:16px;padding:10px 14px;border:2px solid var(--line);font-weight:600;width:100%;text-align:left;min-height:52px}
+.sw{width:52px;height:30px;border-radius:99px;background:var(--line);position:relative;flex:none;transition:background .2s}
+.sw:after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s}
+.toggle.on .sw{background:var(--grn)}.toggle.on .sw:after{left:25px}
+/* vídeo */
+#video{background:#0d0a14;color:#fff}
+.vwrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 10px;gap:10px}
+.vstage{position:relative;width:min(100%,calc((100dvh - 120px) * .5625));aspect-ratio:9/16;border-radius:22px;overflow:hidden;background:#4b2d83;transition:background .6s;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.segs{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:4px;z-index:3}
+.segs i{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.35);overflow:hidden}
+.segs i.d{background:#fff}.segs i.c{background:linear-gradient(90deg,#fff 50%,rgba(255,255,255,.35) 50%);background-size:200% 100%;animation:seg var(--dur,8s) linear forwards}
+@keyframes seg{from{background-position:100% 0}to{background-position:0 0}}
+.vtitle{position:absolute;top:22px;left:14px;right:56px;font-weight:600;font-size:15px;opacity:.9;z-index:3}
+.vx{position:absolute;top:18px;right:10px;width:40px;height:40px;border-radius:12px;background:rgba(0,0,0,.3);color:#fff;font-size:20px;z-index:4}
+.art{position:absolute;top:13%;left:0;right:0;height:42%;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;padding:0 12px;font-size:clamp(58px,21cqw,112px)}
+.vstage{container-type:inline-size}
+.art span{display:inline-block;line-height:1.1;filter:drop-shadow(0 6px 6px rgba(0,0,0,.3))}
+.yr{position:absolute;top:50%;left:50%;transform:translateX(-50%);font-size:clamp(34px,15cqw,64px);font-weight:700;color:var(--yel);text-shadow:0 4px 0 rgba(0,0,0,.35);animation:pop .6s both;white-space:nowrap}
+.kw{position:absolute;left:12px;right:12px;top:60%;background:#fff;color:#2a1a4d;border-radius:16px;padding:8px 12px;font-weight:600;font-size:clamp(14px,4.4cqw,18px);text-align:center;box-shadow:0 5px 0 rgba(0,0,0,.25);animation:up .5s .4s both}
+.yr+.kw{top:66%}
+.cap{position:absolute;left:0;right:0;bottom:0;padding:12px 14px 14px 62px;background:linear-gradient(transparent,rgba(0,0,0,.75) 30%);font-size:clamp(14px,4.3cqw,17px);line-height:1.35;min-height:28%;display:flex;align-items:flex-end}
+.cap span{opacity:.55;transition:opacity .3s}.cap span.on{opacity:1;color:#fff9d6}
+.mascot{position:absolute;left:10px;bottom:14px;font-size:42px;z-index:2}
+.mascot.talk{animation:bob .5s infinite alternate}
+.vctl{display:flex;gap:14px;justify-content:center}
+.vctl button{width:62px;height:62px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:26px}
+.vctl #vPlay{width:76px;height:76px;background:var(--yel);color:#1d1a24;font-size:32px}
+.vend{position:absolute;inset:0;background:rgba(20,10,40,.92);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center;z-index:5}
+.vend.on{display:flex}
+.vend h3{font-size:28px;margin:0}
+.vend .btn{width:100%;flex:none}
+.vstart{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(20,10,40,.6);z-index:5;text-align:center;padding:20px}
+.vstart button{width:110px;height:110px;border-radius:50%;background:var(--yel);color:#1d1a24;font-size:46px;box-shadow:0 8px 0 #c99510}
+.vstart b{font-size:24px}
+.pop{animation:pop .6s both}.float{animation:pop .5s both,float 2.4s ease-in-out .5s infinite alternate}.fly{animation:fly 1.2s ease-out both}.bounce{animation:pop .5s both,bounce 1s ease-in-out .5s infinite}.wig{animation:pop .5s both,wig 1.4s ease-in-out .5s infinite}.spin{animation:pop .5s both,spin 6s linear .5s infinite}
+@keyframes float{to{transform:translateY(-12px)}}
+@keyframes fly{from{transform:translateX(-120vw)}to{transform:none}}
+@keyframes bounce{50%{transform:translateY(-16px)}}
+@keyframes wig{25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes bob{to{transform:translateY(-6px) rotate(-6deg)}}
+@keyframes up{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+/* lição */
+.lhead{display:flex;align-items:center;gap:10px;padding:14px 16px 6px}
+.x{width:44px;height:44px;border-radius:12px;background:var(--card);font-size:22px;flex:none}
+.track{flex:1;height:26px;background:var(--asf);border-radius:13px;position:relative}
+.track:after{content:"";position:absolute;right:4px;top:4px;width:18px;height:18px;border-radius:3px;background:conic-gradient(#fff 25%,#000 0 50%,#fff 0 75%,#000 0) 0 0/9px 9px}
+.track .fill{position:absolute;left:0;top:0;bottom:0;background:var(--grn);border-radius:13px;transition:width .5s}
+.kart{position:absolute;top:-9px;font-size:30px;transform:translateX(-50%) scaleX(-1);transition:left .5s;line-height:1}
+.hearts{font-weight:600;white-space:nowrap;font-size:15px}
+.combo{text-align:center;height:26px;font-weight:600;color:var(--pur);font-size:16px}
+.qbox{flex:1;padding:6px 18px 170px;display:flex;flex-direction:column;gap:14px}
+.tag{font-size:14px;font-weight:600;color:var(--mute)}
+.q{font-size:23px;line-height:1.25;font-weight:600;margin:0}
+.q .blank{display:inline-block;min-width:80px;border-bottom:3px solid var(--pur);color:var(--pur)}
+.big{font-size:70px;text-align:center;line-height:1.1}
+.say{align-self:flex-start;background:var(--yel);color:#1d1a24;border-radius:14px;padding:10px 16px;font-weight:600;min-height:44px}
+.opts{display:grid;gap:10px}.opts.two{grid-template-columns:1fr 1fr}
+.opt{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px;font-size:19px;font-weight:500;text-align:left;box-shadow:0 4px 0 var(--line);min-height:60px}
+.opt.tf{text-align:center;font-size:20px;font-weight:600;min-height:90px}
+.opt.right{background:#d9f7df;border-color:var(--ok);color:#135c25;box-shadow:0 4px 0 var(--ok)}
+.opt.wrong{background:#ffe0e3;border-color:var(--bad);color:#8f1420;box-shadow:0 4px 0 var(--bad);animation:shake .35s}
+.opt:disabled{cursor:default}
+.slots{min-height:66px;background:var(--card);border:2px dashed var(--line);border-radius:18px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.tile{width:46px;height:54px;border-radius:12px;background:var(--card);border:2px solid var(--line);box-shadow:0 4px 0 var(--line);font-size:24px;font-weight:600}
+.tile:disabled{opacity:.15}
+.slots .tile{background:var(--yel);color:#1d1a24;border-color:#d49b0c;box-shadow:0 3px 0 #d49b0c}
+.row{display:flex;gap:10px}
+.btn{flex:1;border-radius:16px;padding:14px;font-size:19px;font-weight:600;min-height:56px;background:var(--pur);color:#fff;box-shadow:0 5px 0 var(--pur2)}
+.btn.g{background:var(--grn);box-shadow:0 5px 0 var(--grn2)}
+.btn.sec2{background:var(--card);color:var(--ink);box-shadow:0 5px 0 var(--line);border:2px solid var(--line)}
+.btn:disabled{opacity:.4}
+.btn:active{transform:translateY(3px);box-shadow:none}
+.match{display:grid;grid-template-columns:1fr 1.25fr;gap:10px}
+.match .col{display:grid;gap:10px;align-content:start}
+.m{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px;font-size:16px;text-align:left;box-shadow:0 3px 0 var(--line);min-height:60px}
+.m.sel{border-color:var(--yel);background:#fff3c8;color:#1d1a24}
+.m.done{background:#d9f7df;border-color:var(--ok);color:#135c25;opacity:.75}
+.m.no{animation:shake .35s;border-color:var(--bad)}
+.ordlist{display:grid;gap:8px;min-height:60px;background:var(--card);border:2px dashed var(--line);border-radius:18px;padding:8px}
+.ordlist .m{background:#fff3c8;color:#1d1a24;border-color:#d49b0c}
+.ordlist .m b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--pur);color:#fff;margin-right:8px;font-size:14px}
+.fb{position:fixed;left:0;right:0;bottom:0;padding:16px 18px calc(16px + env(safe-area-inset-bottom));transform:translateY(110%);transition:transform .25s;z-index:5}
+.fb.on{transform:none}
+.fb .in{max-width:560px;margin:0 auto}
+.fb.good{background:#d9f7df;color:#135c25}.fb.bad{background:#ffe0e3;color:#8f1420}
+.fb h4{margin:0;font-size:22px}
+.fb p{margin:4px 0 12px;font-size:17px}
+.fb.good .btn{background:var(--ok);box-shadow:0 5px 0 var(--ok2)}
+.res{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:10px}
+.trophy{font-size:96px;line-height:1;animation:pop .6s}
+.res h2{font-size:32px;margin:0;line-height:1.1}
+.grade{font-size:84px;font-weight:700;color:var(--pur);line-height:1}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;margin:8px 0}
+.stat{background:var(--card);border-radius:16px;padding:10px;border:2px solid var(--line)}
+.stat b{display:block;font-size:24px}.stat span{font-size:13px;color:var(--mute)}
+.revlist{width:100%;text-align:left;background:var(--card);border-radius:16px;padding:12px 14px;border:2px solid var(--line);font-size:15px;max-height:220px;overflow:auto}
+.revlist div{padding:6px 0;border-bottom:1px solid var(--line)}
+.res .btn{width:100%;flex:none}
+.sum{padding:0 16px 30px;display:grid;gap:12px}
+.box{background:var(--card);border-radius:18px;padding:14px 16px;border:2px solid var(--line)}
+.box h3{margin:0 0 6px;font-size:20px}
+.box p{margin:4px 0}
+.ex{color:var(--mute);font-size:15px}
+.hl{color:var(--pur);font-weight:600}
+:root[data-theme=dark] .hl{color:#c9b3ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .hl{color:#c9b3ff}}
+.yrs{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin-top:6px}
+.yrs b{color:var(--grn);font-size:18px}
+.conf{position:fixed;top:-20px;width:10px;height:16px;z-index:9;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}
+.yr.pop,.yr{animation:popc .6s both}
+@keyframes popc{0%{transform:translateX(-50%) scale(.3);opacity:0}70%{transform:translateX(-50%) scale(1.15);opacity:1}100%{transform:translateX(-50%) scale(1)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<section class="screen on" id="home">
+  <div class="hero">
+    <div class="toprow">
+      <span class="chip" id="hStreak">🔥 0 dias</span>
+      <span class="chip" id="hStars">⭐ 0</span>
+      <button class="fsbtn" id="fsBtn" aria-label="Tela cheia">⛶</button>
+    </div>
+    <h1>Lorenzo History Race 🏎️⏳</h1>
+    <p>A Máquina do Tempo da Comunicação. Veja o vídeo, treine e vença a final. Meta: <b>nota 10</b>!</p>
+    <div class="lvl"><b id="hLvl">Nível 1 · Viajante Novato</b> <span id="hXp" style="float:right">0 XP</span><div class="xpbar"><i id="hBar" style="width:0"></i></div></div>
+    <div class="tl"><span>1895</span><span>1922</span><span>1950</span><span>1969</span><span>2001</span></div>
+  </div>
+  <div class="list" id="units"></div>
+</section>
+
+<section class="screen" id="video">
+  <div class="vwrap">
+    <div class="vstage" id="vStage">
+      <div class="segs" id="vSegs"></div>
+      <div class="vtitle" id="vTitle"></div>
+      <button class="vx" id="vClose" aria-label="Fechar">✕</button>
+      <div class="art" id="vArt"></div>
+      <div id="vYr"></div>
+      <div id="vKw"></div>
+      <div class="mascot" id="vMas">🦉</div>
+      <div class="cap" id="vCap"></div>
+      <div class="vstart" id="vStart"><b id="vStartT"></b><button id="vGo" aria-label="Começar">▶</button><span id="vDur"></span></div>
+      <div class="vend" id="vEnd"></div>
+    </div>
+    <div class="vctl"><button id="vPrev" aria-label="Voltar cena">⏮</button><button id="vPlay" aria-label="Pausar">⏸</button><button id="vNext" aria-label="Próxima cena">⏭</button></div>
+  </div>
+</section>
+
+<section class="screen" id="lesson">
+  <div class="lhead">
+    <button class="x" id="quit" aria-label="Sair">✕</button>
+    <div class="track"><div class="fill" id="fill"></div><div class="kart" id="kart" style="left:4%">🏎️</div></div>
+    <span class="hearts" id="count">1/10</span>
+  </div>
+  <div class="combo" id="combo"></div>
+  <div class="qbox" id="qbox"></div>
+</section>
+
+<section class="screen" id="result"><div class="res" id="resBox"></div></section>
+
+<section class="screen" id="summary">
+  <div class="lhead"><button class="x" id="sumBack" aria-label="Voltar">←</button><h2 style="margin:0;font-size:24px">📒 Resumo para a prova</h2></div>
+  <div class="sum" id="sumBox"></div>
+</section>
+
+</div>
+
+<div class="fb" id="fb"><div class="in"><h4 id="fbT"></h4><p id="fbP"></p><button class="btn" id="fbBtn" style="width:100%">Continuar</button></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.random()*a.length|0];
+
+/* ---------- voz em português ---------- */
+const RATE=.95;let voice=null,spTok=0;
+function loadVoice(){try{const v=speechSynthesis.getVoices();voice=v.find(x=>/pt[-_]BR/i.test(x.lang)&&/google/i.test(x.name))||v.find(x=>/pt[-_]BR/i.test(x.lang))||v.find(x=>/^pt/i.test(x.lang))||null}catch(e){}}
+try{loadVoice();speechSynthesis.onvoiceschanged=loadVoice}catch(e){}
+function stopVoice(){spTok++;try{speechSynthesis.cancel()}catch(e){}try{if(curAudio){curAudio.pause();curAudio=null}}catch(e){}}
+function speakOne(t,cb,tok){let done=false;const words=t.split(/\s+/).length;const fin=()=>{if(done)return;done=true;clearTimeout(wd);if(tok===spTok)cb()};const wd=setTimeout(fin,words/1.9*1000+2500);
+  try{if(!window.speechSynthesis)throw 0;const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';u.rate=RATE;u.pitch=1.05;if(voice)u.voice=voice;u.onend=fin;u.onerror=fin;speechSynthesis.speak(u)}catch(e){clearTimeout(wd);setTimeout(fin,words/2.5*1000+600)}}
+function speakSeq(list,onEach,onDone){stopVoice();const tok=spTok;let i=0;const next=()=>{if(tok!==spTok)return;if(i>=list.length){onDone&&onDone();return}onEach&&onEach(i);speakOne(list[i++],next,tok)};next()}
+const AB='audio/';let curAudio=null;
+const h32=t=>{let h=0x811c9dc5;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')};
+const clean=t=>String(t).replace(/\s*=\s*/g,' é ').replace(/\s*\+\s*/g,' mais ').replace(/[→·]/g,', ').replace(/\s*\/\s*/g,' ou ').replace(/[^\p{L}\p{N}\s.,!?:;()'"ªº-]/gu,'').replace(/\s+/g,' ').replace(/\s+([.,!?:;])/g,'$1').replace(/,\s*,/g,',').trim();
+function playText(t,onDone,onProg){stopVoice();const tok=spTok;t=clean(t);let fell=false;
+  const fall=()=>{if(fell||tok!==spTok)return;fell=true;curAudio=null;const ss=sentences(t);speakSeq(ss,k=>onProg&&onProg((k+.01)/ss.length),onDone)};
+  try{const a=new Audio(AB+h32(t)+'.mp3');curAudio=a;a.preload='auto';
+    a.addEventListener('ended',()=>{if(tok===spTok){curAudio=null;onDone&&onDone()}});
+    a.addEventListener('error',fall);
+    if(onProg)a.addEventListener('timeupdate',()=>{if(tok===spTok&&a.duration)onProg(a.currentTime/a.duration)});
+    const pr=a.play();if(pr&&pr.catch)pr.catch(fall)}catch(e){fall()}}
+const say=t=>playText(t);
+const sentences=t=>t.match(/[^.!?]+[.!?]+|[^.!?]+$/g).map(s=>s.trim()).filter(Boolean);
+
+/* sons */
+let ac=null;
+function tone(f,d,t0,type){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(.15,ac.currentTime+t0);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t0+d);o.connect(g).connect(ac.destination);o.start(ac.currentTime+t0);o.stop(ac.currentTime+t0+d)}catch(e){}}
+const sGood=()=>{tone(660,.15,0);tone(990,.25,.12)};
+const sBad=()=>{tone(180,.3,0,'square')};
+const sWin=()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.25,i*.13,'triangle'))};
+function confetti(n){const c=['#4b2d83','#ffc93c','#5fae3a','#3a86ff','#ff7bd5'];for(let i=0;i<n;i++){const d=document.createElement('i');d.className='conf';d.style.left=Math.random()*100+'vw';d.style.background=pick(c);d.style.animationDuration=(1.6+Math.random()*1.8)+'s';d.style.animationDelay=Math.random()*.4+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),4200)}}
+
+/* progresso salvo */
+const KEY='lorenzoHistoria1';
+let P={xp:0,stars:{},seen:{},best:null,streak:0,last:'',miss:[],auto:true};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s)P=Object.assign(P,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
+const today=()=>new Date().toISOString().slice(0,10);
+function bumpStreak(){const t=today();if(P.last===t)return;const y=new Date(Date.now()-864e5).toISOString().slice(0,10);P.streak=P.last===y?P.streak+1:1;P.last=t}
+const LV=['Viajante Novato','Explorador do Tempo','Detetive da História','Historiador Júnior','Mestre do Tempo','Lenda da História'];
+
+/* ---------- vídeos (cenas narradas) ---------- */
+const S=(e,t,o)=>Object.assign({e,t},o||{});
+const VIDEOS={
+com:[
+ S('👦 💬 👧','Oi, Lorenzo! Bem-vindo à Máquina do Tempo da Comunicação. Hoje a gente vai revisar História para você tirar dez!',{fx:'bounce'}),
+ S('💭 ➡️ 💭','Primeiro: o que é comunicação? Comunicação é quando as pessoas compartilham pensamentos, ideias e sentimentos umas com as outras.',{kw:'Comunicação = compartilhar pensamentos, ideias e sentimentos'}),
+ S('🗣️ ✋ 😊 🧍','Para se comunicar, a gente usa a voz, as mãos, as expressões do rosto e o corpo todo.',{fx:'wig'}),
+ S('👍 👋 🤫 😄','Às vezes nem precisa de palavras! Polegar para cima quer dizer legal. Acenar é oi ou tchau. Dedo na frente da boca pede silêncio. E rosto sorrindo mostra alegria.',{kw:'Gestos também comunicam!'}),
+ S('✍️ 🎨 📱','Também dá para se comunicar escrevendo, desenhando e pelo celular. E dá até para falar com quem está longe, à distância, e na mesma hora, de forma instantânea!'),
+ S('✉️ ☎️ 📻 📺 💻','Com o tempo, as pessoas inventaram instrumentos para facilitar a comunicação e fazer ela chegar mais longe. Eles se chamam meios de comunicação: carta, telefone, rádio, televisão, computador, celular e internet.',{kw:'Meios de comunicação = instrumentos que facilitam a comunicação',fx:'float'}),
+ S('🤝 💚','E uma dica importante: tudo bem pensar diferente! Ao se comunicar, o importante é respeitar e ser respeitado. Agora bora treinar!',{fx:'bounce'})],
+carta:[
+ S('✍️ ✉️','Tempos atrás, a principal maneira de falar com alguém que estava longe era mandando uma carta.',{yr:'Antigamente'}),
+ S('🐎 💨','A carta podia demorar horas, dias e até meses para chegar, por causa da distância e dos meios da época. Tinha mensageiro que levava as cartas a cavalo!',{fx:'fly'}),
+ S('🧑 ✉️ 👩','Agora presta atenção em duas palavras. Remetente é quem envia a mensagem. Destinatário é quem recebe. Remetente envia, destinatário recebe!',{kw:'Remetente = ENVIA · Destinatário = RECEBE'}),
+ S('📮 🚚 ✈️','Hoje os carteiros entregam as cartas, e os correios usam carros e até aviões. Por isso a entrega ficou bem mais rápida.',{fx:'float'}),
+ S('🕊️ 📜','Você sabia? Há muitos anos, alguns pombos eram treinados para levar mensagens presas na pata. Eram os pombos-correios.',{fx:'fly',kw:'Pombo-correio: mensagem presa na pata'}),
+ S('🕊️ 🏠 🎖️','Eles foram escolhidos porque, quando eram soltos, sempre voltavam para o lugar de partida. Foram usados em guerras, e alguns ganharam prêmios de bons mensageiros!'),
+ S('🍾 🌊 ❓','Uma pegadinha: se alguém joga um bilhete numa garrafa no mar e ninguém encontra, houve comunicação? Não! Para ter comunicação, a mensagem precisa chegar a alguém.',{fx:'wig'})],
+tele:[
+ S('📡 🌎','As pessoas foram inventando meios para vencer a distância. Isso se chama telecomunicação, que quer dizer comunicação à distância.',{kw:'Telecomunicação = comunicação à distância',fx:'float'}),
+ S('☎️ 📻 📺 📱 💻','São telecomunicações: telefone, rádio, televisão, celular e internet. Atenção: telecomunicação não é só televisão!'),
+ S('💻 📶 📱','E o que é a internet? É um conjunto de redes de computadores ligados por aparelhos chamados roteadores. Ela liga computadores e celulares do mundo todo.',{kw:'Internet = redes ligadas por roteadores'}),
+ S('🟢 🌍 📚','Quem está conectado está on-line, e pode conversar em tempo real com quem está longe. A internet é como uma grande biblioteca e um grande museu!',{fx:'spin'}),
+ S('🖥️ 🧮','Os primeiros computadores não tinham internet. Faziam cálculos, como calculadora. O primeiro chegou ao Brasil em 1957. A internet só ficou popular no fim dos anos 1990.',{yr:'1957'}),
+ S('📱 📞','Os primeiros celulares eram enormes e só faziam ligações. E as primeiras TVs eram em preto e branco.',{fx:'wig'}),
+ S('📰 💻','Em 2001, o jornal do governo, o Diário Oficial, avisou que ia deixar o papel e ser somente eletrônico.',{yr:'2001'}),
+ S('👵 💻 👦','Por isso a inclusão digital é um direito de todos: garantir que todas as pessoas possam acessar a internet.',{kw:'Inclusão digital = todos com acesso à internet',fx:'bounce'})],
+radio:[
+ S('⚡ 🗼 📻','Com a energia elétrica, foi possível construir torres que mandavam ondas de rádio. As ondas levavam o som até os aparelhos, chamados radiolas.',{kw:'Ondas de rádio levam o SOM'}),
+ S('🎙️ 🗼 📻','Na estação, o radialista fala, o som vai para a torre, e a torre manda as ondas para os rádios das casas. O rádio transmite só som!',{fx:'bounce'}),
+ S('🇧🇷 📻 💰','O rádio chegou ao Brasil em 1922. Mas era muito caro, e só ficou popular dez anos depois.',{yr:'1922'}),
+ S('👨‍👩‍👧 📻','Pouca gente tinha rádio. Então as pessoas se reuniam em família, na casa de amigos e em praças para ouvir juntas. E quem não sabia ler ficava sabendo das notícias pelo rádio.',{fx:'float'}),
+ S('📰 🎵 ⚽ 😂','A programação tinha notícias, músicas, previsão do tempo, piadas, jogos de futebol e as radionovelas: histórias contadas por atores, um capítulo por dia.',{kw:'Radionovela = história narrada por atores'}),
+ S('👏 🎤 🙋','Nos programas de auditório, a plateia participava batendo palmas e fazendo comentários.',{fx:'wig'}),
+ S('💃 🍍 🍌','O rádio espalhou as marchinhas de Carnaval de Chiquinha Gonzaga, cantadas por Carmen Miranda, que usava turbantes com frutas.',{fx:'bounce'}),
+ S('👂 ⛈️ 🥁','Quem escuta rádio é o ouvinte. E quem cria sons com objetos, como trovão e cavalo galopando, é o sonoplasta. Teve até programa para crianças, as Histórias do Tio Janjão!',{kw:'Ouvinte = quem escuta · Sonoplasta = faz os sons'})],
+cinema:[
+ S('🗼 🎞️','O cinema surgiu na Europa. Em 1895, em Paris, aconteceu a primeira exibição pública de um filme. Todo mundo ficou impressionado!',{yr:'1895'}),
+ S('📸 📸 📸 🐎','Os primeiros filmes eram feitos com fotografias em sequência. Passando bem rápido, parecia que a imagem se mexia, como um cavalo correndo.',{fx:'fly'}),
+ S('⏱️ 🎬','No início, os filmes eram curtinhos: duravam no máximo 15 minutos.',{yr:'15 min'}),
+ S('🤫 🎬 💬','E os filmes não tinham som! Ninguém ouvia a voz dos personagens. Por isso usavam legendas com as falas escritas.',{kw:'Sem som: usavam legendas'}),
+ S('🔊 🎬','A partir de 1920, surgiu o cinema falado. O cinema virou audiovisual, que quer dizer som junto com imagem.',{yr:'1920',kw:'Audiovisual = som + imagem'}),
+ S('☀️ 🎥 🇺🇸','A cidade de Hollywood, nos Estados Unidos, ficou famosa pelos estúdios de filmes. E os dias de sol de lá ajudavam a filmar ao ar livre.',{fx:'spin'}),
+ S('🇮🇹 🎥 🇧🇷','Aqui no Brasil, o cinema chegou por volta de 1900, com os irmãos italianos Afonso e Pascoal Segreto.',{yr:'1900'}),
+ S('🍿 🎦 👀','No cinema, o público assiste numa sala com tela grande. E quem assiste é chamado de espectador.',{kw:'Espectador = quem assiste no cinema',fx:'bounce'})],
+tv:[
+ S('📻 ➕ 🎬 🟰 📺','A televisão surgiu como uma mistura de rádio e cinema. Ela mostra imagem e som, e foi inventada há uns cem anos.',{fx:'pop'}),
+ S('⬛ 📺 ⬜','No começo, as imagens da TV eram em preto e branco.',{fx:'wig'}),
+ S('🇧🇷 📺','No Brasil, a televisão chegou em 1950, com a primeira emissora brasileira: a TV Tupi.',{yr:'1950',kw:'TV Tupi = 1ª emissora do Brasil'}),
+ S('🎭 👗 ⭐','O grande sucesso veio por volta de 1960, com cenários, figurinos e programas novos. Os programas de auditório viraram campeões de audiência.',{yr:'1960'}),
+ S('🛋️ 📺 👀','Quem assiste TV é o telespectador, que quer dizer quem assiste de longe.',{kw:'Telespectador = quem assiste TV'}),
+ S('🚀 🌕 👨‍🚀','Em 1969, milhares de pessoas viram ao vivo pela TV, ainda em preto e branco, o astronauta Neil Armstrong pisar na Lua, na missão Apollo 11.',{yr:'1969',fx:'float'}),
+ S('📺 🌈 🖥️','As TVs mudaram muito: de caixas de madeira para TVs coloridas e telas finas, que hoje acessam internet, YouTube e Netflix.'),
+ S('📻 🎬 📺 💻','A lição mais importante: nenhum meio de comunicação desapareceu! Eles só foram mudando. O rádio e a TV não foram substituídos pela internet. Hoje dá até para ouvir rádio pelo celular.',{kw:'Nenhum meio desapareceu: todos mudaram!',fx:'bounce'})],
+det:[
+ S('🕵️ 🔍','Agora você é um detetive da comunicação! Vamos separar os meios pelas pistas.',{fx:'wig'}),
+ S('✉️ 📰','Pista um: os meios que usam papel são a carta e o jornal impresso.',{kw:'PAPEL: carta e jornal impresso'}),
+ S('📻 👂','Pista dois: o meio que usa somente som é o rádio.',{kw:'Só SOM: rádio',fx:'bounce'}),
+ S('📺 🎬 📱 💻','Pista três: imagem e som juntos têm a televisão, o cinema, o celular e o computador.',{kw:'IMAGEM + SOM: TV, cinema, celular, computador'}),
+ S('🎬 🆚 📺','Cinema ou TV? Só o cinema foi inventado na Europa, em 1895, e passa numa sala com tela grande. Só a TV teve a primeira emissora brasileira em 1950, e a gente assiste em casa. Os dois mostram imagem e som, e começaram em preto e branco.'),
+ S('⚡ 🌐 📞','Pista final: transmissão imediata, na mesma hora, é a internet e o telefone. Agora bora para o desafio!',{kw:'Imediata: internet e telefone',fx:'bounce'})]
+};
+const BG=['linear-gradient(160deg,#4b2d83,#7b4fd1)','linear-gradient(160deg,#2f7d32,#6cc04a)','linear-gradient(160deg,#c2410c,#f59e0b)','linear-gradient(160deg,#1e3a8a,#3b82f6)','linear-gradient(160deg,#9d174d,#ec4899)','linear-gradient(160deg,#0f766e,#14b8a6)','linear-gradient(160deg,#5b21b6,#a855f7)','linear-gradient(160deg,#334155,#64748b)'];
+const FXS=['pop','float','bounce','wig'];
+const words=v=>v.reduce((a,s)=>a+s.t.split(/\s+/).length,0);
+const estSec=v=>Math.round(words(v)/2.45+v.length*1.3);
+const DUR={com:76,carta:71,tele:81,radio:82,cinema:72,tv:73,det:52};
+const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+
+/* ---------- exercícios ---------- */
+const mc=(q,a,wrong,x)=>Object.assign({t:'mc',q,a,opts:[a].concat(wrong)},x||{});
+const tf=(q,a,hint)=>({t:'tf',q,a,hint});
+const sp=(q,a,hint,emo)=>({t:'sp',q,a,hint,emo});
+const mt=(q,pairs,hint)=>({t:'match',q,pairs,hint});
+const od=(q,items,hint)=>({t:'ord',q,items,hint});
+
+const COM=[
+ mc('O que é comunicação?','Compartilhar pensamentos, ideias e sentimentos',['Só falar no telefone','Ficar sozinho em silêncio'],{hint:'Comunicação = pessoas compartilhando pensamentos, ideias e sentimentos.'}),
+ mc('O que são meios de comunicação?','Instrumentos inventados para facilitar a comunicação',['Só os jornais de papel','Brinquedos antigos'],{hint:'Meios de comunicação são instrumentos usados para facilitar a comunicação entre as pessoas.'}),
+ tf('As pessoas só se comunicam por meio da fala.',false,'Também usamos gestos, escrita, desenho e expressões do rosto.'),
+ tf('É possível se comunicar à distância.',true,'Sim! Por carta, telefone, celular, internet...'),
+ tf('Em alguns casos, não precisamos de palavras para nos comunicar.',true,'Um gesto, como o polegar para cima, já comunica.'),
+ tf('A comunicação pode acontecer instantaneamente.',true,'Instantânea = na mesma hora, como numa chamada de vídeo.'),
+ mt('Ligue o gesto ao que ele comunica.',[['👍 Polegar levantado','Legal / joia'],['👋 Acenar com a mão','Oi / tchau'],['🤫 Dedo na boca','Silêncio'],['😄 Rosto sorrindo','Feliz']],'Polegar = legal, acenar = oi/tchau, dedo na boca = silêncio, sorriso = feliz.'),
+ mc('A bibliotecária coloca o dedo na frente da boca. O que ela quer dizer?','Silêncio',['Tchau','Estou com fome'],{emo:'🤫',hint:'Dedo na frente da boca = silêncio, sem dizer nenhuma palavra.'}),
+ mc('Qual destes NÃO é um exemplo de comunicação?','Bilhete numa garrafa que ninguém encontra',['Um grupo conversando sobre um problema','Bombeiros recebendo um telefonema'],{hint:'Se ninguém recebe a mensagem, não houve comunicação.'}),
+ mc('Com o que podemos nos comunicar?','Voz, mãos, rosto e o corpo todo',['Só com a voz','Só com as mãos'],{hint:'Voz, mãos, expressões do rosto e o corpo como um todo.'}),
+ mc('Ao se comunicar, o mais importante é:','Respeitar e ser respeitado',['Gritar mais alto','Concordar sempre'],{hint:'Tudo bem pensar diferente! O importante é respeitar e ser respeitado.'}),
+ mc('Escrita, fala, gestos e desenho são formas de:','comunicação',['telecomunicação','brincadeira'],{hint:'Todas são formas de se comunicar.'}),
+ sp('Monte a palavra:','COMUNICAÇÃO','CO-MU-NI-CA-ÇÃO, com Ç e com Ã.','💬'),
+];
+const CARTA=[
+ mc('Antigamente, qual era a principal maneira de falar com quem estava longe?','Enviando cartas',['Pela internet','Pelo celular'],{emo:'✉️',hint:'Tempos atrás, a carta era a principal maneira.'}),
+ mc('Quem RECEBE a mensagem é o:','destinatário',['remetente','carteiro'],{hint:'Destinatário recebe. Remetente envia.'}),
+ mc('Quem ENVIA a mensagem é o:','remetente',['destinatário','ouvinte'],{hint:'Remetente envia. Destinatário recebe.'}),
+ mc('Por que as cartas demoravam tanto?','Por causa da distância e dos meios usados',['Porque ninguém sabia escrever','Porque eram muito pesadas'],{hint:'A distância e os meios de transporte da época deixavam tudo lento.'}),
+ tf('Uma carta podia demorar meses para chegar.',true,'Podia demorar horas, dias e até meses.'),
+ mc('Por que escolheram pombos para levar mensagens?','Porque sempre voltavam ao local de partida',['Porque sabiam falar','Porque eram os animais mais rápidos'],{emo:'🕊️',hint:'Quando soltos, os pombos sempre voltavam ao local de partida.'}),
+ mc('Onde o pombo-correio levava a mensagem?','Presa na pata',['No bico','Dentro de uma caixa'],{hint:'A mensagem ia presa na pata do pombo.'}),
+ tf('Os pombos-correios foram usados em guerras, e alguns ganharam prêmios.',true,'Sim! Alguns receberam prêmios como bons mensageiros.'),
+ mc('O que deixou a entrega de cartas mais rápida hoje?','Carros e aviões dos correios',['Pombos-correios','Cavalos'],{emo:'📮',hint:'Os correios usam veículos e até aviões.'}),
+ mc('Antes: carta escrita em 28 de julho chegou em 4 de agosto. Hoje: mensagem no celular chega...','Na mesma hora',['Uma semana depois','Um mês depois'],{hint:'Hoje a comunicação pode ser instantânea.'}),
+ tf('Bilhete numa garrafa no mar que ninguém encontra é exemplo de comunicação.',false,'Ninguém recebeu a mensagem, então não houve comunicação.'),
+ mt('Ligue cada um à sua função.',[['🧑 Remetente','Envia a mensagem'],['👩 Destinatário','Recebe a mensagem'],['📮 Carteiro','Entrega as cartas'],['🕊️ Pombo-correio','Levava mensagem na pata']],'Remetente envia, destinatário recebe.'),
+ sp('Monte a palavra: quem ENVIA a carta','REMETENTE','RE-ME-TEN-TE','✉️'),
+ sp('Monte a palavra:','CARTA','C-A-R-T-A','✉️'),
+];
+const W4=['celulares','tempo','computadores','comunicação'];
+const F=(q,a,h)=>mc(q,a,W4.filter(w=>w!==a),{tag:'Lápis na mão: complete',hint:h});
+const TELE=[
+ mc('O que é telecomunicação?','Comunicação feita à distância',['Conversa no mesmo lugar','Só o envio de cartas pelo correio'],{emo:'📡',hint:'Tele = longe. Telecomunicação = comunicação à distância, como telefone e rádio.'}),
+ tf('As telecomunicações se referem apenas aos canais de televisão.',false,'Telefone, rádio, TV, celular e internet são telecomunicações.'),
+ mc('O que é a internet?','Uma rede que liga computadores e celulares do mundo todo',['Um programa de rádio antigo','Um tipo de jornal impresso'],{emo:'🌐',hint:'Internet = redes de computadores ligadas entre si.'}),
+ mc('Os computadores da internet são ligados por aparelhos chamados:','roteadores',['radiolas','antenas de TV'],{hint:'Roteadores ligam as redes. Radiola era o rádio antigo.'}),
+ mc('Em quais aparelhos podemos usar a internet?','Computadores, celulares e outros aparelhos conectados',['Só em computadores','Só na televisão antiga'],{hint:'Qualquer aparelho conectado.'}),
+ mc('O que é inclusão digital?','Garantir que todos possam acessar a internet',['Proibir celular na escola','Guardar computadores no armário'],{hint:'Inclusão digital é um direito de todos.'}),
+ mc('Quem está conectado à internet está:','on-line',['off-line','desligado'],{hint:'Conectado = on-line.'}),
+ mc('Para que serviam os primeiros computadores?','Fazer cálculos, como calculadora',['Ver vídeos no YouTube','Jogar on-line'],{emo:'🧮',hint:'Os primeiros computadores não tinham internet: faziam cálculos.'}),
+ mc('Em que ano o primeiro computador chegou ao Brasil?','1957',['1922','2001'],{hint:'1957, para calcular o consumo de água em São Paulo.'}),
+ mc('Quando a internet ficou popular?','No fim dos anos 1990 e começo dos 2000',['Em 1895','Em 1922'],{hint:'Fim da década de 1990 e início dos anos 2000.'}),
+ tf('Os primeiros celulares eram grandes e serviam só para fazer ligações.',true,'Eram enormes e só faziam ligações de áudio.'),
+ tf('Os computadores com internet compartilham informações apenas por meio de sons.',false,'Compartilham imagem, texto e som.'),
+ mc('Em 2001, o Diário Oficial avisou que ia:','Deixar o papel e ser somente eletrônico',['Virar programa de rádio','Fechar para sempre'],{emo:'📰',hint:'"Somente eletrônico": sem papel.'}),
+ mc('A internet pode ser comparada com:','Uma grande biblioteca e um grande museu',['Uma caixa vazia','Um rádio quebrado'],{hint:'Na internet temos livros, filmes, músicas e obras de arte.'}),
+ F('Atualmente, os ___ têm funções parecidas com as dos computadores, mas cabem no bolso.','celulares','Celulares cabem no bolso.'),
+ F('Antigamente, as notícias demoravam mais ___ para chegar ao destinatário.','tempo','Demoravam mais TEMPO.'),
+ F('Nem sempre foi possível acessar a internet por meio de ___ pessoais.','computadores','Computadores pessoais.'),
+ F('Os meios de ___ são instrumentos para facilitar a interação entre as pessoas.','comunicação','Meios de COMUNICAÇÃO.'),
+ sp('Monte a palavra:','INTERNET','I-N-T-E-R-N-E-T','🌐'),
+];
+const RADIO=[
+ mc('Em que ano o rádio chegou ao Brasil?','1922',['1950','1895'],{emo:'📻',hint:'1922! A TV é que chegou em 1950.'}),
+ mc('O rádio transmite:','Só som',['Imagem e som','Só imagem'],{hint:'O rádio é feito só de som.'}),
+ mc('O que leva o som da torre até os aparelhos?','Ondas de rádio',['Fios de telefone','Pombos-correios'],{emo:'🗼',hint:'As torres emitem ondas de rádio.'}),
+ mc('Os aparelhos receptores de rádio também eram chamados de:','radiolas',['roteadores','telões'],{hint:'Receptores de rádio = radiolas.'}),
+ mc('Por que o rádio demorou para ficar popular?','Porque era muito caro',['Porque era proibido','Porque não tinha som'],{hint:'Era caro e só ficou popular dez anos depois.'}),
+ mc('Antigamente, para ouvir a programação do rádio, as pessoas:','Se reuniam em família ao redor do aparelho',['Acessavam a internet no celular','Iam até uma sala de cinema'],{hint:'Reuniam-se em casa, com amigos, em praças e lanchonetes.'}),
+ tf('Quem não sabia ler podia saber das notícias pelo rádio.',true,'O rádio levava notícias para quem não sabia ler.'),
+ mc('O que é uma radionovela?','Uma história narrada por atores no rádio',['Um filme em cores','Um jornal de papel'],{hint:'Histórias de romance, ação, suspense ou comédia, um capítulo por dia.'}),
+ mc('Qual destes NÃO combina com o rádio antigo?','Filmes em cores',['Programas de auditório','Radionovelas'],{tag:'Ache o intruso',hint:'Rádio é só som, não tem filme!'}),
+ mc('Qual destes NÃO era programa de rádio?','Novela com imagens coloridas',['Jogos de futebol narrados','Notícias'],{tag:'Ache o intruso',hint:'Rádio não tem imagem.'}),
+ mc('O que faz um sonoplasta?','Cria os sons usando objetos',['Escreve as cartas','Filma a novela'],{emo:'🥁',hint:'O sonoplasta faz sons como trovão, vento e cavalo galopando.'}),
+ mc('Quem escuta o rádio é chamado de:','ouvinte',['espectador','telespectador'],{emo:'👂',hint:'Rádio = ouvinte. Cinema = espectador. TV = telespectador.'}),
+ mc('Nos programas de auditório, a plateia:','Batia palmas e fazia comentários',['Ficava em silêncio total','Assistia em casa pela TV'],{emo:'👏',hint:'A plateia participava com palmas e comentários.'}),
+ mc('O programa Histórias do Tio Janjão era feito para:','Crianças',['Comerciantes','Funcionários do governo'],{hint:'Era um programa de histórias para crianças.'}),
+ mc('Qual cantora ficou famosa pelo rádio e usava turbantes com frutas?','Carmen Miranda',['Chiquinha Gonzaga','Maria Glória'],{emo:'💃',hint:'Carmen Miranda cantava; Chiquinha Gonzaga compunha marchinhas.'}),
+ mc('Hoje, além do aparelho de rádio, como podemos ouvir rádio?','Pelo celular e pela internet',['Só pelo jornal','Por carta'],{hint:'Pelo celular, pela internet e até pela TV.'}),
+ mc('Charada: Cheguei antes da imagem. Tinha radionovelas e programas de auditório. Quem sou eu?','O rádio',['A televisão','O cinema'],{tag:'Charada',hint:'Antes da imagem, só som: o rádio!'}),
+ sp('Monte a palavra:','RÁDIO','R-Á-D-I-O, com acento no A.','📻'),
+];
+const CINEMA=[
+ mc('Onde surgiu o cinema?','Na Europa',['No Brasil','Na Ásia'],{emo:'🎬',hint:'Na Europa, em Paris.'}),
+ mc('Em que ano foi a primeira exibição pública de um filme?','1895',['1950','1922'],{hint:'1895, em Paris.'}),
+ mc('Em que cidade foi essa primeira exibição?','Paris',['Rio de Janeiro','Hollywood'],{emo:'🗼',hint:'Paris, na França.'}),
+ mc('Quanto duravam os primeiros filmes?','No máximo 15 minutos',['3 horas','Um dia inteiro'],{hint:'Eram curtinhos: até 15 minutos.'}),
+ tf('No início, os filmes não tinham som.',true,'Era o cinema mudo, com legendas.'),
+ mc('Sem som, como se mostravam as falas dos personagens?','Com legendas',['Com o rádio ligado','Com cartas'],{hint:'As falas apareciam escritas, em legendas.'}),
+ mc('A partir de que ano surgiu o cinema falado?','1920',['1895','1969'],{hint:'A partir de 1920.'}),
+ mc('O que quer dizer audiovisual?','Som junto com imagem',['Só som','Só imagem'],{hint:'Áudio = som. Visual = imagem.'}),
+ mc('Qual cidade dos Estados Unidos ficou famosa pelos estúdios de cinema?','Hollywood',['Paris','Brasília'],{emo:'🎥',hint:'Hollywood!'}),
+ mc('Por que o clima de Hollywood ajudava?','Tinha muitos dias de sol para filmar ao ar livre',['Chovia todo dia','Era sempre noite'],{emo:'☀️',hint:'Dias ensolarados favoreciam filmagens ao ar livre.'}),
+ mc('Quem trouxe o cinema para o Brasil, por volta de 1900?','Os irmãos italianos Afonso e Pascoal Segreto',['Carmen Miranda','Neil Armstrong'],{hint:'Os irmãos Segreto, italianos.'}),
+ mc('Os primeiros filmes eram feitos com:','Fotografias em sequência',['Desenhos na areia','Cartas'],{emo:'📸',hint:'Fotos passadas bem rápido pareciam se mexer.'}),
+ mc('Quem assiste a um filme no cinema é o:','espectador',['ouvinte','remetente'],{hint:'Cinema = espectador.'}),
+ mc('Charada: Exibo filmes em uma tela grande, numa sala cheia de gente. Quem sou eu?','Cinema',['Rádio','Carta'],{tag:'Charada',hint:'Sala com tela grande = cinema.'}),
+ sp('Monte a palavra:','CINEMA','CI-NE-MA','🎬'),
+];
+const TV=[
+ mc('A televisão surgiu como uma mistura de:','Rádio e cinema',['Carta e telefone','Jornal e pombo-correio'],{emo:'📺',hint:'Rádio + cinema = televisão.'}),
+ mc('Em que ano a televisão chegou ao Brasil?','1950',['1922','1895'],{hint:'1950, com a TV Tupi. (O rádio foi em 1922.)'}),
+ mc('Qual foi a primeira emissora de TV do Brasil?','TV Tupi',['Rádio Nacional','Diário Oficial'],{hint:'TV Tupi, em 1950.'}),
+ tf('No começo, as imagens da TV eram em preto e branco.',true,'Sim, preto e branco.'),
+ mc('Quando a TV fez grande sucesso no Brasil?','Por volta de 1960',['Em 1895','Em 2001'],{hint:'Por volta de 1960, com cenários, figurinos e programas novos.'}),
+ mc('Quem assiste TV é o:','telespectador',['ouvinte','remetente'],{emo:'🛋️',hint:'Telespectador = quem assiste de longe.'}),
+ mc('Que acontecimento de 1969 foi visto ao vivo pela TV?','O homem pisando na Lua',['A primeira carta','A chegada do rádio'],{emo:'🌕',hint:'A chegada do homem à Lua, ainda em preto e branco.'}),
+ mc('Quem foi a primeira pessoa a pisar na Lua?','Neil Armstrong',['Afonso Segreto','Tio Janjão'],{emo:'👨‍🚀',hint:'Neil Armstrong, com o colega Buzz Aldrin.'}),
+ mc('Qual era o nome da missão que foi à Lua?','Apollo 11',['TV Tupi','Rádio 1922'],{emo:'🚀',hint:'Apollo 11.'}),
+ tf('O rádio e a televisão foram completamente substituídos pela internet.',false,'⚠️ Essa você marcou errado no livro! Nenhum meio desapareceu: todos foram modificados.'),
+ tf('O rádio e a televisão permitiram que pessoas que não sabiam ler tivessem acesso às notícias.',true,'Certo! Bastava ouvir.'),
+ tf('A televisão permitiu assistir acontecimentos ao vivo, como o homem pisando na Lua.',true,'Certo! Isso foi em 1969.'),
+ mc('O que a TV de hoje tem que a TV preto e branco não tinha?','Internet, YouTube e Netflix',['Só som','Antena de pombo'],{hint:'As TVs atuais acessam internet e aplicativos.'}),
+ mc('Quando uma tecnologia nova aparece, as antigas:','Continuam, mas vão mudando',['Desaparecem na hora','São proibidas'],{hint:'Nenhum meio desapareceu, todos foram modificados.'}),
+ od('Coloque as TVs em ordem, da mais antiga para a mais nova.',['📦 TV de caixa de madeira (1946)','🔲 TV com tela de vidro (1960)','🌈 TV colorida com botões (1980)','🖥️ TV de tela fina (atual)'],'1946 → 1960 → 1980 → atual.'),
+ sp('Monte o nome da 1ª emissora do Brasil: TV...','TUPI','T-U-P-I','📺'),
+];
+const CH=['internet','cinema','rádio','carta','televisão'];
+const C=(q,a,h)=>mc(q,a,shuffle(CH.filter(w=>w!==a)).slice(0,3),{tag:'Charada: quem sou eu?',hint:h});
+const Q3=['Só cinema','Só televisão','Os dois'];
+const Q=(q,a,h)=>mc(q,a,Q3.filter(w=>w!==a),{tag:'Cinema ou televisão?',hint:h});
+const DET=[
+ C('Fico dentro de casa e mostro imagem e som.','televisão','Em casa, com imagem e som = TV.'),
+ C('Viajo escrita em papel até as mãos de quem recebe.','carta','Papel até o destinatário = carta.'),
+ C('Ligo computadores e celulares do mundo todo.','internet','Liga o mundo todo = internet.'),
+ C('Exibo filmes em uma tela grande, numa sala cheia de gente.','cinema','Sala com tela grande = cinema.'),
+ C('Levo som a muitas pessoas ao mesmo tempo, por ondas.','rádio','Som por ondas = rádio.'),
+ Q('Foi inventado na Europa, em 1895.','Só cinema','1895, Paris = cinema.'),
+ Q('A primeira emissora brasileira começou em 1950.','Só televisão','TV Tupi, 1950.'),
+ Q('No começo, as imagens eram em preto e branco.','Os dois','Cinema e TV começaram em preto e branco.'),
+ Q('Mostra imagem e som.','Os dois','Cinema e TV têm imagem e som.'),
+ Q('O público assiste em casa.','Só televisão','Em casa = televisão.'),
+ Q('O público assiste em uma sala com tela grande.','Só cinema','Sala com tela grande = cinema.'),
+ mc('Quais meios usam papel?','Carta e jornal impresso',['Rádio e televisão','Celular e computador'],{emo:'✉️ 📰',hint:'Papel: carta e jornal impresso.'}),
+ mc('Qual meio usa somente som?','Rádio',['Televisão','Carta'],{emo:'📻',hint:'Só som = rádio.'}),
+ mc('Quais meios usam imagem e som?','Celular, televisão e computador',['Carta e jornal','Só o rádio'],{hint:'Imagem + som: celular, TV, computador e cinema.'}),
+ mc('Qual tem transmissão imediata, na mesma hora?','Internet',['Carta','Pombo-correio'],{hint:'Internet e telefone são imediatos.'}),
+ mt('Ligue o meio ao nome de quem acompanha.',[['📻 Rádio','ouvinte'],['🎬 Cinema','espectador'],['📺 Televisão','telespectador']],'Rádio-ouvinte, cinema-espectador, TV-telespectador.'),
+ mt('Ligue o ano ao acontecimento.',[['1895','Primeiro filme, em Paris'],['1922','Rádio chega ao Brasil'],['1950','TV Tupi começa'],['1969','Homem pisa na Lua'],['2001','Diário Oficial só eletrônico']],'1895 cinema · 1922 rádio · 1950 TV · 1969 Lua · 2001 Diário Oficial.'),
+ od('Coloque na ordem do tempo, do mais antigo para o mais novo.',['🎞️ Primeiro filme em Paris','📻 Rádio chega ao Brasil','📺 TV Tupi começa','🌕 Homem pisa na Lua','🌐 Internet fica popular'],'1895 → 1922 → 1950 → 1969 → anos 1990/2000.'),
+];
+const UNITS=[
+ {id:'com',ic:'💬',nm:'O que é comunicação?',sb:'Gestos, fala, escrita e meios',pool:COM},
+ {id:'carta',ic:'✉️',nm:'Cartas e distância',sb:'Remetente, destinatário, pombo-correio',pool:CARTA},
+ {id:'tele',ic:'🌐',nm:'Telecomunicações e internet',sb:'On-line, roteadores, inclusão digital',pool:TELE},
+ {id:'radio',ic:'📻',nm:'Rádio',sb:'1922, radionovelas, ouvinte',pool:RADIO},
+ {id:'cinema',ic:'🎬',nm:'Cinema',sb:'1895, Paris, cinema falado',pool:CINEMA},
+ {id:'tv',ic:'📺',nm:'Televisão',sb:'1950, TV Tupi, homem na Lua',pool:TV},
+ {id:'det',ic:'🕵️',nm:'Detetive dos meios',sb:'Charadas e comparações da revisão',pool:DET},
+];
+const mat=x=>typeof x==='function'?x():JSON.parse(JSON.stringify(x));
+function take(pool,n){const s=shuffle(pool);const out=[];for(let i=0;out.length<n;i++)out.push(mat(s[i%s.length]));return out}
+const askText=q=>q.t==='tf'?'Verdadeiro ou falso? '+q.q:q.t==='sp'?q.q+' '+q.a.toLowerCase():q.q.replace('___','lacuna');
+const wrongText=q=>q.t==='match'?(q.hint||''):q.t==='ord'?'A ordem certa é: '+q.items.join(', ')+'.':'A resposta certa é: '+(q.t==='tf'?(q.a?'verdadeiro':'falso'):q.a)+'. '+(q.hint||'');
+const PRAISE=['Mandou bem! 🎉','Isso aí! 🚀','Excelente! ⭐','Perfeito! 🏁','Muito bem! 💪','Arrasou! 🔥','Show! 🏎️'];
+const notaTxt=n=>n===10?'Nota dez! Parabéns, campeão!':'Sua nota foi '+String(n).replace('.',' vírgula ')+'. Bora treinar mais um pouco!';
+function examSet(){return [].concat(take(DET.slice(0,5),3),take(DET.slice(5,11),3),take(DET.slice(11),2),take(COM,2),take(CARTA,2),take(TELE,2),take(RADIO,2),take(CINEMA,2),take(TV,2))}
+
+/* ---------- início ---------- */
+function home(){
+  const lv=Math.floor(P.xp/150);
+  $('#hLvl').textContent='Nível '+(lv+1)+' · '+LV[Math.min(lv,LV.length-1)];
+  $('#hXp').textContent=P.xp+' XP';$('#hBar').style.width=(P.xp%150)/1.5+'%';
+  $('#hStreak').textContent='🔥 '+P.streak+(P.streak===1?' dia':' dias');
+  $('#hStars').textContent='⭐ '+Object.values(P.stars).reduce((a,b)=>a+b,0);
+  const st=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+  let h=`<button class="toggle${P.auto?' on':''}" id="autoT"><span>🔊 Ler as perguntas em voz alta</span><span class="sw"></span></button><div class="sec">Siga a ordem: vídeo primeiro, depois treino</div>`;
+  h+=UNITS.map((u,i)=>`<div class="topic"><div class="thead"><span class="ic"><span class="num">${i+1}</span>${u.ic}</span><span class="tx"><div class="nm">${esc(u.nm)}</div><div class="sb">${esc(u.sb)}</div></span><span class="stars">${st(P.stars[u.id]||0)}</span></div><div class="tbtns"><button class="tb" data-v="${i}">${P.seen[u.id]?'✅':'🎬'} Vídeo ${mmss(DUR[u.id]||estSec(VIDEOS[u.id]))}</button><button class="tb g" data-u="${i}">✏️ Treinar</button></div></div>`).join('');
+  if(P.miss.length)h+=`<button class="unit rev" data-u="rev"><span class="ic">🔁</span><span class="tx"><div class="nm">Revisar meus erros</div><div class="sb">${P.miss.length} pergunta${P.miss.length>1?'s':''} para treinar de novo</div></span></button>`;
+  h+=`<div class="sec">A grande final</div><button class="unit final" data-u="exam"><span class="ic">🏆</span><span class="tx"><div class="nm">Simulado da Prova</div><div class="sb">20 perguntas, igual à revisão · ${P.best==null?'nota de 0 a 10':'melhor nota: '+String(P.best).replace('.',',')}</div></span></button>`;
+  h+=`<button class="unit" data-u="sum"><span class="ic">📒</span><span class="tx"><div class="nm">Resumo para a prova</div><div class="sb">Datas, palavras e pegadinhas, com áudio</div></span></button>`;
+  $('#units').innerHTML=h;
+  show('home');
+}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0)}
+$('#units').addEventListener('click',e=>{
+  if(e.target.closest('#autoT')){P.auto=!P.auto;save();home();if(P.auto)say('Leitura em voz alta ligada!');return}
+  const v=e.target.closest('[data-v]');if(v){tone(500,.06,0);openVideo(UNITS[+v.dataset.v]);return}
+  const b=e.target.closest('[data-u]');if(!b)return;tone(500,.06,0);const u=b.dataset.u;
+  if(u==='exam')start({mode:'exam',name:'Simulado',qs:examSet()});
+  else if(u==='sum')summary();
+  else if(u==='rev')start({mode:'rev',name:'Revisão',qs:shuffle(P.miss).slice(0,10).map(mat)});
+  else{const un=UNITS[+u];start({mode:'lesson',unit:un,name:un.nm,qs:take(un.pool,10)})}});
+
+/* ---------- player de vídeo ---------- */
+let V=null;
+function openVideo(u){stopVoice();V={u,sc:VIDEOS[u.id],i:0,playing:false};$('#vTitle').textContent=u.ic+' '+u.nm;$('#vEnd').className='vend';$('#vStart').style.display='flex';$('#vStartT').textContent=u.nm;$('#vDur').textContent='🎧 '+mmss(DUR[V.u.id]||estSec(V.sc))+' · ligue o som';vRender();show('video')}
+function vRender(){
+  const sc=V.sc[V.i];
+  $('#vStage').style.background=BG[(UNITS.indexOf(V.u)+V.i)%BG.length];
+  const est=sc.t.split(/\s+/).length/2.45+1.3;
+  $('#vSegs').innerHTML=V.sc.map((s,k)=>`<i class="${k<V.i?'d':k===V.i&&V.playing?'c':''}" ${k===V.i?`style="--dur:${est}s"`:''}></i>`).join('');
+  const fx=sc.fx;
+  $('#vArt').innerHTML=sc.e.split(' ').map((x,k)=>`<span class="${fx||FXS[k%FXS.length]}" style="animation-delay:${k*.22}s">${x}</span>`).join('');
+  $('#vYr').innerHTML=sc.yr?`<div class="yr">${esc(sc.yr)}</div>`:'';
+  $('#vKw').innerHTML=sc.kw?`<div class="kw">${esc(sc.kw)}</div>`:'';
+  $('#vCap').innerHTML='<div>'+sentences(sc.t).map((s,k)=>`<span data-k="${k}">${esc(s)} </span>`).join('')+'</div>';
+  $('#vPlay').textContent=V.playing?'⏸':'▶';
+  $('#vMas').classList.toggle('talk',V.playing);
+}
+function vScene(){vRender();if(!V.playing)return;
+  const ss=sentences(V.sc[V.i].t),tot=ss.reduce((a,x)=>a+x.length,0);
+  playText(V.sc[V.i].t,()=>{const tok=spTok;setTimeout(()=>{if(tok!==spTok||!V||!V.playing)return;if(V.i<V.sc.length-1){V.i++;vScene()}else vFinish()},600)},
+    f=>{let acc=0,k=0;for(;k<ss.length-1;k++){acc+=ss[k].length;if(f*tot<acc)break}document.querySelectorAll('#vCap span').forEach(s=>s.classList.toggle('on',+s.dataset.k===k))})}
+function vPlay(){V.playing=true;$('#vStart').style.display='none';$('#vEnd').className='vend';vScene()}
+function vPause(){V.playing=false;stopVoice();vRender()}
+function vFinish(){V.playing=false;stopVoice();vRender();const first=!P.seen[V.u.id];P.seen[V.u.id]=1;if(first){P.xp+=20;bumpStreak()}save();sWin();confetti(40);
+  $('#vEnd').innerHTML=`<div style="font-size:70px">🎉</div><h3>Vídeo concluído!</h3><p>${first?'+20 XP. ':''}Agora treine para gravar a matéria.</p><button class="btn g" id="vTrain">✏️ Treinar agora</button><button class="btn sec2" id="vAgain">🔁 Ver de novo</button><button class="btn sec2" id="vHome">🏠 Início</button>`;
+  $('#vEnd').className='vend on'}
+$('#vGo').addEventListener('click',vPlay);
+$('#vPlay').addEventListener('click',()=>{if(!V)return;if(V.playing)vPause();else vPlay()});
+$('#vNext').addEventListener('click',()=>{if(!V)return;stopVoice();if(V.i<V.sc.length-1){V.i++;vScene()}else vFinish()});
+$('#vPrev').addEventListener('click',()=>{if(!V)return;stopVoice();V.i=Math.max(0,V.i-1);vScene()});
+$('#vClose').addEventListener('click',()=>{stopVoice();V=null;home()});
+$('#vEnd').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const u=V.u;
+  if(t.id==='vTrain'){V=null;start({mode:'lesson',unit:u,name:u.nm,qs:take(u.pool,10)})}
+  else if(t.id==='vAgain'){V.i=0;vPlay()}
+  else if(t.id==='vHome'){V=null;home()}});
+
+/* ---------- lição ---------- */
+let L=null;
+function start(o){stopVoice();L=Object.assign({i:0,ok:0,err:0,combo:0,best:0,total:o.qs.length,xp:0,wrongs:[]},o);L.queue=o.qs;show('lesson');render()}
+function progress(){const p=L.ok/L.total*100;$('#fill').style.width=p+'%';$('#kart').style.left=Math.max(4,Math.min(90,p))+'%';$('#count').textContent=Math.min(L.ok+1,L.total)+'/'+L.total}
+const ansTxt=q=>q.t==='tf'?(q.a?'VERDADEIRO':'FALSO'):q.t==='match'?'veja a dica':q.t==='ord'?q.items.join(' → '):q.a;
+function render(){
+  progress();
+  const q=L.cur=L.queue[L.i];L.answered=false;L.qerr=0;
+  $('#combo').textContent=L.combo>=3?'🔥 '+L.combo+' seguidas!':'';
+  let h='';
+  if(q.tag)h+=`<div class="tag">${esc(q.tag)}</div>`;
+  const qt=esc(q.q).replace(/___/,'<span class="blank">&nbsp;?&nbsp;</span>');
+  const spoken=askText(q);
+  if(q.t==='mc'){
+    h+=`<p class="q">${qt}</p>`;
+    if(q.emo)h+=`<div class="big">${q.emo}</div>`;
+    h+=`<button class="say" id="sayBtn">🔊 Ouvir</button><div class="opts">`+shuffle(q.opts).map(o=>`<button class="opt" data-v="${esc(o)}">${esc(o)}</button>`).join('')+'</div>';
+  }else if(q.t==='tf'){
+    h+=`<div class="tag">Verdadeiro ou falso?</div><p class="q">${qt}</p><button class="say" id="sayBtn">🔊 Ouvir</button><div class="opts two"><button class="opt tf" data-v="true">✅<br>VERDADEIRO</button><button class="opt tf" data-v="false">❌<br>FALSO</button></div>`;
+  }else if(q.t==='sp'){
+    const letters=[...q.a];const dec=shuffle('AEIOURSTMNCL'.split('').filter(c=>!letters.includes(c))).slice(0,2);
+    q.tiles=shuffle(letters.concat(dec));L.typed=[];
+    h+=`<p class="q">${esc(q.q)}</p>${q.emo?`<div class="big">${q.emo}</div>`:''}<button class="say" id="sayBtn">🔊 Ouvir a palavra</button><div class="slots" id="slots"></div><div class="tiles" id="tiles">`+q.tiles.map((c,i)=>`<button class="tile" data-i="${i}">${esc(c)}</button>`).join('')+`</div><div class="row"><button class="btn sec2" id="del">⌫ Apagar</button><button class="btn" id="chk" disabled>Verificar</button></div>`;
+  }else if(q.t==='match'){
+    const Lf=shuffle(q.pairs.map((p,i)=>[p[0],i])),Rt=shuffle(q.pairs.map((p,i)=>[p[1],i]));L.sel=null;L.left=q.pairs.length;
+    h+=`<p class="q" style="font-size:21px">${esc(q.q)}</p><div class="tag">Toque à esquerda e depois na resposta certa.</div><div class="match"><div class="col">`+Lf.map(x=>`<button class="m" data-l="${x[1]}">${esc(x[0])}</button>`).join('')+`</div><div class="col">`+Rt.map(x=>`<button class="m" data-r="${x[1]}">${esc(x[0])}</button>`).join('')+`</div></div>`;
+  }else if(q.t==='ord'){
+    L.seq=[];q.sh=shuffle(q.items.map((x,i)=>i));
+    h+=`<p class="q" style="font-size:21px">${esc(q.q)}</p><div class="tag">Toque na ordem certa. Toque de novo para tirar.</div><div class="ordlist" id="ordl"></div><div class="opts" id="ordo">`+q.sh.map(i=>`<button class="m" data-o="${i}">${esc(q.items[i])}</button>`).join('')+`</div><button class="btn" id="ordc" disabled>Verificar</button>`;
+  }
+  $('#qbox').innerHTML=h;L.spoken=spoken;
+  if(P.auto)setTimeout(()=>{if(L&&L.cur===q&&!L.answered)say(spoken)},300);else stopVoice();
+}
+function drawSlots(){const q=L.cur;$('#slots').innerHTML=L.typed.map((ix,k)=>`<button class="tile" data-k="${k}">${esc(q.tiles[ix])}</button>`).join('');$('#chk').disabled=!L.typed.length}
+function drawOrd(){const q=L.cur;$('#ordl').innerHTML=L.seq.map((i,k)=>`<button class="m" data-s="${k}"><b>${k+1}</b>${esc(q.items[i])}</button>`).join('');document.querySelectorAll('#ordo [data-o]').forEach(b=>b.style.display=L.seq.includes(+b.dataset.o)?'none':'');$('#ordc').disabled=L.seq.length!==q.items.length}
+$('#qbox').addEventListener('click',e=>{
+  const q=L.cur,t=e.target.closest('button');if(!t)return;
+  if(t.id==='sayBtn'){say(L.spoken);return}
+  if(L.answered)return;
+  if(q.t==='mc'||q.t==='tf'){if(!t.dataset.v)return;
+    const v=t.dataset.v,ok=b=>q.t==='tf'?String(q.a)===b:b===q.a,good=ok(v);
+    document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(ok(b.dataset.v))b.classList.add('right')});
+    if(!good)t.classList.add('wrong');
+    answer(good);
+  }else if(q.t==='sp'){
+    if(t.dataset.i!=null&&t.closest('#tiles')){L.typed.push(+t.dataset.i);t.disabled=true;drawSlots()}
+    else if(t.closest('#slots')){const ix=L.typed.splice(+t.dataset.k,1)[0];document.querySelector(`#tiles [data-i="${ix}"]`).disabled=false;drawSlots()}
+    else if(t.id==='del'){const ix=L.typed.pop();if(ix!=null)document.querySelector(`#tiles [data-i="${ix}"]`).disabled=false;drawSlots()}
+    else if(t.id==='chk'){const w=L.typed.map(i=>q.tiles[i]).join('');answer(w===q.a,w)}
+  }else if(q.t==='match'){
+    if(t.dataset.l!=null&&!t.classList.contains('done')){document.querySelectorAll('.m.sel').forEach(b=>b.classList.remove('sel'));t.classList.add('sel');L.sel=+t.dataset.l}
+    else if(t.dataset.r!=null&&L.sel!=null&&!t.classList.contains('done')){
+      if(+t.dataset.r===L.sel){t.classList.add('done');const l=document.querySelector(`[data-l="${L.sel}"]`);l.classList.remove('sel');l.classList.add('done');L.sel=null;sGood();if(--L.left===0)answer(L.qerr===0)}
+      else{L.qerr++;sBad();t.classList.remove('no');void t.offsetWidth;t.classList.add('no')}}
+  }else if(q.t==='ord'){
+    if(t.dataset.o!=null){L.seq.push(+t.dataset.o);tone(520,.05,0);drawOrd()}
+    else if(t.dataset.s!=null){L.seq.splice(+t.dataset.s,1);drawOrd()}
+    else if(t.id==='ordc'){const good=L.seq.every((v,k)=>v===k);document.querySelectorAll('#ordl .m').forEach((b,k)=>{b.style.borderColor=L.seq[k]===k?'var(--ok)':'var(--bad)'});answer(good)}
+  }
+});
+function answer(good,typed){
+  const q=L.cur;L.answered=true;
+  if(good){L.ok++;L.combo++;L.best=Math.max(L.best,L.combo);const g=10+(L.combo>=3?5:0);L.xp+=g;sGood();
+    if(L.mode==='rev')P.miss=P.miss.filter(m=>m.q!==q.q||m.a!==q.a);
+    fb(true,pick(PRAISE),'+'+g+' XP'+(L.combo>=3?' (bônus de sequência!)':''),null);
+    if(L.combo===5||L.combo===10)confetti(30);
+  }else{L.err++;L.combo=0;sBad();L.wrongs.push(q);
+    if(!P.miss.some(m=>m.q===q.q&&m.a===q.a)&&q.t!=='match'){P.miss.push(JSON.parse(JSON.stringify(q)));if(P.miss.length>40)P.miss.shift()}
+    if(q.t==='match'){L.ok++;fb(false,'Quase! Você terminou, mas errou '+L.qerr+'x.',q.hint||'',wrongText(q))}
+    else{const ans=ansTxt(q);
+      fb(false,q.t==='ord'?'Quase! A ordem certa é:':'Quase! A resposta é: '+ans,(q.t==='ord'?ans+'. ':'')+(typed?'Você montou "'+typed+'". ':'')+(q.hint||''),wrongText(q));
+      if(L.mode!=='exam')L.queue.push(mat(q));}
+  }
+  if(L.mode==='exam'&&!good&&q.t!=='match')L.ok++;
+  save();progress();
+}
+function fb(good,t,p,speak){$('#fb').className='fb on '+(good?'good':'bad');$('#fbT').textContent=t;$('#fbP').textContent=p;if(!good&&speak)say(speak);else if(good&&P.auto)say(t)}
+$('#fbBtn').addEventListener('click',()=>{$('#fb').className='fb';L.i++;if(L.i>=L.queue.length)finish();else render()});
+$('#quit').addEventListener('click',()=>{$('#fb').className='fb';stopVoice();home()});
+
+function finish(){
+  stopVoice();bumpStreak();P.xp+=L.xp;let h='';
+  if(L.mode==='exam'){
+    const right=L.total-L.wrongs.length,nota=Math.round(right/L.total*100)/10;
+    P.best=P.best==null?nota:Math.max(P.best,nota);const ten=nota===10;
+    h=`<div class="trophy">${ten?'🏆':nota>=8?'🥈':'🏎️'}</div><h2>${ten?'NOTA 10! Campeão!':nota>=8?'Quase lá, piloto!':'Bora treinar mais!'}</h2><div class="grade">${String(nota).replace('.',',')}</div><div class="ex">${right} de ${L.total} certas</div>`;
+    if(L.wrongs.length)h+=`<div class="revlist"><b>Para revisar:</b>`+L.wrongs.map(w=>`<div>${esc(w.q)}<br><span class="hl">${esc(ansTxt(w))}</span></div>`).join('')+'</div>';
+    sWin();if(ten)confetti(120);
+    say(notaTxt(nota));
+  }else{
+    const stars=L.err===0?3:L.err<=2?2:1;
+    if(L.unit)P.stars[L.unit.id]=Math.max(P.stars[L.unit.id]||0,stars);
+    h=`<div class="trophy">🏁</div><h2>Treino completo!</h2><div style="font-size:52px;color:#e0a800;letter-spacing:4px">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div><div class="stats"><div class="stat"><b>+${L.xp}</b><span>XP</span></div><div class="stat"><b>${L.err}</b><span>erros</span></div><div class="stat"><b>${L.best}</b><span>melhor sequência</span></div></div><div class="ex">${stars===3?'Perfeito! Sem erros!':'Erre menos para ganhar 3 estrelas ⭐⭐⭐'}</div>`;
+    sWin();confetti(stars===3?90:40);
+  }
+  h+=`<button class="btn" id="again">🔁 Treinar de novo</button><button class="btn sec2" id="toHome">🏠 Voltar ao início</button>`;
+  save();$('#resBox').innerHTML=h;show('result');
+  const last={...L};
+  $('#again').onclick=()=>{if(last.mode==='exam')start({mode:'exam',name:'Simulado',qs:examSet()});else if(last.mode==='rev'){P.miss.length?start({mode:'rev',name:'Revisão',qs:shuffle(P.miss).slice(0,10).map(mat)}):home()}else start({mode:'lesson',unit:last.unit,name:last.name,qs:take(last.unit.pool,10)})};
+  $('#toHome').onclick=home;
+}
+
+/* ---------- resumo ---------- */
+const SUM=[
+ ['⚠️ Atenção, Lorenzo!','<p>No livro você marcou que o rádio e a TV foram <b>completamente substituídos</b> pela internet. Isso é <span class="hl">FALSO</span>! Nenhum meio desapareceu, todos foram <b>modificados</b>.</p><p>Telecomunicação <b>não</b> é só televisão: é toda comunicação à distância.</p>','No livro você marcou que o rádio e a TV foram completamente substituídos pela internet. Isso é falso! Nenhum meio desapareceu, todos foram modificados. E telecomunicação não é só televisão: é toda comunicação à distância.'],
+ ['💬 Comunicação','<p>Compartilhar <b>pensamentos, ideias e sentimentos</b>. Usamos voz, mãos, rosto e corpo.</p><p><b>Meios de comunicação</b> = instrumentos que facilitam a comunicação.</p><p>👍 legal · 👋 oi/tchau · 🤫 silêncio · 😄 feliz</p>','Comunicação é compartilhar pensamentos, ideias e sentimentos. Meios de comunicação são instrumentos que facilitam a comunicação. Polegar para cima é legal, acenar é oi ou tchau, dedo na boca é silêncio, e sorriso é feliz.'],
+ ['✉️ Cartas','<p><b>Remetente</b> = quem envia. <b>Destinatário</b> = quem recebe.</p><p>Cartas demoravam horas, dias e até meses. Pombos-correios levavam mensagens <b>na pata</b> e sempre voltavam ao local de partida.</p>','Remetente é quem envia. Destinatário é quem recebe. As cartas demoravam horas, dias e até meses. Os pombos-correios levavam mensagens na pata e sempre voltavam ao local de partida.'],
+ ['🌐 Telecomunicações','<p><b>Telecomunicação</b> = comunicação à distância (telefone, rádio, TV, celular, internet).</p><p><b>Internet</b> = redes de computadores ligadas por <b>roteadores</b>. Conectado = <b>on-line</b>.</p><p><b>Inclusão digital</b> = todos com acesso à internet. É um direito!</p>','Telecomunicação é comunicação à distância. Internet é um conjunto de redes de computadores ligadas por roteadores. Conectado é on-line. Inclusão digital é garantir que todos possam acessar a internet.'],
+ ['🎧 Quem acompanha?','<p>📻 Rádio → <b>ouvinte</b> (só som)</p><p>🎬 Cinema → <b>espectador</b> (sala com tela grande)</p><p>📺 TV → <b>telespectador</b> (em casa)</p><p>🥁 <b>Sonoplasta</b> cria os sons com objetos.</p>','Rádio tem ouvinte. Cinema tem espectador. Televisão tem telespectador. E o sonoplasta cria os sons usando objetos.'],
+ ['🕵️ Papel, som ou imagem?','<p><b>Papel:</b> carta e jornal impresso.</p><p><b>Só som:</b> rádio.</p><p><b>Imagem e som:</b> TV, cinema, celular e computador.</p><p><b>Imediata:</b> internet e telefone.</p>','Usam papel: carta e jornal impresso. Só som: rádio. Imagem e som: televisão, cinema, celular e computador. Transmissão imediata: internet e telefone.'],
+ ['✏️ Escreva certinho','<p>COMUNICAÇÃO · COMPUTADOR · TELEFONE · CELULAR · INTERNET · TELEVISÃO · RÁDIO · DESTINATÁRIO · REMETENTE</p>','Comunicação. Computador. Telefone. Celular. Internet. Televisão. Rádio. Destinatário. Remetente.'],
+];
+function summary(){
+  $('#sumBox').innerHTML=`<div class="box"><h3>📅 Linha do tempo</h3><div class="yrs"><b>1895</b><span>Primeiro filme, em Paris (cinema surge na Europa)</span><b>1900</b><span>Cinema chega ao Brasil (irmãos Segreto)</span><b>1920</b><span>Cinema falado: som + imagem (audiovisual)</span><b>1922</b><span>Rádio chega ao Brasil</span><b>1950</b><span>TV chega ao Brasil: TV Tupi</span><b>1957</b><span>Primeiro computador no Brasil</span><b>1960</b><span>Sucesso da TV no Brasil</span><b>1969</b><span>Homem na Lua, ao vivo na TV (Neil Armstrong)</span><b>2001</b><span>Diário Oficial só eletrônico</span></div><button class="say" data-k="yrs" style="margin-top:8px">🔊 Ouvir</button></div>`+
+  SUM.map((s,i)=>`<div class="box"><h3>${s[0]}</h3>${s[1]}<button class="say" data-k="${i}" style="margin-top:8px">🔊 Ouvir</button></div>`).join('');
+  show('summary');
+}
+const YRS='Mil oitocentos e noventa e cinco: primeiro filme, em Paris. Mil e novecentos: cinema chega ao Brasil. Mil novecentos e vinte: cinema falado. Mil novecentos e vinte e dois: rádio chega ao Brasil. Mil novecentos e cinquenta: TV Tupi. Mil novecentos e cinquenta e sete: primeiro computador no Brasil. Mil novecentos e sessenta: sucesso da TV. Mil novecentos e sessenta e nove: homem na Lua. Dois mil e um: Diário Oficial só eletrônico.';
+$('#sumBox').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;say(b.dataset.k==='yrs'?YRS:SUM[+b.dataset.k][2])});
+$('#sumBack').addEventListener('click',()=>{stopVoice();home()});
+
+$('#fsBtn').addEventListener('click',async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen({navigationUI:'hide'});else await document.exitFullscreen()}catch(e){}});
+
+home();
+}
+</script>
+</body>
+</html>
