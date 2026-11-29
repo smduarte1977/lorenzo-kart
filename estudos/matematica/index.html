@@ -177,6 +177,11 @@ table.t th{background:#fff0d9}
   <div class="qbox" id="qbox"></div>
 </section>
 
+<section class="screen" id="rz">
+  <div class="uhead"><button class="x" id="rzBack" aria-label="Voltar">←</button><span style="font-size:34px">🎬</span><h2>Resumão em vídeo</h2></div>
+  <div class="ubtns" id="rzBox"></div>
+</section>
+
 <section class="screen" id="result"><div class="res" id="resBox"></div></section>
 
 <section class="screen" id="summary">
@@ -204,7 +209,7 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random(
 
 /* ---------- progresso ---------- */
 const KEY='lorenzo-mat-v1';
-let P={xp:0,stars:{},seen:{},miss:[],best:null,streak:0,last:'',voz:'francisca',auto:true};
+let P={xp:0,stars:{},seen:{},miss:[],best:null,streak:0,last:'',voz:'francisca',auto:true,rz:null,rzDone:{}};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)P=Object.assign(P,s)}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}}
 (function streak(){const d=new Date().toDateString();if(P.last===d)return;const y=new Date(Date.now()-864e5).toDateString();P.streak=P.last===y?P.streak+1:1;P.last=d;save()})();
@@ -504,6 +509,99 @@ pool:[
 ]}
 ];
 
+/* ================= RESUMÃO EM VÍDEO (8 etapas) =================
+   cena normal: {em|html, big, sub, say}
+   pergunta com pausa: {ask:1, em|html, big (pergunta), say, ans, asub, asay} */
+const RZ=[
+{nm:'Múltiplos e sequências',ic:'🔢',color:'#e8590c',sc:[
+{em:'🏁',a:'a-drive',big:'Resumão de Matemática',sub:'Etapa 1 · Múltiplos e sequências',say:'Bem-vindo ao Resumão, Lorenzo! Vamos revisar tudo o que cai na prova, uma etapa de cada vez. Etapa um: múltiplos e sequências.'},
+{em:'♾️',a:'a-spin',big:'Infinito = não tem fim',sub:'As sequências de múltiplos são infinitas',say:'Lembra? Infinito é o que não tem fim. As sequências de múltiplos são infinitas: sempre dá para continuar.'},
+{em:'🔢',a:'a-bounce',big:'Dobros · triplos · quádruplos · quíntuplos',sub:'Múltiplos de 2 · de 3 · de 4 · de 5',say:'Dobros são os múltiplos de dois. Triplos, de três. Quádruplos, de quatro. Quíntuplos, de cinco. E todos começam pelo próprio número.'},
+{ask:1,em:'🤔',big:'Qual é o 5º número dos triplos?',say:'Pergunta! Qual é o quinto número da sequência dos triplos? Pense!',ans:'15',asub:'3, 6, 9, 12, 15',asay:'Quinze! Três, seis, nove, doze, quinze. Cinco vezes três, quinze.'},
+{em:'🕵️',a:'a-wob',big:'Truque do 3: some os algarismos',sub:'312 → 3 + 1 + 2 = 6 ✅',say:'O truque do três: some os algarismos. Se a soma está na tabuada do três, o número também está.'},
+{ask:1,em:'🤔',big:'138 é múltiplo de 3?',say:'Pergunta! Cento e trinta e oito é múltiplo de três? Some os algarismos e pense!',ans:'SIM! 1 + 3 + 8 = 12',asub:'12 está na tabuada do 3',asay:'Sim! Um, mais três, mais oito, dá doze. Doze está na tabuada do três, então cento e trinta e oito também está.'},
+{em:'🖐️',a:'a-wob',big:'Múltiplos de 5 terminam em 0 ou 5',sub:'⚠️ 14 termina em 4, mas não é múltiplo de 4',say:'Múltiplos de cinco terminam em zero ou cinco. E cuidado: nem todo número que termina em quatro é múltiplo de quatro. Catorze, por exemplo, não é.'},
+{ask:1,em:'🤔',big:'45 · 50 · 55 · ▒ · 65',say:'Pergunta! Qual número está escondido? Quarenta e cinco, cinquenta, cinquenta e cinco, quadrinho escondido, sessenta e cinco.',ans:'60',asub:'Múltiplo de 5 termina em 0 ou 5',asay:'Sessenta! Não pode ser sessenta e nove, porque múltiplo de cinco termina em zero ou cinco.'},
+{em:'✅',a:'a-pop',big:'Fim da etapa 1!',sub:'Próxima: tabuadas e truques',say:'Muito bem! Fim da etapa um. Na próxima: tabuadas e truques.'}
+]},
+{nm:'Tabuadas e truques',ic:'✖️',color:'#c2255c',sc:[
+{em:'✖️',a:'a-spin',big:'Etapa 2',sub:'Tabuadas e truques',say:'Etapa dois: tabuadas e truques.'},
+{em:'🧠',a:'a-wob',big:'Esqueceu? Decomponha!',sub:'6 × 9 = 3 × 9 + 3 × 9 = 27 + 27 = 54',say:'Esqueceu uma tabuada? Decomponha. Seis vezes nove é três vezes nove mais três vezes nove: vinte e sete mais vinte e sete, cinquenta e quatro.'},
+{ask:1,em:'🤔',big:'7 × 8 = ?',say:'Pergunta! Quanto é sete vezes oito? Dica: três vezes oito, mais quatro vezes oito.',ans:'56',asub:'24 + 32 = 56',asay:'Cinquenta e seis! Vinte e quatro mais trinta e dois.'},
+{em:'9️⃣',a:'a-spin',big:'Truque do 9',sub:'09 · 18 · 27 · 36 · 45 · 54 · 63 · 72 · 81 · 90',say:'No truque do nove, escreva de zero a nove descendo, e de zero a nove subindo do lado. Os dois algarismos sempre somam nove.'},
+{ask:1,em:'🤔',big:'8 × 9 = ?',say:'Pergunta! Quanto é oito vezes nove?',ans:'72',asub:'7 + 2 = 9 ✅',asay:'Setenta e dois! E sete mais dois dá nove.'},
+{em:'⚖️',a:'a-wob',big:'Par e ímpar',sub:'Do 2: só pares · do 3: ímpar, par, ímpar, par',say:'Na tabuada do dois, tudo é par. Na do três, alterna: ímpar, par, ímpar, par.'},
+{ask:1,em:'🤔',big:'Todo múltiplo de 3 está na tabuada do 6?',say:'Verdadeiro ou falso? Todo múltiplo de três está na tabuada do seis.',ans:'FALSO!',asub:'9 é múltiplo de 3 e não está na do 6',asay:'Falso! Nove é múltiplo de três e não está na tabuada do seis. Mas o contrário vale: todo múltiplo de seis está na tabuada do três.'},
+{em:'✅',a:'a-pop',big:'Fim da etapa 2!',sub:'Próxima: multiplicação e divisão',say:'Fim da etapa dois! Agora: multiplicação e divisão.'}
+]},
+{nm:'Multiplicação e divisão',ic:'🔄',color:'#7048e8',sc:[
+{em:'🔄',a:'a-spin',big:'Etapa 3',sub:'Multiplicação e divisão',say:'Etapa três: multiplicação e divisão.'},
+{em:'🏷️',a:'a-wob',big:'fator × fator = produto',sub:'dividendo ÷ divisor = quociente (e o que sobra é o resto)',say:'Os nomes caem na prova! Fator vezes fator é igual ao produto. Dividendo dividido pelo divisor é igual ao quociente. E o que sobra é o resto.'},
+{ask:1,em:'🤔',big:'Em 324 ÷ 12 = 27, quem é o divisor?',say:'Pergunta! Em trezentos e vinte e quatro dividido por doze, igual a vinte e sete, qual número é o divisor?',ans:'12',asub:'324 = dividendo · 27 = quociente',asay:'Doze é o divisor! Trezentos e vinte e quatro é o dividendo, e vinte e sete é o quociente.'},
+{em:'🤝',a:'a-bounce',big:'Operações inversas',sub:'6 × 9 = 54 → 54 ÷ 6 = 9',say:'Multiplicação e divisão exata são operações inversas: uma desfaz a outra. O produto vira o dividendo.'},
+{ask:1,em:'🤔',big:'4 × 225 = 900. Então 900 ÷ 4 = ?',say:'Pergunta! Quatro vezes duzentos e vinte e cinco é novecentos. Então novecentos dividido por quatro é quanto?',ans:'225',asub:'É a operação inversa',asay:'Duzentos e vinte e cinco! É só desfazer a multiplicação.'},
+{em:'🔁',a:'a-spin',big:'Propriedade comutativa',sub:'A ordem dos fatores não muda o produto',say:'Propriedade comutativa: trocar a ordem dos fatores não muda o produto, mesmo com três fatores. Mas na divisão não vale!'},
+{ask:1,em:'🤔',big:'34 × 19 = 646. E 19 × 34?',say:'Pergunta! Trinta e quatro vezes dezenove é seiscentos e quarenta e seis. E dezenove vezes trinta e quatro?',ans:'646',asub:'Comutativa: o produto é o mesmo',asay:'Seiscentos e quarenta e seis! Só trocou a ordem.'},
+{ask:1,em:'🍫',big:'18 caixas de 6 ou 9 caixas de 12: qual tem mais?',say:'Pergunta! Dezoito caixas com seis bombons, ou nove caixas com doze? Os fatores são diferentes, então faça a conta!',ans:'Iguais: 108',asub:'18 × 6 = 108 · 9 × 12 = 108',asay:'Os dois dão cento e oito! Como os fatores eram diferentes, precisou fazer a conta.'},
+{em:'✅',a:'a-pop',big:'Fim da etapa 3!',sub:'Próxima: perímetro e área',say:'Fim da etapa três! Próxima: perímetro e área.'}
+]},
+{nm:'Perímetro e área',ic:'⬛',color:'#0ca678',sc:[
+{em:'⬛',a:'a-pop',big:'Etapa 4',sub:'Perímetro e área',say:'Etapa quatro: perímetro e área.'},
+{em:'🏁',a:'a-drive',big:'Perímetro = contorno',sub:'Soma de todos os lados',say:'Perímetro é o contorno da figura: somamos todos os lados.'},
+{html:'@grid(5,3)',big:'Área = quadradinhos dentro',sub:'base × altura · 5 × 3 = 15 cm²',say:'Área é o espaço de dentro, contado em quadradinhos. No retângulo, é base vezes altura. Cinco vezes três, quinze centímetros quadrados.'},
+{ask:1,em:'🤔',big:'Perímetro do retângulo de 8 cm por 22 cm?',say:'Pergunta! Qual é o perímetro de um retângulo de oito por vinte e dois centímetros?',ans:'60 cm',asub:'8 + 22 + 8 + 22 = 60',asay:'Sessenta centímetros! Oito, mais vinte e dois, mais oito, mais vinte e dois.'},
+{ask:1,em:'🤔',big:'Área do retângulo de 12 cm por 18 cm?',say:'Pergunta! E a área de um retângulo de doze por dezoito centímetros?',ans:'216 cm²',asub:'12 × 18 = 216',asay:'Duzentos e dezesseis centímetros quadrados! Doze vezes dezoito.'},
+{em:'📐',a:'a-wob',big:'Mesmo perímetro, área diferente!',sub:'8 × 22 = 176 · 10 × 20 = 200 · 12 × 18 = 216',say:'Os três retângulos das tiras têm o mesmo perímetro, sessenta centímetros, mas áreas diferentes. O de lados mais parecidos tem a maior área.'},
+{ask:1,html:'@grid(5,5)',big:'Perímetro de um quadrado com lado de 5 cm?',say:'Pergunta! Qual é o perímetro de um quadrado com lado de cinco centímetros?',ans:'20 cm',asub:'4 lados iguais: 4 × 5 = 20',asay:'Vinte centímetros! Quatro lados iguais de cinco.'},
+{em:'✅',a:'a-pop',big:'Fim da etapa 4!',sub:'Próxima: quadriláteros',say:'Fim da etapa quatro! Agora: quadriláteros.'}
+]},
+{nm:'Quadriláteros',ic:'🔷',color:'#1c7ed6',sc:[
+{em:'🔷',a:'a-spin',big:'Etapa 5',sub:'Quadriláteros = 4 lados',say:'Etapa cinco: quadriláteros, as figuras de quatro lados.'},
+{html:'@shape(trapezio)',big:'Trapézio',sub:'Só 1 par de lados paralelos',say:'Trapézio: tem só um par de lados paralelos.'},
+{html:'@shape(paralelogramo)',big:'Paralelogramo',sub:'2 pares de lados paralelos',say:'Paralelogramo: tem dois pares de lados paralelos.'},
+{html:'@shape(losango)',big:'Losango',sub:'Todos os lados com a mesma medida',say:'Losango: todos os lados têm a mesma medida.'},
+{html:'@shape(pipa)',big:'Pipa e ponta de flecha',sub:'Sem lados paralelos',say:'A pipa e a ponta de flecha não têm lados paralelos. Os lados iguais vêm em pares.'},
+{ask:1,html:'@shape(flecha)',big:'Qual é o nome desta figura?',say:'Pergunta! Qual é o nome desta figura?',ans:'Ponta de flecha',asub:'Sem lados paralelos, com o bico para dentro',asay:'Ponta de flecha! Ela tem o bico virado para dentro.'},
+{ask:1,em:'🤔',big:'Trapézios não têm lados paralelos. Verdadeiro?',say:'Verdadeiro ou falso? Trapézios não têm lados paralelos.',ans:'FALSO!',asub:'O trapézio tem 1 par de lados paralelos',asay:'Falso! O trapézio tem um par de lados paralelos.'},
+{html:'@mondrian',big:'Mondrian: 1872 a 1944',sub:'Século 19 · viveu 72 anos · quadrados e retângulos',say:'Piet Mondrian, pintor holandês, nasceu em mil oitocentos e setenta e dois, no século dezenove, e morreu em mil novecentos e quarenta e quatro, com setenta e dois anos. Pintava quadrados e retângulos.'},
+{em:'✂️',a:'a-wob',big:'Dobradura',sub:'Corte no canto → losango · distâncias iguais → quadrado',say:'Na dobradura, o corte no canto vira um losango quando a gente desdobra. Com distâncias iguais, vira um quadrado.'},
+{em:'✅',a:'a-pop',big:'Fim da etapa 5!',sub:'Próxima: divisão com resto',say:'Fim da etapa cinco! Próxima: divisão com resto.'}
+]},
+{nm:'Divisão com resto',ic:'➗',color:'#f08c00',sc:[
+{em:'➗',a:'a-spin',big:'Etapa 6',sub:'Divisão com resto',say:'Etapa seis: divisão com resto.'},
+{em:'👑',a:'a-wob',big:'O resto é sempre menor que o divisor',sub:'Por 2: 0 ou 1 · por 3: 0, 1 ou 2',say:'A regra de ouro: o resto é sempre menor que o divisor. Dividindo por dois, sobra zero ou um. Por três, zero, um ou dois.'},
+{ask:1,em:'🤔',big:'Pode sobrar resto 4 numa divisão por 4?',say:'Pergunta! Pode sobrar resto quatro numa divisão por quatro?',ans:'NÃO!',asub:'Por 4, o resto vai de 0 a 3',asay:'Não! O resto tem que ser menor que quatro: zero, um, dois ou três.'},
+{em:'🧩',a:'a-bounce',big:'divisor × quociente + resto = dividendo',sub:'23 ÷ 5 = 4, resto 3 → 5 × 4 + 3 = 23',say:'Para escrever a divisão como conta de vezes: divisor vezes quociente, mais o resto, é igual ao dividendo. Cinco vezes quatro, mais três, vinte e três.'},
+{ask:1,em:'🤔',big:'94 ÷ 7 = 13, resto 3. Qual é a expressão?',say:'Pergunta! Noventa e quatro dividido por sete dá treze e sobram três. Como fica a expressão?',ans:'7 × 13 + 3 = 94',asub:'divisor × quociente + resto',asay:'Sete vezes treze, mais três, é igual a noventa e quatro.'},
+{em:'🧮',a:'a-pop',big:'Resto na calculadora',sub:'30 ÷ 4 = 7,5 → 7 × 4 = 28 → 30 − 28 = 2',say:'Na calculadora: pegue a parte antes da vírgula, multiplique pelo divisor e tire do dividendo. O que sobra é o resto.'},
+{ask:1,em:'🤔',big:'Calculadora: 78 ÷ 5 = 15,6. Qual é o resto?',say:'Pergunta! Na calculadora, setenta e oito dividido por cinco deu quinze vírgula seis. Qual é o resto?',ans:'3',asub:'15 × 5 = 75 · 78 − 75 = 3',asay:'Três! Quinze vezes cinco, setenta e cinco. Setenta e oito menos setenta e cinco, três.'},
+{em:'➕',a:'a-bounce',big:'Sequências com resto',sub:'6, 11, 16, 21... divididos por 5 → resto 1',say:'Somando sempre o divisor, o resto não muda. Seis, onze, dezesseis, vinte e um: todos deixam resto um na divisão por cinco.'},
+{ask:1,em:'🤔',big:'13 · 20 · 27 · 34 · 41 · 48 · ?',say:'Pergunta! Treze, vinte, vinte e sete, trinta e quatro, quarenta e um, quarenta e oito. Qual é o próximo?',ans:'55',asub:'Soma 7 de cada vez',asay:'Cinquenta e cinco! Quarenta e oito mais sete.'},
+{em:'✅',a:'a-pop',big:'Fim da etapa 6!',sub:'Próxima: problemas de repartir',say:'Fim da etapa seis! Próxima: problemas de repartir.'}
+]},
+{nm:'Problemas de repartir',ic:'🧩',color:'#5c940d',sc:[
+{em:'🧩',a:'a-spin',big:'Etapa 7',sub:'Problemas de repartir',say:'Etapa sete: problemas de repartir.'},
+{em:'👕',a:'a-wob',big:'Sobrou? Tire a sobra primeiro!',sub:'15 camisetas, sobraram 3 → 12 para dividir',say:'Quando o problema diz que sobrou alguma coisa, tire a sobra primeiro. Quinze camisetas e sobraram três: ficam doze para dividir nas caixas.'},
+{ask:1,em:'🍭',big:'15 balas e sobrou 1. Quantas crianças?',say:'Pergunta! Simone repartiu quinze balas e sobrou uma. Quantas crianças podem ter ganhado balas?',ans:'2 ou 7',asub:'15 − 1 = 14 · 14 ÷ 2 = 7 · 14 ÷ 7 = 2',asay:'Duas ou sete crianças! Tirando a sobra, ficam catorze.'},
+{ask:1,em:'📚',big:'18 revistas sem sobrar: dá para usar 5 prateleiras?',say:'Pergunta! Dezoito revistas, sem sobrar nenhuma. Dá para usar cinco prateleiras?',ans:'NÃO! Só 3 ou 6',asub:'18 ÷ 5 sobra 3',asay:'Não! Com cinco sobram três. Dá com três ou com seis prateleiras.'},
+{em:'🧸',a:'a-bounce',big:'36 bonecas',sub:'Caixa de 9 → 4 · de 12 → 3 · de 4 → 9 · de 6 → 6',say:'Trinta e seis bonecas: caixas de nove, quatro caixas. De doze, três. De quatro, nove. De seis, seis.'},
+{ask:1,em:'🗄️',big:'7 gavetas de 17 cm + 12 cm de pés',say:'Pergunta! Um armário tem sete gavetas de dezessete centímetros, mais doze centímetros de pés. Qual é a altura?',ans:'131 cm',asub:'7 × 17 = 119 · 119 + 12 = 131',asay:'Cento e trinta e um centímetros! Sete vezes dezessete, cento e dezenove. Mais doze.'},
+{ask:1,em:'🪵',big:'Tábua de 162 cm em pedaços de 18. Sobra quanto?',say:'Pergunta! Uma tábua de cento e sessenta e dois centímetros, cortada em pedaços de dezoito. Quanto sobra?',ans:'0',asub:'18 × 9 = 162',asay:'Não sobra nada! Dezoito vezes nove é cento e sessenta e dois.'},
+{em:'✅',a:'a-pop',big:'Fim da etapa 7!',sub:'Última: gráficos e pesquisa',say:'Fim da etapa sete! Falta só a última: gráficos e pesquisa.'}
+]},
+{nm:'Gráficos e pesquisa',ic:'📊',color:'#0b7285',sc:[
+{em:'📊',a:'a-bounce',big:'Etapa 8',sub:'Gráficos e pesquisa',say:'Etapa oito, a última: gráficos e pesquisa.'},
+{em:'🌍',a:'a-spin',big:'Dia Mundial do Meio Ambiente',sub:'5 de junho de 1972 · Estocolmo, na Suécia',say:'O Dia Mundial do Meio Ambiente foi criado em cinco de junho de mil novecentos e setenta e dois, em Estocolmo, na Suécia.'},
+{em:'📝',a:'a-wob',big:'Pesquisa boa',sub:'Ouvir pessoas de várias idades, sexos e profissões',say:'Uma pesquisa boa ouve pessoas de várias idades, dos dois sexos e de profissões diferentes. Depois, as respostas vão para uma tabela.'},
+{html:'@chart',big:'Colunas agrupadas e legenda',sub:'Cada quadradinho = 1 pessoa',say:'No gráfico de colunas agrupadas, cada atitude tem uma coluna para cada grupo. A legenda mostra as cores: vermelho é feminino, amarelo é masculino.'},
+{ask:1,html:'@chart',big:'Quantas mulheres escolheram "Separar o lixo"?',say:'Pergunta! Olhe o gráfico. Quantas mulheres escolheram separar o lixo?',ans:'8',asub:'A coluna vermelha tem 8 quadradinhos',asay:'Oito! A coluna vermelha tem oito quadradinhos.'},
+{ask:1,html:'@chart',big:'Se cada quadradinho valesse 2 pessoas: quantos homens em "Separar o lixo"?',say:'Pergunta! Se cada quadradinho valesse duas pessoas, quantos homens teriam escolhido separar o lixo?',ans:'10',asub:'5 quadradinhos × 2 = 10',asay:'Dez! Cinco quadradinhos vezes dois.'},
+{html:'@pie(0.25)',big:'Metade e um quarto',sub:'Metade = 1 de 2 partes · um quarto = 1 de 4 partes',say:'No círculo, a metade é uma de duas partes iguais. E um quarto é uma de quatro partes iguais.'},
+{ask:1,html:'@pie(0.5)',big:'Que parte do círculo está pintada?',say:'Pergunta! Que parte do círculo está pintada?',ans:'A metade',asub:'1 de 2 partes iguais',asay:'A metade! Uma de duas partes iguais.'},
+{em:'🏆',a:'a-bounce',big:'Fim do Resumão!',sub:'Agora faça o Simulado da Prova',say:'Parabéns, Lorenzo! Você terminou o Resumão inteiro. Agora faça o Simulado da Prova e mostre que está pronto para tirar dez!'}
+]}
+];
+
 UNITS.forEach(u=>u.pool.forEach((q,i)=>q.id=u.id+'-'+i));
 const ALLQ={};UNITS.forEach(u=>u.pool.forEach(q=>ALLQ[q.id]=q));
 
@@ -520,13 +618,16 @@ function home(){hush();
   const st=n=>'★'.repeat(n)+'☆'.repeat(3-n);
   let h='<div class="sec">Etapas da corrida (faça na ordem)</div>'+UNITS.map((u,i)=>`<button class="unit${P.stars[u.id]?' done':''}" data-u="${i}"><span class="ic">${u.ic}</span><span class="tx"><div class="nm">${i+1}. ${esc(u.nm)}</div><div class="sb">${P.seen[u.id]?'✅ aula vista · ':'🎬 aula + '}treino · ${esc(u.sb)}</div></span><span class="stars">${st(P.stars[u.id]||0)}</span></button>`).join('');
   if(P.miss.length)h+=`<button class="unit rev" data-u="rev"><span class="ic">🔁</span><span class="tx"><div class="nm">Revisar meus erros</div><div class="sb">${P.miss.length} pergunta${P.miss.length>1?'s':''} para treinar de novo</div></span></button>`;
-  h+=`<div class="sec">A grande final</div><button class="unit final" data-u="exam"><span class="ic">🏆</span><span class="tx"><div class="nm">Simulado da Prova</div><div class="sb">20 perguntas de tudo · ${P.best==null?'vale nota de 0 a 10':'melhor nota: '+String(P.best).replace('.',',')}</div></span></button>`;
+  const rzN=Object.keys(P.rzDone||{}).length;
+  h+=`<div class="sec">A grande final</div><button class="unit final" data-u="rz"><span class="ic">🎬</span><span class="tx"><div class="nm">Resumão em vídeo</div><div class="sb">8 etapas curtas, com perguntas para pensar · ${rzN}/8 vistas</div></span></button>`;
+  h+=`<button class="unit final" data-u="exam"><span class="ic">🏆</span><span class="tx"><div class="nm">Simulado da Prova</div><div class="sb">20 perguntas de tudo · ${P.best==null?'vale nota de 0 a 10':'melhor nota: '+String(P.best).replace('.',',')}</div></span></button>`;
   h+=`<button class="unit" data-u="sum"><span class="ic">📒</span><span class="tx"><div class="nm">Resumo para a prova</div><div class="sb">Tudo o que cai, numa tela só, com áudio</div></span></button>`;
   $('#units').innerHTML=h;show('home');
 }
 $('#units').addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(!b)return;tone(500,.06,0);const u=b.dataset.u;
   if(u==='exam')start({mode:'exam',name:'Simulado',qs:examSet()});
   else if(u==='sum')summary();
+  else if(u==='rz')rzList();
   else if(u==='rev')start({mode:'rev',name:'Revisão',qs:shuffle(P.miss.map(id=>ALLQ[id]).filter(Boolean)).slice(0,10)});
   else openUnit(+u)});
 document.querySelectorAll('.vz').forEach(b=>b.addEventListener('click',()=>{P.voz=b.dataset.vz;save();loadVoice();paintVoz();clip('Oi, Lorenzo! Eu sou a '+(P.voz==='thalita'?'Thalita':'Francisca')+'. Vamos estudar Matemática juntos para você tirar nota dez!')}));
@@ -543,32 +644,59 @@ function openUnit(i){hush();CU=UNITS[i];$('#uIc').textContent=CU.ic;$('#uNm').te
 $('#uBtns').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a==='v')playVideo(CU);else start({mode:'lesson',unit:CU,name:CU.nm,qs:shuffle(CU.pool).slice(0,10)})});
 $('#uBack').addEventListener('click',home);
 
+/* ---------- resumão ---------- */
+const rzSecs=c=>Math.round(c.sc.reduce((a,x)=>a+x.say.length+(x.asay?x.asay.length+80:0),0)/13);
+function rzList(){hush();const done=P.rzDone||{};let h='';
+  if(P.rz&&RZ[P.rz.c])h+=`<button class="big" data-rz="cont" style="background:#e8590c"><span class="e">▶️</span><span>Continuar de onde parou<small>Etapa ${P.rz.c+1} · ${esc(RZ[P.rz.c].nm)}</small></span></button>`;
+  h+=RZ.map((c,i)=>`<button class="unit${done[i]?' done':''}" data-rz="${i}"><span class="ic">${c.ic}</span><span class="tx"><div class="nm">Etapa ${i+1}. ${esc(c.nm)}</div><div class="sb">${done[i]?'✅ vista · ':''}cerca de ${Math.max(1,Math.round(rzSecs(c)/60))} min · ${c.sc.filter(x=>x.ask).length} perguntas para pensar</div></span></button>`).join('');
+  h+=`<div class="card"><h3>💡 Como usar</h3><p>Uma etapa por vez, para não cansar. Quando aparecer 🤔, pense na resposta antes de ela aparecer. Se quiser responder rápido, toque na direita da tela.</p></div>`;
+  $('#rzBox').innerHTML=h;show('rz')}
+function rzPlay(c,i){const ch=RZ[c];playVideo({id:'rz'+c,rz:c,ic:ch.ic,nm:'Resumão · Etapa '+(c+1)+' · '+ch.nm,color:ch.color,video:ch.sc},i||0)}
+$('#rzBox').addEventListener('click',e=>{const b=e.target.closest('[data-rz]');if(!b)return;tone(500,.06,0);const v=b.dataset.rz;if(v==='cont')rzPlay(P.rz.c,P.rz.i);else rzPlay(+v,0)});
+$('#rzBack').addEventListener('click',home);
+
 /* ---------- aula animada (vídeo vertical) ---------- */
 let V=null;
-function playVideo(u){V={u,i:0,paused:false,timer:null,tick:null,t0:0,dur:0};
+function playVideo(u,start){V={u,i:Math.min(start||0,u.video.length-1),paused:false,timer:null,tick:null,cd:null,t0:0,dur:0,reveal:null};
   $('#vTitle').textContent=u.ic+' '+u.nm;
   $('#vBars').innerHTML=u.video.map(()=>'<span><i></i></span>').join('');
   $('#video').style.background=`radial-gradient(circle at 50% 30%,#ffffff33,transparent 60%),linear-gradient(170deg,${u.color},#151515 130%)`;$('#video').style.backgroundColor=u.color;
   $('#video').classList.add('on');$('#vPause').textContent='⏸';
   try{if(!document.fullscreenElement)document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{})}catch(e){}
   slide()}
-function slide(){clearTimeout(V.timer);clearInterval(V.tick);const s=V.u.video[V.i];
-  const top=s.html?`<div class="vfig a-pop">${art(s.html)}</div>`:`<div class="vem a-pop"><span class="${s.a}" style="display:inline-block">${s.em}</span></div>`;
-  $('#vStage').innerHTML=`${top}<div class="vbig a-up">${esc(s.big)}</div><div class="vsub a-up" style="animation-delay:.25s">${esc(s.sub)}</div>`;
+function vTop(s){return s.html?`<div class="vfig a-pop">${art(s.html)}</div>`:`<div class="vem a-pop"><span class="${s.a||'a-bounce'}" style="display:inline-block">${s.em}</span></div>`}
+function slide(){clearTimeout(V.timer);clearInterval(V.tick);clearInterval(V.cd);V.reveal=null;const s=V.u.video[V.i];
+  if(V.u.rz!=null){P.rz={c:V.u.rz,i:V.i};save()}
   [...$('#vBars').children].forEach((b,j)=>b.firstChild.style.width=j<V.i?'100%':'0');
+  if(s.ask){askScene(s);return}
+  $('#vStage').innerHTML=`${vTop(s)}<div class="vbig a-up">${esc(s.big)}</div><div class="vsub a-up" style="animation-delay:.25s">${esc(s.sub)}</div>`;
   V.dur=Math.max(5000,s.say.length*75);V.t0=Date.now();let ended=false;
   const next=()=>{if(ended||!V||V.paused)return;ended=true;setTimeout(()=>{if(V&&!V.paused)go(1)},900)};
   if(!V.paused){V.timer=setTimeout(next,V.dur+9000);
     clip(s.say,next,ms=>{if(!V)return;V.dur=ms;V.t0=Date.now();clearTimeout(V.timer);V.timer=setTimeout(next,ms+3000)});
     if(V.i+1<V.u.video.length)prefetch(V.u.video[V.i+1].say)}
   V.tick=setInterval(()=>{if(!V||V.paused)return;const p=Math.min(1,(Date.now()-V.t0)/V.dur);$('#vBars').children[V.i].firstChild.style.width=p*100+'%'},120)}
+function askScene(s){const myV=V,idx=V.i;const alive=()=>V===myV&&V.i===idx&&!V.paused;
+  $('#vStage').innerHTML=`${vTop(s)}<div class="vbig a-up">${esc(s.big)}</div><div class="vsub a-up" id="vcd" style="animation-delay:.25s">🤔 Pense na resposta...</div>`;
+  V.dur=Math.max(8000,(s.say.length+s.asay.length)*75+5000);V.t0=Date.now();
+  let thinking=false,shown=false;
+  const reveal=()=>{if(!alive()||shown)return;shown=true;V.reveal=null;clearInterval(V.cd);clearTimeout(V.timer);
+    $('#vStage').innerHTML=`${vTop(s)}<div class="vbig a-pop" style="color:#ffe066">✅ ${esc(s.ans)}</div><div class="vsub a-up">${esc(s.asub||'')}</div>`;sGood();
+    let ended=false;const next=()=>{if(ended||!alive())return;ended=true;setTimeout(()=>{if(alive())go(1)},1100)};
+    clip(s.asay,next);V.timer=setTimeout(next,s.asay.length*75+9000)};
+  const think=()=>{if(!alive()||thinking)return;thinking=true;clearTimeout(V.timer);let n=5;const el=$('#vcd');if(el)el.textContent='⏳ Pense... '+n;
+    V.cd=setInterval(()=>{if(!alive()){clearInterval(V.cd);return}n--;if(n<=0){clearInterval(V.cd);reveal()}else{const el=$('#vcd');if(el)el.textContent='⏳ Pense... '+n;tone(700,.05,0)}},1000)};
+  V.reveal=reveal;
+  if(!V.paused){clip(s.say,think);V.timer=setTimeout(think,s.say.length*75+9000);prefetch(s.asay);if(V.i+1<V.u.video.length)prefetch(V.u.video[V.i+1].say)}
+  V.tick=setInterval(()=>{if(!V||V.paused)return;const p=Math.min(1,(Date.now()-V.t0)/V.dur);$('#vBars').children[V.i].firstChild.style.width=p*100+'%'},120)}
 function go(d){if(!V)return;const n=V.i+d;if(n<0)return;if(n>=V.u.video.length){endVideo(true);return}V.i=n;slide()}
-function endVideo(done){if(!V)return;clearTimeout(V.timer);clearInterval(V.tick);hush();const u=V.u;V=null;$('#video').classList.remove('on');
+function endVideo(done){if(!V)return;clearTimeout(V.timer);clearInterval(V.tick);clearInterval(V.cd);hush();const u=V.u;V=null;$('#video').classList.remove('on');
+  if(u.rz!=null){if(done){P.rzDone=P.rzDone||{};P.rzDone[u.rz]=1;P.rz=RZ[u.rz+1]?{c:u.rz+1,i:0}:null;P.xp+=15;save();sWin();if(Object.keys(P.rzDone).length===RZ.length)confetti()}rzList();return}
   if(done){if(!P.seen[u.id]){P.seen[u.id]=1;P.xp+=20;save()}sWin();openUnit(UNITS.indexOf(u))}}
-$('#vNext').addEventListener('click',()=>{if(V){V.paused=false;$('#vPause').textContent='⏸';go(1)}});
+$('#vNext').addEventListener('click',()=>{if(!V)return;if(V.reveal&&!V.paused){V.reveal();return}V.paused=false;$('#vPause').textContent='⏸';go(1)});
 $('#vPrev').addEventListener('click',()=>{if(V){V.paused=false;$('#vPause').textContent='⏸';go(-1)}});
 $('#vClose').addEventListener('click',()=>endVideo(false));
-$('#vPause').addEventListener('click',()=>{if(!V)return;V.paused=!V.paused;$('#vPause').textContent=V.paused?'▶️':'⏸';if(V.paused){hush();clearTimeout(V.timer)}else slide()});
+$('#vPause').addEventListener('click',()=>{if(!V)return;V.paused=!V.paused;$('#vPause').textContent=V.paused?'▶️':'⏸';if(V.paused){hush();clearTimeout(V.timer);clearInterval(V.cd)}else slide()});
 
 /* ---------- quiz ---------- */
 function examSet(){const per=[3,3,3,2,3,3,2,1];let out=[];UNITS.forEach((u,i)=>out=out.concat(shuffle(u.pool).slice(0,per[i])));return shuffle(out)}
