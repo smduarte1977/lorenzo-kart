@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1f9d55">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Lorenzo Geo Race</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3fbef;--card:#fff;--ink:#1b2a1f;--mute:#5f6f63;--grn:#1f9d55;--grn2:#15733d;--yel:#ffc93c;--ok:#2bb24c;--bad:#e63946;--line:#dcebd8}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Fredoka,"Trebuchet MS",system-ui,sans-serif;overflow-x:hidden;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
+.app{max-width:560px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+.screen{display:none;flex:1;flex-direction:column}.screen.on{display:flex}
+.hero{background:linear-gradient(160deg,#22a85b,#147a3f);color:#fff;padding:18px 18px 60px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;left:0;right:0;bottom:0;height:26px;background:conic-gradient(#fff 25%,#1b2a1f 0 50%,#fff 0 75%,#1b2a1f 0) 0 0/26px 26px}
+.toprow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{background:rgba(255,255,255,.2);border-radius:99px;padding:4px 12px;font-weight:600;font-size:15px}
+.fs{margin-left:auto;background:rgba(255,255,255,.2);border-radius:12px;width:40px;height:40px;font-size:20px}
+.hero h1{margin:14px 0 2px;font-size:30px;line-height:1.1}
+.hero p{margin:0 0 12px;opacity:.95}
+.lvl{background:rgba(0,0,0,.18);border-radius:14px;padding:10px 12px}
+.xpbar{height:10px;background:rgba(255,255,255,.25);border-radius:99px;margin-top:6px;overflow:hidden}
+.xpbar i{display:block;height:100%;background:var(--yel);border-radius:99px;transition:width .5s}
+.list{padding:14px 14px 30px;margin-top:-20px;position:relative;z-index:1;display:flex;flex-direction:column;gap:10px}
+.sec:first-child{margin-top:14px}.sec{font-weight:700;color:var(--mute);font-size:14px;text-transform:uppercase;letter-spacing:.06em;margin:10px 4px 0}
+.unit{display:flex;align-items:center;gap:12px;background:var(--card);border:2px solid var(--line);border-bottom-width:5px;border-radius:18px;padding:12px;text-align:left;width:100%}
+.unit:active{transform:translateY(2px);border-bottom-width:3px}
+.unit .ic{font-size:30px;width:50px;height:50px;display:grid;place-items:center;background:#eaf7e4;border-radius:14px;flex:none}
+.unit .tx{flex:1}.unit .nm{font-weight:700;font-size:18px;line-height:1.2}.unit .sb{color:var(--mute);font-size:14px}
+.unit .stars{color:#e0a800;font-size:16px;flex:none}
+.unit.final{background:#fff6d6;border-color:#f0d36b}.unit.final .ic{background:#ffe9a3}
+.unit.rev{background:#ffecee;border-color:#f6c3c8}.unit.rev .ic{background:#ffd4d9}
+.unit.done .ic{background:#d6f5df}
+/* unidade */
+.uhead{display:flex;align-items:center;gap:10px;padding:14px}
+.x{width:42px;height:42px;border-radius:12px;background:var(--card);border:2px solid var(--line);font-size:20px;flex:none}
+.uhead h2{margin:0;font-size:22px;line-height:1.15}
+.ubtns{padding:0 14px 20px;display:flex;flex-direction:column;gap:12px}
+.big{display:flex;align-items:center;gap:14px;padding:18px;border-radius:20px;color:#fff;text-align:left;font-weight:700;font-size:20px;border-bottom:6px solid rgba(0,0,0,.25)}
+.big small{display:block;font-weight:500;font-size:14px;opacity:.95}
+.big .e{font-size:36px}
+.btn{background:var(--grn);color:#fff;font-weight:700;font-size:19px;padding:14px 18px;border-radius:16px;border-bottom:5px solid var(--grn2)}
+.btn:active{transform:translateY(2px);border-bottom-width:3px}
+.btn.alt{background:var(--card);color:var(--ink);border:2px solid var(--line);border-bottom-width:5px}
+/* video */
+#video{position:fixed;inset:0;z-index:30;display:none;flex-direction:column;color:#fff;overflow:hidden}
+#video.on{display:flex}
+.vbars{display:flex;gap:4px;padding:calc(10px + env(safe-area-inset-top)) 12px 6px}
+.vbars span{flex:1;height:4px;background:rgba(255,255,255,.35);border-radius:9px;overflow:hidden}
+.vbars span i{display:block;height:100%;width:0;background:#fff}
+.vtop{display:flex;align-items:center;gap:10px;padding:4px 12px}
+.vtop b{flex:1;font-size:16px}
+.vtop button{width:40px;height:40px;border-radius:12px;background:rgba(0,0,0,.2);font-size:18px}
+.vstage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px 22px 30px;position:relative}
+.vem{font-size:92px;line-height:1.1;margin-bottom:14px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}
+.vbig{font-size:32px;font-weight:700;line-height:1.15;margin-bottom:10px;text-shadow:0 3px 8px rgba(0,0,0,.25)}
+.vsub{font-size:19px;background:rgba(0,0,0,.22);padding:10px 14px;border-radius:16px;max-width:440px}
+.vtap{position:absolute;top:0;bottom:0;width:35%}.vtap.l{left:0}.vtap.r{right:0}
+.vhint{font-size:13px;opacity:.8;padding-bottom:calc(14px + env(safe-area-inset-bottom));text-align:center}
+.a-pop{animation:pop .6s cubic-bezier(.3,1.6,.5,1) both}
+.a-up{animation:up .6s ease both}
+.a-bounce{animation:bounce 1.6s ease-in-out infinite}
+.a-drive{animation:drive 2.6s linear infinite}
+.a-spin{animation:spin 4s linear infinite;display:inline-block}
+.a-wob{animation:wob 1.2s ease-in-out infinite;display:inline-block}
+@keyframes pop{0%{transform:scale(.2);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes up{0%{transform:translateY(30px);opacity:0}100%{transform:none;opacity:1}}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+@keyframes drive{0%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes wob{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+/* quiz */
+.lhead{display:flex;align-items:center;gap:10px;padding:14px}
+.track{flex:1;height:22px;background:#3b4a3f;border-radius:99px;position:relative;overflow:visible}
+.track .fill{position:absolute;left:0;top:0;bottom:0;background:var(--grn);border-radius:99px;transition:width .4s;width:0}
+.kart{position:absolute;top:-12px;font-size:28px;transition:left .4s;transform:translateX(-50%) scaleX(-1)}
+.count{font-weight:700;color:var(--mute);flex:none}
+.combo{text-align:center;font-weight:700;color:#e07a00;height:22px}
+.qbox{padding:6px 16px 30px;display:flex;flex-direction:column;gap:12px}
+.qtag{font-size:13px;font-weight:700;color:var(--grn2);text-transform:uppercase;letter-spacing:.05em}
+.qq{font-size:21px;font-weight:600;line-height:1.3}
+.opt{background:var(--card);border:2px solid var(--line);border-bottom-width:5px;border-radius:16px;padding:14px;text-align:left;font-size:18px;width:100%}
+.opt.sel{border-color:#7fc8ff;background:#eaf6ff}
+.opt.ok{border-color:var(--ok);background:#e3f8e8}
+.opt.no{border-color:var(--bad);background:#ffe8ea}
+.tf{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tf .opt{text-align:center;font-weight:700;font-size:20px}
+.ord{display:flex;flex-direction:column;gap:8px}
+.chip{background:var(--card);border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;padding:10px 12px;text-align:left;font-size:16px;width:100%}
+.chip.used{opacity:.3}
+.slot{min-height:46px;border:2px dashed #b9d3b4;border-radius:14px;padding:10px 12px;font-size:16px;display:flex;gap:8px;align-items:center}
+.slot b{color:var(--grn2)}
+.speak{align-self:flex-start;background:#eaf7e4;border-radius:99px;padding:6px 12px;font-size:15px;font-weight:600}
+.fb{position:fixed;left:0;right:0;bottom:0;z-index:20;transform:translateY(110%);transition:transform .25s}
+.fb.on{transform:none}
+.fb .in{max-width:560px;margin:0 auto;padding:16px 16px calc(16px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;background:#e3f8e8;border-top:3px solid var(--ok)}
+.fb.bad .in{background:#ffe8ea;border-color:var(--bad)}
+.fb h4{margin:0 0 4px;font-size:21px}.fb p{margin:0 0 12px}
+.res{padding:24px 18px;text-align:center;display:flex;flex-direction:column;gap:14px;align-items:center}
+.res .trophy{font-size:80px}
+.res h2{margin:0;font-size:30px}
+.grade{font-size:64px;font-weight:700;color:var(--grn2);line-height:1}
+.statrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.stat{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px 14px;font-weight:600}
+.sum{padding:0 16px 30px;display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 16px}
+.card h3{margin:0 0 6px;font-size:19px}
+.card p,.card li{margin:4px 0;font-size:16px}
+.card ul{padding-left:20px;margin:4px 0}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t td,table.t th{border:1px solid var(--line);padding:5px;text-align:left;vertical-align:top}
+table.t th{background:#eaf7e4}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}
+.confetti i{position:absolute;top:-20px;width:10px;height:14px;animation:fall 1.8s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<section class="screen on" id="home">
+  <div class="hero">
+    <div class="toprow"><span class="pill" id="hStreak">🔥 0 dias</span><span class="pill" id="hStars">⭐ 0</span><button class="fs" id="fsBtn" aria-label="Tela cheia">⛶</button></div>
+    <h1>🌎 Lorenzo Geo Race</h1>
+    <p>Capítulo 8 · O papel das regiões brasileiras na economia do país. Meta: <b>nota 10</b>!</p>
+    <div class="lvl"><b id="hLvl">Nível 1 · Kart Novato</b> <span id="hXp" style="float:right">0 XP</span><div class="xpbar"><i id="hBar" style="width:0"></i></div></div>
+  </div>
+  <div class="list" id="units"></div>
+</section>
+
+<section class="screen" id="unit">
+  <div class="uhead"><button class="x" id="uBack" aria-label="Voltar">←</button><span id="uIc" style="font-size:34px"></span><h2 id="uNm"></h2></div>
+  <div class="ubtns" id="uBtns"></div>
+</section>
+
+<section class="screen" id="lesson">
+  <div class="lhead">
+    <button class="x" id="quit" aria-label="Sair">✕</button>
+    <div class="track"><div class="fill" id="fill"></div><div class="kart" id="kart" style="left:4%">🏎️</div></div>
+    <span class="count" id="count">1/10</span>
+  </div>
+  <div class="combo" id="combo"></div>
+  <div class="qbox" id="qbox"></div>
+</section>
+
+<section class="screen" id="result"><div class="res" id="resBox"></div></section>
+
+<section class="screen" id="summary">
+  <div class="uhead"><button class="x" id="sumBack" aria-label="Voltar">←</button><h2>📒 Resumo para a prova</h2></div>
+  <div class="sum" id="sumBox"></div>
+</section>
+
+</div>
+
+<div id="video">
+  <div class="vbars" id="vBars"></div>
+  <div class="vtop"><b id="vTitle"></b><button id="vPause" aria-label="Pausar">⏸</button><button id="vClose" aria-label="Fechar">✕</button></div>
+  <div class="vstage" id="vStage"></div>
+  <button class="vtap l" id="vPrev" aria-label="Anterior" style="top:120px"></button><button class="vtap r" id="vNext" aria-label="Próximo" style="top:120px"></button>
+  <div class="vhint">Toque na direita para avançar · esquerda para voltar</div>
+</div>
+
+<div class="fb" id="fb"><div class="in"><h4 id="fbT"></h4><p id="fbP"></p><button class="btn" id="fbBtn" style="width:100%">Continuar</button></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- voz em português ---------- */
+let voice=null;
+function loadVoice(){try{const v=speechSynthesis.getVoices();voice=v.find(x=>/pt[-_]BR/i.test(x.lang))||v.find(x=>/^pt/i.test(x.lang))||null}catch(e){}}
+try{loadVoice();speechSynthesis.onvoiceschanged=loadVoice}catch(e){}
+function say(t,onEnd){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';u.rate=1;u.pitch=1.05;if(voice)u.voice=voice;if(onEnd){u.onend=onEnd;u.onerror=onEnd}speechSynthesis.speak(u);return true}catch(e){return false}}
+let curA=null;const AB='audio/';
+function hush(){try{speechSynthesis.cancel()}catch(e){}try{if(curA){curA.onended=null;curA.onerror=null;curA.pause();curA=null}}catch(e){}}
+/* voz Francisca (arquivos gravados); se falhar, usa a voz do aparelho */
+function clip(name,text,onEnd,onDur){hush();let done=false;const fin=()=>{if(done)return;done=true;onEnd&&onEnd()};
+  try{const a=new Audio(AB+name+'.mp3');curA=a;a.preload='auto';
+    a.onended=()=>{if(curA===a){curA=null;fin()}};
+    a.onerror=()=>{if(curA===a){curA=null;say(text,fin)}};
+    a.onloadedmetadata=()=>{if(onDur&&isFinite(a.duration))onDur(a.duration*1000)};
+    const p=a.play();if(p&&p.catch)p.catch(()=>{if(curA===a){curA=null;say(text,fin)}})}
+  catch(e){say(text,fin)}}
+function preload(name){try{const a=new Audio();a.preload='auto';a.src=AB+name+'.mp3'}catch(e){}}
+
+/* ---------- sons ---------- */
+let ac=null;
+function tone(f,d,t0,type){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(.16,ac.currentTime+t0);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t0+d);o.connect(g).connect(ac.destination);o.start(ac.currentTime+t0);o.stop(ac.currentTime+t0+d)}catch(e){}}
+const sGood=()=>{tone(660,.15,0);tone(990,.25,.12)};
+const sBad=()=>{tone(220,.3,0,'square')};
+const sWin=()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.25,i*.13))};
+
+/* ---------- progresso ---------- */
+const KEY='lorenzo-geo-v1';
+let P={xp:0,stars:{},seen:{},miss:[],best:null,streak:0,last:''};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)P=Object.assign(P,s)}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}}
+(function streak(){const d=new Date().toDateString();if(P.last===d)return;const y=new Date(Date.now()-864e5).toDateString();P.streak=P.last===y?P.streak+1:1;P.last=d;save()})();
+const LV=['Kart Novato','Piloto do Campo','Fera das Regiões','Mestre do Agro','Rei da Indústria','Campeão do Brasil'];
+
+/* ================= CONTEÚDO ================= */
+/* t: mc (o[0] = certa), tf (a = true/false), ord (items na ordem certa) */
+const UNITS=[
+{id:'nordeste',ic:'🌾',nm:'Agricultura no Nordeste',sb:'Cana, massapê, frutas do São Francisco',color:'#e8890c',
+video:[
+{em:'🇵🇹⛵🌳',a:'a-bounce',big:'Tudo começou com o pau-brasil',sub:'Os portugueses só exploravam os recursos naturais',say:'E aí, Lorenzo! Bora viajar no tempo? No começo da ocupação do Brasil, os portugueses só exploravam o que a natureza dava, como o pau-brasil. Mas isso não dava lucro suficiente.'},
+{em:'🎋',a:'a-wob',big:'1ª atividade agrícola: cana-de-açúcar',sub:'Na Região Nordeste',say:'Então eles começaram a plantar. A primeira atividade agrícola foi o plantio da cana-de-açúcar, na Região Nordeste.'},
+{em:'☀️💧🟤',a:'a-pop',big:'Clima quente e úmido + solo massapê',sub:'Massapê = solo bem argiloso e fértil',say:'Por que lá? Porque o litoral do Nordeste tem clima quente e úmido, e um solo muito fértil chamado massapê. Massapê é um solo bastante argiloso. Guarda essa palavra!'},
+{em:'🎋🏆',a:'a-bounce',big:'Até hoje, a cana é o principal produto',sub:'Alagoas, Pernambuco e Paraíba',say:'Até hoje a cana-de-açúcar é o principal produto agrícola do Nordeste, com plantações em Alagoas, Pernambuco e Paraíba.'},
+{em:'☁️🌱🫘',a:'a-up',big:'Para exportar: algodão e soja',sub:'Algodão: CE, PB, RN · Soja: Bahia e Maranhão',say:'Para exportar, o Nordeste também planta algodão, no Ceará, Paraíba e Rio Grande do Norte, e soja, na Bahia e no Maranhão.'},
+{em:'🫘🥔🍚',a:'a-pop',big:'Agricultura de subsistência',sub:'Feijão, mandioca e arroz · clima seco atrapalha',say:'Muitas famílias plantam para comer: feijão, mandioca e arroz. É a agricultura de subsistência. Mas o clima seco do interior e a falta de tecnologia deixam a produção baixa. Projetos de irrigação ajudam esses agricultores.'},
+{em:'🥭🍇💦',a:'a-bounce',big:'Frutas para exportação!',sub:'Vale do Rio São Francisco (BA) e Vale do Açu (RN)',say:'Com tecnologia e irrigação, o Nordeste virou campeão de frutas para exportação, como manga e uva, no Vale do Rio São Francisco, na Bahia, e no Vale do Açu, no Rio Grande do Norte. Quase metade dos trabalhadores do campo no Brasil mora no Nordeste!'}
+],
+pool:[
+{t:'mc',q:'Qual foi a primeira atividade agrícola desenvolvida pelos portugueses no Brasil?',o:['O plantio da cana-de-açúcar','O plantio de café','A criação de gado','O plantio de soja'],e:'A primeira atividade agrícola foi a cana-de-açúcar, na Região Nordeste.'},
+{t:'mc',q:'O que é o massapê?',o:['Um tipo de solo bastante argiloso','Um tipo de cana-de-açúcar','Um rio do Nordeste','Uma máquina de colheita'],e:'Massapê é um solo bastante argiloso e fértil, ótimo para a cana.'},
+{t:'mc',q:'O que favoreceu a cana-de-açúcar no litoral do Nordeste?',o:['Clima quente e úmido e solo de massapê','Clima frio e solo arenoso','Neve e montanhas','Clima seco e falta de chuva'],e:'Clima quente e úmido da faixa litorânea + solos férteis de massapê.'},
+{t:'mc',q:'Antes da agricultura, o que os portugueses exploravam no Brasil?',o:['O pau-brasil','O café','A soja','O petróleo'],e:'No início, eles só exploravam recursos naturais, como o pau-brasil.'},
+{t:'mc',q:'Em quais estados se concentra a cana-de-açúcar do Nordeste?',o:['Alagoas, Pernambuco e Paraíba','Bahia, Maranhão e Piauí','São Paulo, Minas e Rio','Ceará, Amazonas e Pará'],e:'Alagoas, Pernambuco e Paraíba.'},
+{t:'mc',q:'Onde se destaca a soja no Nordeste?',o:['Bahia e Maranhão','Alagoas e Sergipe','Ceará e Paraíba','Pernambuco e Piauí'],e:'Soja para exportação: Bahia e Maranhão.'},
+{t:'mc',q:'Onde se destaca o algodão no Nordeste?',o:['Ceará, Paraíba e Rio Grande do Norte','Bahia e Maranhão','Alagoas e Pernambuco','Sergipe e Piauí'],e:'Algodão: Ceará, Paraíba e Rio Grande do Norte.'},
+{t:'mc',q:'Na agricultura de subsistência do Nordeste, o que se planta?',o:['Feijão, mandioca e arroz','Soja, trigo e café','Uva, maçã e erva-mate','Juta e pimenta-do-reino'],e:'Feijão, mandioca e arroz, para a família comer.'},
+{t:'mc',q:'Por que a agricultura de subsistência no Nordeste produz pouco?',o:['Falta de recursos técnicos e o clima seco','Excesso de chuva e neve','Solo de massapê no interior','Muitas máquinas modernas'],e:'Os pequenos agricultores têm pouca tecnologia para enfrentar o clima seco do interior.'},
+{t:'mc',q:'Onde o Nordeste produz frutas para exportação?',o:['Vale do Rio São Francisco (BA) e Vale do Açu (RN)','Zona Franca de Manaus','Ilha do Marajó','Serra Gaúcha'],e:'Vale do São Francisco, na Bahia, e Vale do Açu, no Rio Grande do Norte.'},
+{t:'tf',q:'Quase metade dos trabalhadores que praticam atividades agrícolas no Brasil mora no Nordeste.',a:true,e:'Verdadeiro! Quase metade deles reside no Nordeste.'},
+{t:'tf',q:'Hoje a soja é o principal produto agrícola do Nordeste.',a:false,e:'Falso. O principal ainda é a cana-de-açúcar.'},
+{t:'tf',q:'Projetos de irrigação ajudam os agricultores familiares do Nordeste.',a:true,e:'Verdadeiro. Incentivos do governo com irrigação beneficiam os agricultores familiares.'},
+{t:'mc',q:'O que é, o que é? Alimento que começa com a primeira letra do alfabeto e termina com a última.',o:['Arroz','Abacaxi','Açúcar','Amendoim'],e:'A…Z = ARROZ! 🍚'}
+]},
+{id:'regioes',ic:'🚜',nm:'Agricultura nas outras regiões',sb:'Centro-Oeste, Sul, Sudeste e Norte',color:'#1f9d55',
+video:[
+{em:'🫘🌽☁️🎋',a:'a-pop',big:'Centro-Oeste: soja, milho, algodão e cana',sub:'Para a indústria ou para exportar',say:'Agora vamos rodar o Brasil! No Centro-Oeste, os campeões são soja, milho, algodão e cana-de-açúcar. Tudo vai para as indústrias ou para exportação.'},
+{em:'🏆🫘',a:'a-bounce',big:'50% dos grãos do Brasil!',sub:'Mato Grosso é o maior produtor de soja',say:'O Centro-Oeste produz cerca de metade de todos os grãos do país. E o maior produtor de soja do Brasil é o Mato Grosso. Mas atenção: em alguns lugares isso causou desmatamento do Cerrado.'},
+{em:'🧉🍇🍎',a:'a-wob',big:'Sul: policultura e monocultura',sub:'Soja, milho, trigo, laranja e café',say:'No Sul, o clima ajuda a plantar muita coisa diferente. Nas pequenas propriedades familiares tem policultura, que é plantar vários produtos. E também tem monocultura comercial de soja, milho, trigo, laranja e café.'},
+{em:'🌳♻️  🌱🔁',a:'a-up',big:'Permanente x Temporária',sub:'Permanente: não precisa replantar · Temporária: planta todo ano',say:'Agora uma dica de ouro! Lavoura permanente continua produzindo depois da colheita, sem replantar, como laranja, maçã e erva-mate. Lavoura temporária precisa ser plantada todo ano, como soja, milho, trigo e arroz.'},
+{em:'🧉✨',a:'a-bounce',big:'Erva-mate: nos 3 estados do Sul',sub:'Soja e milho também aparecem nos 3',say:'No quadro do Sul, a erva-mate é a lavoura permanente que aparece nos três estados: Paraná, Santa Catarina e Rio Grande do Sul. E nas temporárias, soja e milho aparecem nos três.'},
+{em:'🎋☕🍊',a:'a-pop',big:'Sudeste: maior produtor de cana, café e laranja',sub:'São Paulo é o maior produtor de cana do Brasil',say:'O Sudeste, a nossa região, tem muita tecnologia e solos férteis. É o maior produtor de cana-de-açúcar, café e laranja do país. São Paulo é o estado que mais produz cana. E aqui em Campos a cana também é muito forte!'},
+{em:'🌳🥔🌶️',a:'a-up',big:'Norte: agricultura familiar',sub:'Mandioca, milho, arroz, feijão · juta e pimenta-do-reino',say:'No Norte, a agricultura familiar faz mais da metade da produção: mandioca, milho, arroz e feijão. A agricultura comercial é de soja. E tem produtos tradicionais, como a juta e a pimenta-do-reino. No Brasil todo, a soja é a lavoura de maior valor, seguida da cana-de-açúcar!'}
+],
+pool:[
+{t:'mc',q:'Qual estado é o maior produtor de soja do Brasil?',o:['Mato Grosso','São Paulo','Bahia','Paraná'],e:'O Mato Grosso, no Centro-Oeste.'},
+{t:'mc',q:'Quanto dos grãos do Brasil o Centro-Oeste produz?',o:['Cerca de 50%','Cerca de 5%','Cerca de 90%','Quase nada'],e:'Cerca de metade (50%) dos grãos do país.'},
+{t:'mc',q:'Quais são as principais lavouras do Centro-Oeste?',o:['Soja, milho, algodão e cana-de-açúcar','Uva, maçã e erva-mate','Juta e pimenta-do-reino','Feijão, mandioca e arroz'],e:'Soja, milho, algodão e cana-de-açúcar.'},
+{t:'mc',q:'Qual problema ambiental pode vir com a expansão da agropecuária no Centro-Oeste?',o:['Desmatamento do Cerrado','Derretimento de geleiras','Falta de solo','Excesso de neve'],e:'A expansão às vezes aumenta o desmatamento do Cerrado.'},
+{t:'mc',q:'O que é lavoura permanente?',o:['Continua produzindo após a colheita, sem precisar replantar','Precisa ser plantada todo ano','Só cresce no inverno','É a lavoura que nunca é colhida'],e:'Permanente: permanece após a colheita e volta a produzir sem replantio.'},
+{t:'mc',q:'O que é lavoura temporária?',o:['É plantada de novo todo ano após a colheita','Produz por muitos anos sem replantar','É a lavoura de árvores frutíferas','É a lavoura que não precisa de água'],e:'Temporária: precisa ser plantada todo ano.'},
+{t:'mc',q:'Qual lavoura PERMANENTE aparece nos três estados do Sul?',o:['Erva-mate','Café','Palmito','Uva'],e:'A erva-mate aparece no PR, SC e RS.'},
+{t:'mc',q:'Quais lavouras TEMPORÁRIAS aparecem nos três estados do Sul?',o:['Soja e milho','Trigo e cana','Arroz e cana','Café e laranja'],e:'Soja e milho aparecem nos três estados.'},
+{t:'mc',q:'Qual destas é uma lavoura temporária?',o:['Soja','Laranja','Maçã','Erva-mate'],e:'Soja precisa ser plantada todo ano. Laranja, maçã e erva-mate são permanentes.'},
+{t:'mc',q:'Qual destas é uma lavoura permanente?',o:['Café','Milho','Trigo','Arroz'],e:'O café é permanente: o pé continua produzindo.'},
+{t:'mc',q:'Policultura é…',o:['Cultivar vários produtos diferentes','Cultivar um produto só','Criar animais soltos','Fabricar produtos na indústria'],e:'Poli = vários. Monocultura é um produto só.'},
+{t:'mc',q:'O Sudeste é o maior produtor do país de…',o:['Cana-de-açúcar, café e laranja','Juta e pimenta-do-reino','Erva-mate e palmito','Algodão e caju'],e:'Cana-de-açúcar, café e laranja!'},
+{t:'mc',q:'Qual é o estado que mais produz cana-de-açúcar no Brasil?',o:['São Paulo','Alagoas','Mato Grosso','Rio Grande do Sul'],e:'São Paulo, que também é quem mais produz laranja no Sudeste.'},
+{t:'mc',q:'Na Região Norte, quem é responsável por mais da metade da produção agrícola?',o:['A agricultura familiar','As grandes usinas','A Zona Franca de Manaus','As fábricas de aço'],e:'A agricultura familiar (mandioca, milho, arroz e feijão).'},
+{t:'mc',q:'Quais produtos tradicionais são cultivados no Norte?',o:['Juta e pimenta-do-reino','Uva e maçã','Trigo e erva-mate','Café e laranja'],e:'Juta e pimenta-do-reino.'},
+{t:'mc',q:'Qual é a lavoura com MAIOR valor de produção no Brasil?',o:['Soja','Café','Milho','Feijão'],e:'A soja, seguida da cana-de-açúcar.'},
+{t:'tf',q:'O café é produzido principalmente no Sudeste, e Minas Gerais lidera a produção.',a:true,e:'Verdadeiro!'},
+{t:'tf',q:'A agricultura comercial do Norte é baseada principalmente na plantação de soja.',a:true,e:'Verdadeiro.'},
+{t:'tf',q:'Maçã e uva são cultivadas principalmente no Nordeste.',a:false,e:'Falso. No quadro, maçã e uva aparecem no Sul (SC e RS).'}
+]},
+{id:'pecuaria',ic:'🐄',nm:'Pecuária nas regiões',sb:'Extensiva, intensiva e os rebanhos',color:'#c0581f',
+video:[
+{em:'🐄🐖🐔🐑',a:'a-bounce',big:'Pecuária = criação de animais',sub:'Para alimento (carne, leite, ovos, mel) e matéria-prima (couro, lã, seda)',say:'Pecuária é a criação de animais. Serve para produzir alimentos, como carne, leite, ovos e mel, e matéria-prima para as indústrias, como couro, lã e seda.'},
+{em:'🌳🐄🐄🐄',a:'a-up',big:'Extensiva: gado solto no pasto',sub:'Técnicas simples',say:'Na pecuária extensiva, o gado é criado solto e come o que tem no pasto. Usa técnicas simples, mas recebe vacinas e remédios.'},
+{em:'🏠🐄🥣',a:'a-pop',big:'Intensiva: gado em local fechado',sub:'Ração, pastagem cultivada e técnicas modernas',say:'Na pecuária intensiva, o gado fica num local fechado, come ração e pastagem cultivada, e usa técnicas modernas.'},
+{em:'🐃🌳',a:'a-wob',big:'Norte: maior rebanho de búfalos',sub:'Pará tem cerca de 39% dos búfalos do país',say:'No Norte, a pecuária de bois é extensiva, com pouca tecnologia. O rebanho cresceu derrubando parte da Floresta Amazônica para fazer pasto. E o Norte tem o maior rebanho de búfalos do Brasil, com destaque para o Pará, com cerca de trinta e nove por cento!'},
+{em:'🐂🏆',a:'a-bounce',big:'Centro-Oeste: maior rebanho bovino',sub:'Mato Grosso é o maior criador',say:'O maior rebanho de bois do Brasil fica no Centro-Oeste, e o Mato Grosso é o maior criador. Ele também tem o maior rebanho de gado confinado, que é a pecuária intensiva.'},
+{em:'🐖🐑🐔',a:'a-pop',big:'Sul: maior rebanho de porcos',sub:'Ovinos (carne e lã) · Paraná: maior produtor de frangos',say:'No Sul, o rebanho de porcos, os suínos, é o maior do país. Também tem ovelhas, os ovinos, para carne e lã. E o Paraná é o maior produtor e exportador de frangos!'},
+{em:'🐐🥛',a:'a-wob',big:'Nordeste: maior rebanho de cabras',sub:'Bahia, Pernambuco, Piauí e Ceará',say:'No Nordeste fica o maior rebanho de cabras, os caprinos, para carne e leite. Os maiores produtores são Bahia, Pernambuco, Piauí e Ceará. No sertão tem as comunidades de fundo de pasto, onde a terra é de uso comunitário e os bichos comem a vegetação nativa.'},
+{em:'🥩🥛👞',a:'a-up',big:'Sudeste: carne, leite e couro',sub:'Ajudam as agroindústrias · Galináceos: maior rebanho do Brasil',say:'No Sudeste, a pecuária produz carne, leite e couro, que viram matéria-prima de vários produtos e ajudam as agroindústrias. Ah, e o maior rebanho do Brasil em número de cabeças é o de galinhas e frangos, os galináceos!'}
+],
+pool:[
+{t:'mc',q:'Na pecuária EXTENSIVA, o gado…',o:['É criado solto e come o que tem no pasto','Fica em local fechado comendo ração','Vive dentro de fábricas','Não recebe nenhuma vacina'],e:'Extensiva: solto no pasto, técnicas simples.'},
+{t:'mc',q:'Na pecuária INTENSIVA, o gado…',o:['Fica em local fechado, come ração e usa técnicas modernas','É criado solto na floresta','Come só a vegetação nativa','Não recebe cuidados'],e:'Intensiva: confinado, ração e técnicas modernas.'},
+{t:'mc',q:'Qual região tem o maior rebanho de BÚFALOS?',o:['Norte','Sul','Sudeste','Nordeste'],e:'Norte, com destaque para o Pará (cerca de 39%).'},
+{t:'mc',q:'Qual estado se destaca na criação de búfalos?',o:['Pará','Paraná','Goiás','Bahia'],e:'O Pará, com cerca de 39% dos búfalos do país.'},
+{t:'mc',q:'Qual região tem o maior rebanho BOVINO (bois e vacas)?',o:['Centro-Oeste','Norte','Sul','Nordeste'],e:'Centro-Oeste, e o Mato Grosso é o maior criador.'},
+{t:'mc',q:'Qual região tem o maior rebanho SUÍNO (porcos)?',o:['Sul','Norte','Nordeste','Centro-Oeste'],e:'O Sul tem o maior rebanho suíno do país.'},
+{t:'mc',q:'Qual estado é o maior produtor e exportador de frangos?',o:['Paraná','Mato Grosso','Pará','São Paulo'],e:'O Paraná.'},
+{t:'mc',q:'Qual região tem o maior rebanho de CAPRINOS (cabras)?',o:['Nordeste','Sul','Sudeste','Norte'],e:'Nordeste: Bahia, Pernambuco, Piauí e Ceará.'},
+{t:'mc',q:'Qual é o maior rebanho do Brasil em número de cabeças?',o:['Galináceos (frangos)','Bovinos','Suínos','Caprinos'],e:'Os galináceos, com mais de 1 bilhão de cabeças!'},
+{t:'mc',q:'Pelo gráfico, qual é o 3º maior rebanho do Brasil?',o:['Suínos','Perus','Ovinos','Caprinos'],e:'1º galináceos, 2º bovinos, 3º suínos.'},
+{t:'mc',q:'A pecuária do Sudeste se destaca pela produção de…',o:['Carne, leite e couro','Lã e seda','Búfalos','Mel e cabras'],e:'Carne, leite e couro, que ajudam as agroindústrias.'},
+{t:'mc',q:'Por que o rebanho bovino do Norte aumentou tanto?',o:['Pela derrubada de parte da Floresta Amazônica para fazer pasto','Porque o gado vive em fábricas','Por causa da neve','Porque lá não tem floresta'],e:'Parte da floresta foi derrubada para ampliar as pastagens.'},
+{t:'mc',q:'Ovinos (ovelhas) no Sul são criados para…',o:['Carne e lã','Leite de cabra','Ovos','Mel'],e:'Carne e lã.'},
+{t:'mc',q:'Nas comunidades de fundo de pasto, no sertão nordestino…',o:['A terra é de uso comunitário e os animais comem a vegetação nativa','O gado vive confinado com ração','Só se cria búfalo','Não existem animais'],e:'Cabras, bodes e ovelhas são criados soltos, adaptados à seca.'},
+{t:'tf',q:'O rebanho bovino é o maior do Brasil, com destaque para a Região Norte.',a:false,e:'Falso! O maior é o de galináceos, e o bovino se destaca no Centro-Oeste.'},
+{t:'tf',q:'Na Região Norte, a pecuária de bois é quase toda intensiva e muito produtiva.',a:false,e:'Falso. É extensiva, em grandes propriedades, com pouca produtividade.'},
+{t:'tf',q:'Pecuária também fornece matéria-prima para indústrias, como couro, lã e seda.',a:true,e:'Verdadeiro.'}
+]},
+{id:'agro',ic:'🏭',nm:'Agroindústria e a usina',sb:'Do campo à fábrica: cana vira etanol',color:'#7a4fd6',
+video:[
+{em:'🐄➡️🚚➡️🏭➡️🛒',a:'a-up',big:'Do campo ao mercado',sub:'Leite: fazenda → caminhão → fábrica → mercado',say:'Lembra da figura do começo do capítulo? O leite sai da vaca na fazenda, vai de caminhão-tanque para a fábrica, vira caixinha de leite e chega no mercado. Isso é transformar matéria-prima!'},
+{em:'🌱+🏭',a:'a-pop',big:'Agroindústria',sub:'Agropecuária + indústria juntas',say:'Quando a agropecuária se junta com a indústria, temos a agroindústria. Ela processa ou industrializa os produtos do campo, com técnicas modernas e mão de obra especializada, do plantio até a transformação.'},
+{em:'🟤☀️🏞️',a:'a-bounce',big:'Por que o agro brasileiro é forte?',sub:'Solo fértil, clima bom e relevo plano',say:'Por que o Brasil se destaca no mundo? Solo fértil, condições de clima boas e relevo plano, que facilita usar máquinas e criar animais. E pesquisas melhoraram as sementes e a genética do gado.'},
+{em:'🎋➡️🍬⛽',a:'a-wob',big:'Cana vira açúcar e etanol',sub:'Usinas ficam no interior do país',say:'As agroindústrias ficam espalhadas de forma desigual, muitas no interior, onde tem cana. Lá, nas usinas, a cana vira açúcar e etanol.'},
+{em:'🚛💦🔪⚙️',a:'a-drive',big:'Na usina: lavar, cortar, moer',sub:'Bagaço vira energia para a usina',say:'Na usina: primeiro a cana chega de caminhão e é lavada com jatos de água. Depois é cortada em pedacinhos e vai para a moenda, onde rolos trituradores tiram o caldo. O bagaço é queimado para gerar energia!'},
+{em:'🫙🔥🦠',a:'a-pop',big:'Peneirar, aquecer e fermentar',sub:'Fermentação: até 12 horas → vinho fermentado',say:'O caldo é peneirado e descansa, e o lodo do fundo vira adubo. Depois é aquecido e misturado com fermento. A fermentação dura até doze horas e gera o vinho fermentado, que é resfriado com água.'},
+{em:'♨️⛽🚚',a:'a-bounce',big:'Destilação: nasce o etanol!',sub:'Hidratado → postos · Anidro → misturado à gasolina',say:'Na destilação, o vinho é aquecido até evaporar e depois volta a ser líquido, separando o álcool. O etanol hidratado vai para os postos, e o anidro é misturado à gasolina. Os caminhões-tanque levam tudo para as distribuidoras. Fim da corrida!'}
+],
+pool:[
+{t:'mc',q:'O que é agroindústria?',o:['A combinação entre atividades agropecuárias e indústrias','Uma fazenda sem máquinas','Uma loja que vende frutas','A criação de gado solto'],e:'Agroindústria = agropecuária + indústria.'},
+{t:'mc',q:'A agroindústria é responsável por…',o:['Processar ou industrializar os produtos agropecuários','Plantar só para a família comer','Vender carros','Desmatar florestas'],e:'Ela processa e industrializa os produtos do campo.'},
+{t:'mc',q:'Quais fatores ajudam o Brasil a se destacar na agropecuária?',o:['Solo fértil, clima favorável e relevo plano','Neve, montanhas e solo pobre','Falta de chuva e de máquinas','Só o tamanho das cidades'],e:'Solo fértil, condições climáticas e relevo plano (facilita a mecanização).'},
+{t:'mc',q:'Quais produtos da agroindústria vêm da cana-de-açúcar?',o:['Açúcar e etanol','Lã e couro','Aço e ferro','Leite e queijo'],e:'Açúcar e etanol, produzidos nas usinas.'},
+{t:'mc',q:'Onde se concentram as agroindústrias de cana-de-açúcar?',o:['No interior do país','Só nas capitais do litoral','Na Zona Franca de Manaus','Dentro da Floresta Amazônica'],e:'Estão concentradas no interior, onde há cultivo de cana.'},
+{t:'mc',q:'Na usina, o que acontece com o bagaço da cana?',o:['É queimado para gerar energia e a sobra é vendida','É jogado no rio','Vira açúcar','É usado como ração de búfalo'],e:'É totalmente aproveitado: parte gera energia, parte é vendida.'},
+{t:'mc',q:'Quanto tempo dura a fermentação na usina?',o:['Até 12 horas','10 minutos','1 ano','30 dias'],e:'Até 12 horas, gerando o vinho fermentado.'},
+{t:'mc',q:'Qual etanol é misturado à gasolina?',o:['O etanol anidro','O etanol hidratado','O vinho fermentado','O caldo de cana'],e:'O anidro vai na gasolina; o hidratado é vendido nos postos.'},
+{t:'mc',q:'Para que serve o lodo que se forma no tanque de descanso?',o:['Serve como adubo','Vira etanol','É o combustível do caminhão','Vira açúcar'],e:'O lodo (argila mole) serve como adubo.'},
+{t:'mc',q:'Na moenda, a cana…',o:['É moída por rolos trituradores para tirar o caldo','É plantada','É lavada com jatos de água','É colocada no caminhão-tanque'],e:'Os rolos trituradores tiram o caldo, que tem o açúcar.'},
+{t:'ord',q:'Coloque as etapas da usina na ordem certa:',items:['Cana lavada com jatos de água','Cana cortada em pedaços','Moenda tira o caldo','Fermentação gera o vinho','Destilação separa o etanol'],e:'Lavar → cortar → moer → fermentar → destilar.'},
+{t:'ord',q:'Coloque o caminho do leite na ordem:',items:['Vaca na fazenda','Caminhão-tanque','Fábrica embala o leite','Mercado vende'],e:'Fazenda → caminhão → fábrica → mercado.'},
+{t:'tf',q:'O Brasil não se destaca no cenário mundial da agropecuária.',a:false,e:'Falso! A agricultura e a pecuária brasileiras se destacam no Brasil e no mundo.'},
+{t:'tf',q:'A agroindústria usa técnicas tradicionais e dispensa máquinas.',a:false,e:'Falso. Usa técnicas modernas e mão de obra especializada.'},
+{t:'tf',q:'Modificações genéticas na agricultura e na pecuária aumentaram a produtividade no campo.',a:true,e:'Verdadeiro.'}
+]},
+{id:'industria',ic:'⚙️',nm:'Atividades industriais',sb:'História e os 4 tipos de indústria',color:'#2a6fdb',
+video:[
+{em:'🚢🇪🇺📦',a:'a-drive',big:'Industrialização recente',sub:'Até o século XIX, produtos vinham da Europa',say:'O Brasil tem uma industrialização recente, comparado a outros países. Até meados do século dezenove, os produtos industrializados eram importados, principalmente da Europa.'},
+{em:'☕💰🏭',a:'a-bounce',big:'1840: maior produtor de café do mundo',sub:'O capital do café ajudou a criar indústrias',say:'Por volta de mil oitocentos e quarenta, o Brasil virou o maior produtor de café do mundo. O dinheiro acumulado, que chamamos de capital, ajudou a instalar as primeiras indústrias.'},
+{em:'🏙️☕',a:'a-pop',big:'Primeiras indústrias: Sudeste',sub:'São Paulo e Rio de Janeiro',say:'As primeiras indústrias vieram para o Sudeste, em São Paulo e no Rio de Janeiro, porque lá tinha estrutura e consumidores, por causa do café. É por isso que o Sudeste se industrializou primeiro!'},
+{em:'🍪🧴🥤',a:'a-wob',big:'Bens de consumo NÃO duráveis',sub:'Se esgotam quando usados: alimentos, bebidas, higiene',say:'Agora os quatro tipos de indústria. Um: bens de consumo não duráveis. Acabam quando a gente usa, como biscoito, bebida, sabonete e até palito de picolé.'},
+{em:'🧊📺🛋️🚗',a:'a-pop',big:'Bens de consumo DURÁVEIS',sub:'Duram muito: geladeira, TV, móveis, carros',say:'Dois: bens de consumo duráveis. Duram bastante, como geladeira, televisão, móveis e carros.'},
+{em:'🛞🔧🚜',a:'a-spin',big:'Bens INTERMEDIÁRIOS',sub:'Peças e máquinas para outras indústrias',say:'Três: bens intermediários. Fazem peças e equipamentos para outras indústrias, como pneus, ferramentas e máquinas.'},
+{em:'🔥⛓️🛢️',a:'a-bounce',big:'Indústria de BASE',sub:'Matéria-prima vira produto semiacabado: aço, ferro',say:'Quatro: indústria de base. Transforma a matéria-prima em produto semiacabado para outras indústrias, como as siderúrgicas, que fazem aço, e as refinarias. Lembre: pneu é intermediário, geladeira é durável, biscoito é não durável e aço é de base!'}
+],
+pool:[
+{t:'mc',q:'Comparado a outros países, o Brasil tem uma industrialização…',o:['Recente','Muito antiga','Que ainda não começou','Mais antiga que a da Europa'],e:'Recente.'},
+{t:'mc',q:'Até meados do século XIX, os industrializados consumidos no Brasil vinham principalmente…',o:['Dos países europeus','Dos países asiáticos','Da Região Norte','Da Zona Franca de Manaus'],e:'Eram importados da Europa.'},
+{t:'mc',q:'Por volta de 1840, o Brasil se tornou o maior produtor mundial de…',o:['Café','Uva','Soja','Aço'],e:'Café!'},
+{t:'mc',q:'A riqueza acumulada com o café foi decisiva para a instalação de…',o:['Indústrias','Shopping centers','Florestas','Fundos de pasto'],e:'Indústrias.'},
+{t:'mc',q:'O que significa capital?',o:['Riqueza, bens ou valores produzidos e acumulados','A cidade mais bonita','Um tipo de solo','Uma máquina da usina'],e:'Capital = riqueza acumulada pelos seres humanos.'},
+{t:'mc',q:'Por que o Sudeste foi a primeira região a se industrializar?',o:['Pela riqueza do café, infraestrutura e mercado consumidor','Porque tinha neve','Porque não tinha cidades','Por causa dos búfalos'],e:'O capital do café, a infraestrutura e os consumidores atraíram as indústrias.'},
+{t:'mc',q:'Uma fábrica de BISCOITOS é indústria de…',o:['Bens de consumo não duráveis','Bens de consumo duráveis','Bens intermediários','Base'],e:'Biscoito acaba quando é consumido.'},
+{t:'mc',q:'Uma fábrica de GELADEIRAS é indústria de…',o:['Bens de consumo duráveis','Bens de consumo não duráveis','Base','Bens intermediários'],e:'Geladeira dura muitos anos.'},
+{t:'mc',q:'Uma fábrica de PNEUS é indústria de…',o:['Bens intermediários','Bens de consumo duráveis','Base','Bens de consumo não duráveis'],e:'Pneu é uma peça para veículos (outra indústria).'},
+{t:'mc',q:'Uma fábrica de AÇO é indústria de…',o:['Base','Bens de consumo não duráveis','Bens de consumo duráveis','Bens intermediários'],e:'Siderúrgica: produto semiacabado para outras indústrias.'},
+{t:'mc',q:'Qual indústria "produz mercadorias que se esgotam quando consumidas"?',o:['Bens de consumo não duráveis','Bens de consumo duráveis','Bens intermediários','Base'],e:'Alimentos, bebidas, higiene e limpeza.'},
+{t:'mc',q:'Qual indústria "produz equipamentos e peças para outras indústrias"?',o:['Bens intermediários','Base','Bens de consumo duráveis','Bens de consumo não duráveis'],e:'Peças, ferramentas e máquinas.'},
+{t:'mc',q:'Qual indústria "transforma a matéria-prima (minérios) em produto semiacabado"?',o:['Base','Bens intermediários','Bens de consumo não duráveis','Bens de consumo duráveis'],e:'Refinarias e siderúrgicas.'},
+{t:'mc',q:'Os palitos de picolé são…',o:['Bens de consumo não duráveis','Bens de consumo duráveis','Produtos de indústria de base','Feitos só artesanalmente'],e:'São usados e descartados. A matéria-prima é madeira (árvore) ou bambu.'},
+{t:'mc',q:'Qual é a principal matéria-prima do lápis?',o:['Madeira, geralmente de pinheiros','Plástico','Aço','Cana-de-açúcar'],e:'Madeira de pinheiro. Um pinheiro rende até 9 mil lápis!'},
+{t:'mc',q:'Na bolacha de água e sal, a farinha de trigo é o ingrediente principal. A matéria-prima dela é…',o:['O trigo','A cana-de-açúcar','O milho','A soja'],e:'A farinha vem do trigo. E a bolacha é bem de consumo não durável.'},
+{t:'mc',q:'O que é, o que é? Atividade da paisagem urbana que transforma matérias-primas em vários produtos.',o:['Indústria','Agricultura','Pecuária','Extrativismo'],e:'A indústria!'},
+{t:'tf',q:'Agricultura, extrativismo, indústria e comércio participam da produção e venda da bolacha de água e sal.',a:true,e:'Verdadeiro: trigo (agricultura), fábrica (indústria) e mercado (comércio).'}
+]},
+{id:'regind',ic:'🗺️',nm:'Indústria nas regiões',sb:'Quem fabrica o quê no Brasil',color:'#d6336c',
+video:[
+{em:'🚗⚓🛢️',a:'a-bounce',big:'Sudeste: a mais industrializada',sub:'Automóveis (SP), siderurgia, petroquímica, naval e petróleo (RJ e ES)',say:'Hora das regiões! O Sudeste é a região mais industrializada do Brasil. Tem indústria de automóveis, principalmente em São Paulo, siderúrgica, petroquímica, naval, com destaque para o Rio de Janeiro, e petróleo, no Rio de Janeiro e no Espírito Santo. É a nossa região, Lorenzo!'},
+{em:'🍞👕',a:'a-pop',big:'Sul: indústrias bem distribuídas',sub:'Setor alimentício e de vestuário',say:'Em seguida vem o Sul, com indústrias variadas e bem distribuídas pelo território. Os destaques são alimentos e roupas, o vestuário.'},
+{em:'🥩🌻💊',a:'a-up',big:'Centro-Oeste: agroindústrias e frigoríficos',sub:'MT e MS: carne · MT: óleos e fertilizantes · GO: remédios, roupas, calçados',say:'O Centro-Oeste tem muitas agroindústrias. Em Mato Grosso e Mato Grosso do Sul, os frigoríficos preparam a carne da região. Mato Grosso também faz óleos vegetais e fertilizantes. E Goiás produz remédios, roupas e calçados.'},
+{em:'📱📺⌚',a:'a-wob',big:'Norte: Zona Franca de Manaus',sub:'Montadoras de TV, celular, computador, bicicleta, relógio',say:'No Norte, as indústrias são pouco expressivas, mas a Zona Franca de Manaus, no Amazonas, merece destaque. Lá as montadoras fazem televisões, celulares, computadores, bicicletas e relógios, com tecnologia estrangeira.'},
+{em:'🧵🛢️',a:'a-pop',big:'Nordeste: Recife e Salvador',sub:'Recife: têxtil e alimentos · Salvador: Polo de Camaçari',say:'No Nordeste, a principal área industrial é Recife, em Pernambuco, com indústrias têxteis e de alimentos. Em Salvador, na Bahia, se destacam o petróleo e a petroquímica, como o Polo de Camaçari.'},
+{em:'🗺️🟢',a:'a-bounce',big:'No mapa: bolinhas no Sudeste e Sul',sub:'Centro-Oeste e Norte têm poucas indústrias',say:'No mapa da indústria, as bolinhas verdes se juntam no Sudeste e no Sul. O Centro-Oeste e o Norte têm poucas. Pra fechar: Sudeste mais industrializado, Sul alimentos, Centro-Oeste frigoríficos, Norte Zona Franca, Nordeste Recife e Camaçari. Agora é com você, campeão!'}
+],
+pool:[
+{t:'mc',q:'Qual é a região mais industrializada do Brasil?',o:['Sudeste','Sul','Nordeste','Norte'],e:'O Sudeste.'},
+{t:'mc',q:'As primeiras indústrias brasileiras foram instaladas em qual região?',o:['Sudeste','Sul','Centro-Oeste','Nordeste'],e:'Sudeste, que hoje é a mais industrializada.'},
+{t:'mc',q:'Região com grande variedade de indústrias, com destaque para o setor alimentício e vestuário:',o:['Sul','Norte','Centro-Oeste','Nordeste'],e:'O Sul, com indústrias bem distribuídas.'},
+{t:'mc',q:'Região com muitas agroindústrias e frigoríficos:',o:['Centro-Oeste','Sul','Sudeste','Norte'],e:'Centro-Oeste (MT e MS).'},
+{t:'mc',q:'As indústrias de qual região se concentram na Zona Franca de Manaus?',o:['Norte','Nordeste','Sul','Sudeste'],e:'Norte, no Amazonas.'},
+{t:'mc',q:'Em qual região a principal área industrial tem indústrias têxteis e de alimentos (Recife)?',o:['Nordeste','Sul','Norte','Centro-Oeste'],e:'Nordeste, em Recife (PE).'},
+{t:'mc',q:'O que as montadoras da Zona Franca de Manaus fabricam?',o:['Televisores, celulares, computadores, bicicletas e relógios','Aço e ferro','Etanol e açúcar','Carne e couro'],e:'Produtos com tecnologia estrangeira.'},
+{t:'mc',q:'Onde fica o Polo de Camaçari (petroquímico)?',o:['Salvador, na Bahia','Recife, em Pernambuco','Manaus, no Amazonas','Goiânia, em Goiás'],e:'Salvador (BA): setores petrolífero e petroquímico.'},
+{t:'mc',q:'No Sudeste, a indústria automobilística se destaca especialmente em…',o:['São Paulo','Espírito Santo','Minas Gerais','Rio de Janeiro'],e:'São Paulo.'},
+{t:'mc',q:'No Sudeste, a indústria naval tem destaque em…',o:['Rio de Janeiro','São Paulo','Minas Gerais','Paraná'],e:'Rio de Janeiro.'},
+{t:'mc',q:'No Sudeste, o setor petrolífero se destaca em…',o:['Rio de Janeiro e Espírito Santo','São Paulo e Minas Gerais','Paraná e Santa Catarina','Bahia e Sergipe'],e:'Rio de Janeiro e Espírito Santo. Aqui pertinho, na Bacia de Campos!'},
+{t:'mc',q:'Qual estado do Centro-Oeste produz medicamentos, roupas e calçados?',o:['Goiás','Mato Grosso','Mato Grosso do Sul','Amazonas'],e:'Goiás.'},
+{t:'mc',q:'Mato Grosso tem indústrias importantes de…',o:['Óleos vegetais e fertilizantes','Navios','Celulares','Tecidos de Recife'],e:'Óleos vegetais e fertilizantes (e frigoríficos).'},
+{t:'tf',q:'As regiões Centro-Oeste e Norte concentram grande parte das indústrias brasileiras.',a:false,e:'Falso. A maior concentração está no Sudeste e no Sul.'},
+{t:'tf',q:'O Sul tem unidades industriais bem distribuídas pelo território.',a:true,e:'Verdadeiro.'},
+{t:'tf',q:'Na Região Nordeste, a principal área de concentração industrial fica em Recife (PE).',a:true,e:'Verdadeiro.'},
+{t:'tf',q:'De modo geral, as indústrias da Região Norte são muito expressivas em todo o território.',a:false,e:'Falso. São pouco expressivas, com destaque só para a Zona Franca de Manaus.'}
+]}
+];
+UNITS.forEach(u=>u.pool.forEach((q,i)=>q.id=u.id+'-'+i));
+const ALLQ={};UNITS.forEach(u=>u.pool.forEach(q=>ALLQ[q.id]=q));
+
+/* ---------- home ---------- */
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0)}
+function home(){
+  const lv=Math.floor(P.xp/150);
+  $('#hLvl').textContent='Nível '+(lv+1)+' · '+LV[Math.min(lv,LV.length-1)];
+  $('#hXp').textContent=P.xp+' XP';$('#hBar').style.width=(P.xp%150)/1.5+'%';
+  $('#hStreak').textContent='🔥 '+P.streak+(P.streak===1?' dia':' dias');
+  $('#hStars').textContent='⭐ '+Object.values(P.stars).reduce((a,b)=>a+b,0);
+  const st=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+  let h='<div class="sec">Etapas da corrida (faça na ordem)</div>'+UNITS.map((u,i)=>`<button class="unit${P.stars[u.id]?' done':''}" data-u="${i}"><span class="ic">${u.ic}</span><span class="tx"><div class="nm">${i+1}. ${esc(u.nm)}</div><div class="sb">${P.seen[u.id]?'✅ aula vista · ':'🎬 aula + '}treino</div></span><span class="stars">${st(P.stars[u.id]||0)}</span></button>`).join('');
+  if(P.miss.length)h+=`<button class="unit rev" data-u="rev"><span class="ic">🔁</span><span class="tx"><div class="nm">Revisar meus erros</div><div class="sb">${P.miss.length} pergunta${P.miss.length>1?'s':''} para treinar de novo</div></span></button>`;
+  h+=`<div class="sec">A grande final</div><button class="unit final" data-u="exam"><span class="ic">🏆</span><span class="tx"><div class="nm">Simulado da Prova</div><div class="sb">20 perguntas de tudo · ${P.best==null?'vale nota de 0 a 10':'melhor nota: '+String(P.best).replace('.',',')}</div></span></button>`;
+  h+=`<button class="unit" data-u="sum"><span class="ic">📒</span><span class="tx"><div class="nm">Resumo para a prova</div><div class="sb">Tudo o que cai, numa tela só</div></span></button>`;
+  $('#units').innerHTML=h;show('home');
+}
+$('#units').addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(!b)return;tone(500,.06,0);const u=b.dataset.u;
+  if(u==='exam')start({mode:'exam',name:'Simulado',qs:examSet()});
+  else if(u==='sum')summary();
+  else if(u==='rev')start({mode:'rev',name:'Revisão',qs:shuffle(P.miss.map(id=>ALLQ[id]).filter(Boolean)).slice(0,10)});
+  else openUnit(+u)});
+
+/* ---------- tela da unidade ---------- */
+let CU=null;
+function openUnit(i){CU=UNITS[i];$('#uIc').textContent=CU.ic;$('#uNm').textContent=(i+1)+'. '+CU.nm;
+  const secs=Math.round(CU.video.reduce((a,s)=>a+s.say.length,0)/14);
+  $('#uBtns').innerHTML=`<button class="big" data-a="v" style="background:${CU.color}"><span class="e">🎬</span><span>Aula animada<small>com narração · cerca de ${Math.max(1,Math.round(secs/60))} min${Math.round(secs/60)>1?'':''}</small></span></button>
+  <button class="big" data-a="q" style="background:#2b3a2f"><span class="e">🏎️</span><span>Corrida de treino<small>10 perguntas · ganhe até 3 estrelas</small></span></button>
+  <div class="card"><h3>💡 Dica</h3><p>Primeiro assista à aula, depois faça o treino. Erros vão para "Revisar meus erros".</p></div>`;
+  show('unit')}
+$('#uBtns').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a==='v')playVideo(CU);else start({mode:'lesson',unit:CU,name:CU.nm,qs:shuffle(CU.pool).slice(0,10)})});
+$('#uBack').addEventListener('click',home);
+
+/* ---------- aula animada (vídeo vertical) ---------- */
+let V=null;
+function playVideo(u){V={u,i:0,paused:false,timer:null,tick:null,t0:0,dur:0};
+  $('#vTitle').textContent=u.ic+' '+u.nm;
+  $('#vBars').innerHTML=u.video.map(()=>'<span><i></i></span>').join('');
+  $('#video').style.background=`radial-gradient(circle at 50% 30%,#ffffff33,transparent 60%),linear-gradient(170deg,${u.color},#151515 130%)`;$('#video').style.backgroundColor=u.color;
+  $('#video').classList.add('on');$('#vPause').textContent='⏸';
+  try{if(!document.fullscreenElement)document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{})}catch(e){}
+  slide()}
+function slide(){clearTimeout(V.timer);clearInterval(V.tick);const s=V.u.video[V.i];
+  $('#vStage').innerHTML=`<div class="vem a-pop"><span class="${s.a}" style="display:inline-block">${s.em}</span></div><div class="vbig a-up">${esc(s.big)}</div><div class="vsub a-up" style="animation-delay:.25s">${esc(s.sub)}</div>`;
+  [...$('#vBars').children].forEach((b,j)=>b.firstChild.style.width=j<V.i?'100%':'0');
+  V.dur=Math.max(5000,s.say.length*70);V.t0=Date.now();let ended=false;
+  const next=()=>{if(ended||!V||V.paused)return;ended=true;setTimeout(()=>{if(V&&!V.paused)go(1)},700)};
+  if(!V.paused){V.timer=setTimeout(next,V.dur+6000);clip(V.u.id+'-v'+V.i,s.say,next,ms=>{if(!V)return;V.dur=ms;clearTimeout(V.timer);V.timer=setTimeout(next,ms+3000)});if(V.i+1<V.u.video.length)preload(V.u.id+'-v'+(V.i+1))}
+  V.tick=setInterval(()=>{if(!V||V.paused)return;const p=Math.min(1,(Date.now()-V.t0)/V.dur);$('#vBars').children[V.i].firstChild.style.width=p*100+'%'},120)}
+function go(d){if(!V)return;const n=V.i+d;if(n<0)return;if(n>=V.u.video.length){endVideo(true);return}V.i=n;slide()}
+function endVideo(done){if(!V)return;clearTimeout(V.timer);clearInterval(V.tick);hush();const u=V.u;V=null;$('#video').classList.remove('on');
+  if(done){if(!P.seen[u.id]){P.seen[u.id]=1;P.xp+=20;save()}sWin();openUnit(UNITS.indexOf(u))}}
+$('#vNext').addEventListener('click',()=>{if(V){V.paused=false;$('#vPause').textContent='⏸';go(1)}});
+$('#vPrev').addEventListener('click',()=>{if(V){V.paused=false;$('#vPause').textContent='⏸';go(-1)}});
+$('#vClose').addEventListener('click',()=>endVideo(false));
+$('#vPause').addEventListener('click',()=>{if(!V)return;V.paused=!V.paused;$('#vPause').textContent=V.paused?'▶️':'⏸';if(V.paused){hush();clearTimeout(V.timer)}else slide()});
+
+/* ---------- quiz ---------- */
+function examSet(){const per=[3,4,4,3,3,3];let out=[];UNITS.forEach((u,i)=>out=out.concat(shuffle(u.pool).slice(0,per[i])));return shuffle(out)}
+let S=null;
+function start(o){if(!o.qs.length){home();return}S=Object.assign({i:0,ok:0,err:0,combo:0,best:0,xp:0,wrongs:[]},o);S.total=S.qs.length;show('lesson');ask()}
+function progress(){const p=S.i/S.total;$('#fill').style.width=p*100+'%';$('#kart').style.left=(4+p*92)+'%';$('#count').textContent=Math.min(S.i+1,S.total)+'/'+S.total}
+function ask(){progress();const q=S.qs[S.i];let h='';
+  const tag=S.mode==='exam'?'Simulado':(S.unit?S.unit.nm:'Revisão');
+  if(q.t==='tf'){h=`<div class="qtag">${esc(tag)} · Verdadeiro ou falso?</div><div class="qq">${esc(q.q)}</div><button class="speak" data-say>🔊 Ouvir</button><div class="tf"><button class="opt" data-v="1">✅ Verdadeiro</button><button class="opt" data-v="0">❌ Falso</button></div>`}
+  else if(q.t==='ord'){S.ordPick=[];S.ordItems=shuffle(q.items.map((t,k)=>({t,k})));h=`<div class="qtag">${esc(tag)} · Ordem certa</div><div class="qq">${esc(q.q)}</div><div class="ord" id="slots">${q.items.map((_,k)=>`<div class="slot"><b>${k+1}.</b><span></span></div>`).join('')}</div><div class="ord" id="chips">${S.ordItems.map((it,j)=>`<button class="chip" data-c="${j}">${esc(it.t)}</button>`).join('')}</div><button class="btn alt" id="ordReset">↺ Recomeçar</button>`}
+  else{S.opts=shuffle(q.o.map((t,k)=>({t,k})));h=`<div class="qtag">${esc(tag)}</div><div class="qq">${esc(q.q)}</div><button class="speak" data-say>🔊 Ouvir</button>${S.opts.map((o,j)=>`<button class="opt" data-o="${j}">${esc(o.t)}</button>`).join('')}`}
+  $('#qbox').innerHTML=h;S.locked=false}
+$('#qbox').addEventListener('click',e=>{if(!S||S.locked)return;const q=S.qs[S.i];
+  if(e.target.closest('[data-say]')){clip(q.id,q.q);return}
+  const o=e.target.closest('[data-o]');if(o){const j=+o.dataset.o,good=S.opts[j].k===0;o.classList.add(good?'ok':'no');if(!good)[...document.querySelectorAll('[data-o]')].find(b=>S.opts[+b.dataset.o].k===0).classList.add('ok');answer(good,'Resposta: '+q.o[0]);return}
+  const v=e.target.closest('[data-v]');if(v){const good=(v.dataset.v==='1')===q.a;v.classList.add(good?'ok':'no');if(!good)document.querySelector(`[data-v="${q.a?1:0}"]`).classList.add('ok');answer(good,'É '+(q.a?'VERDADEIRO':'FALSO')+'.');return}
+  if(e.target.id==='ordReset'){S.ordPick=[];document.querySelectorAll('#slots span').forEach(s=>s.textContent='');document.querySelectorAll('.chip').forEach(c=>c.classList.remove('used'));return}
+  const c=e.target.closest('[data-c]');if(c&&!c.classList.contains('used')){const it=S.ordItems[+c.dataset.c];S.ordPick.push(it.k);c.classList.add('used');document.querySelectorAll('#slots span')[S.ordPick.length-1].textContent=it.t;tone(600,.05,0);
+    if(S.ordPick.length===q.items.length){const good=S.ordPick.every((k,i)=>k===i);answer(good,'Ordem certa: '+q.items.join(' → '))}}
+});
+function answer(good,right){S.locked=true;const q=S.qs[S.i];
+  if(good){S.ok++;S.combo++;S.best=Math.max(S.best,S.combo);S.xp+=10+(S.combo>=3?5:0);sGood();P.miss=P.miss.filter(id=>id!==q.id)}
+  else{S.err++;S.combo=0;sBad();S.wrongs.push(q);if(!P.miss.includes(q.id))P.miss.push(q.id)}
+  save();
+  $('#combo').textContent=S.combo>=3?'🔥 Combo x'+S.combo+'!':'';
+  const praise=['Mandou bem!','Isso aí, piloto!','Acelerou! 🏎️','Na mosca!','Show de bola!'];
+  $('#fbT').textContent=good?praise[Math.random()*praise.length|0]:'Quase! Bora aprender:';
+  $('#fbP').innerHTML=(good?'':'<b>'+esc(right)+'</b><br>')+esc(q.e);
+  $('#fb').classList.toggle('bad',!good);$('#fb').classList.add('on')}
+$('#fbBtn').addEventListener('click',()=>{$('#fb').classList.remove('on');hush();S.i++;if(S.i>=S.total)finish();else ask()});
+$('#quit').addEventListener('click',()=>{hush();$('#fb').classList.remove('on');if(S&&S.unit)openUnit(UNITS.indexOf(S.unit));else home()});
+function finish(){progress();const pct=S.ok/S.total;let h='';P.xp+=S.xp;
+  if(S.mode==='exam'){const g=Math.round(pct*100)/10;if(P.best==null||g>P.best)P.best=g;
+    h=`<div class="trophy">${g>=9?'🏆':g>=7?'🥈':'💪'}</div><h2>${g>=10?'NOTA 10! CAMPEÃO!':g>=7?'Muito bom!':'Continue treinando!'}</h2><div class="grade">${String(g).replace('.',',')}</div><p>Nota do simulado (0 a 10)</p>`}
+  else{const st=pct>=.9?3:pct>=.7?2:pct>=.4?1:0;if(S.unit)P.stars[S.unit.id]=Math.max(P.stars[S.unit.id]||0,st);
+    h=`<div class="trophy">${st===3?'🏆':st===2?'🥈':st===1?'🥉':'💪'}</div><h2>${st===3?'Perfeito!':st>=1?'Boa corrida!':'Bora de novo?'}</h2><div style="font-size:40px;color:#e0a800">${'★'.repeat(st)+'☆'.repeat(3-st)}</div>`}
+  save();
+  h+=`<div class="statrow"><span class="stat">✅ ${S.ok} certas</span><span class="stat">❌ ${S.err} erradas</span><span class="stat">🔥 combo ${S.best}</span><span class="stat">+${S.xp} XP</span></div>`;
+  if(S.wrongs.length)h+=`<div class="card" style="text-align:left;width:100%"><h3>Para revisar</h3><ul>${S.wrongs.map(q=>`<li>${esc(q.e)}</li>`).join('')}</ul></div>`;
+  h+=`<button class="btn" id="again" style="width:100%">🔁 Correr de novo</button><button class="btn alt" id="toHome" style="width:100%">🏠 Início</button>`;
+  $('#resBox').innerHTML=h;show('result');
+  if(pct>=.7){sWin();confetti()}}
+$('#resBox').addEventListener('click',e=>{if(e.target.id==='toHome')home();if(e.target.id==='again'){if(S.mode==='exam')start({mode:'exam',name:'Simulado',qs:examSet()});else if(S.unit)start({mode:'lesson',unit:S.unit,name:S.unit.nm,qs:shuffle(S.unit.pool).slice(0,10)});else home()}});
+function confetti(){const c=document.createElement('div');c.className='confetti';const cols=['#1f9d55','#ffc93c','#e63946','#2a6fdb','#7a4fd6'];for(let i=0;i<60;i++){const s=document.createElement('i');s.style.left=Math.random()*100+'%';s.style.background=cols[i%5];s.style.animationDelay=Math.random()*.6+'s';c.appendChild(s)}document.body.appendChild(c);setTimeout(()=>c.remove(),2600)}
+
+/* ---------- resumo ---------- */
+function summary(){$('#sumBox').innerHTML=`
+<div class="card"><h3>🌾 Agricultura por região</h3><table class="t"><tr><th>Região</th><th>Destaques</th></tr>
+<tr><td>Nordeste</td><td>Cana-de-açúcar (AL, PE, PB) · algodão (CE, PB, RN) · soja (BA, MA) · subsistência: feijão, mandioca, arroz · frutas: Vale do São Francisco (BA) e Vale do Açu (RN)</td></tr>
+<tr><td>Centro-Oeste</td><td>Soja, milho, algodão, cana · 50% dos grãos · MT = maior produtor de soja · desmatamento do Cerrado</td></tr>
+<tr><td>Sul</td><td>Policultura familiar + monocultura: soja, milho, trigo, laranja, café · erva-mate nos 3 estados</td></tr>
+<tr><td>Sudeste</td><td>Maior produtor de cana, café e laranja · SP = maior produtor de cana · MG lidera o café</td></tr>
+<tr><td>Norte</td><td>Agricultura familiar (mandioca, milho, arroz, feijão) · comercial: soja · juta e pimenta-do-reino</td></tr></table>
+<p>🏆 Lavoura de maior valor no Brasil: <b>soja</b>, depois a <b>cana-de-açúcar</b>.</p></div>
+<div class="card"><h3>📜 História</h3><p>Primeiro o pau-brasil → depois a <b>cana-de-açúcar</b> no Nordeste (clima quente e úmido + solo <b>massapê</b> = bem argiloso).</p></div>
+<div class="card"><h3>🌳 Permanente x 🌱 Temporária</h3><p><b>Permanente:</b> produz de novo sem replantar (café, laranja, maçã, uva, erva-mate, banana, palmito).</p><p><b>Temporária:</b> planta todo ano (soja, milho, trigo, arroz, cana).</p></div>
+<div class="card"><h3>🐄 Pecuária</h3><p><b>Extensiva:</b> solto no pasto, técnicas simples. <b>Intensiva:</b> confinado, ração, técnicas modernas.</p>
+<ul><li>Norte: extensiva, desmatamento · maior rebanho de <b>búfalos</b> (Pará ~39%)</li><li>Centro-Oeste: maior rebanho <b>bovino</b> (MT é o maior)</li><li>Sul: maior rebanho <b>suíno</b> + ovinos (carne e lã) · PR maior produtor de <b>frangos</b></li><li>Nordeste: maior rebanho de <b>caprinos</b> (BA, PE, PI, CE) · fundo de pasto</li><li>Sudeste: carne, leite e couro</li><li>Maior rebanho do Brasil: <b>galináceos</b> · 2º bovinos · 3º suínos</li></ul></div>
+<div class="card"><h3>🏭 Agroindústria</h3><p>Agropecuária + indústria. Fatores: solo fértil, clima, relevo plano. Cana → <b>açúcar e etanol</b> (usinas no interior).</p><p>Usina: lavar → cortar → moer (bagaço vira energia) → peneirar (lodo vira adubo) → aquecer e fermentar (até 12 h, vinho fermentado) → resfriar → destilar → etanol <b>hidratado</b> (postos) e <b>anidro</b> (na gasolina).</p></div>
+<div class="card"><h3>⚙️ Indústria no Brasil</h3><p>Industrialização <b>recente</b>. Antes, produtos vinham da <b>Europa</b>. 1840: maior produtor de <b>café</b> → capital → indústrias no <b>Sudeste</b> (SP e RJ).</p>
+<ul><li><b>Não duráveis:</b> acabam (biscoito, bebida, higiene, palito de picolé, bolacha)</li><li><b>Duráveis:</b> geladeira, TV, móveis, carros</li><li><b>Intermediários:</b> peças e máquinas (pneus, ferramentas)</li><li><b>Base:</b> semiacabados (aço, ferro, refinarias)</li></ul><p>Lápis: madeira de pinheiro · bolacha: farinha de trigo.</p></div>
+<div class="card"><h3>🗺️ Indústria nas regiões</h3><ul><li><b>Sudeste:</b> mais industrializada · automóveis (SP), siderurgia, petroquímica, naval (RJ), petróleo (RJ e ES)</li><li><b>Sul:</b> bem distribuída · alimentos e vestuário</li><li><b>Centro-Oeste:</b> agroindústrias e frigoríficos (MT, MS) · óleos e fertilizantes (MT) · remédios, roupas, calçados (GO)</li><li><b>Norte:</b> pouco expressiva · Zona Franca de Manaus (TV, celular, computador)</li><li><b>Nordeste:</b> Recife (têxtil e alimentos) · Salvador (Polo de Camaçari)</li></ul></div>
+<div class="card"><h3>🏠 Nós (Campos, RJ)</h3><p>Moramos no <b>Sudeste</b>: região mais industrializada, com petróleo no RJ e muita <b>cana-de-açúcar</b>.</p></div>`;show('summary')}
+$('#sumBack').addEventListener('click',home);
+
+$('#fsBtn').addEventListener('click',async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen({navigationUI:'hide'});else await document.exitFullscreen()}catch(e){}});
+home();
+}
+</script>
+</body>
+</html>
