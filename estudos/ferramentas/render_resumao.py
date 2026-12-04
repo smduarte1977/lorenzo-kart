@@ -8,11 +8,54 @@ sys.path.insert(0, os.path.dirname(__file__))
 from tts import synth
 
 W, H = 1080, 1920
+IM = [None]
 SR = 24000
 FB = '/usr/share/fonts/truetype/google-fonts/Poppins-Bold.ttf'
 FM = '/usr/share/fonts/truetype/google-fonts/Poppins-Medium.ttf'
 FE = '/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf'
 EMO = ImageFont.truetype(FE, 109)
+from fontTools.ttLib import TTFont
+FD = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
+_CM = set(TTFont(FB).getBestCmap())
+def is_emo(ch):
+    o = ord(ch)
+    return o >= 0x1F000 or 0x2600 <= o <= 0x27BF or 0x2300 <= o <= 0x23FF or 0x2B00 <= o <= 0x2BFF or o in (0x2122, 0x2139, 0x3030)
+def runs(text):
+    out = []
+    for ch in text:
+        if ch in '\ufe0f\u200d' or 0x1F3FB <= ord(ch) <= 0x1F3FF or (out and out[-1][0] == 'e' and out[-1][1].endswith('\u200d')):
+            if out and out[-1][0] == 'e': out[-1][1] += ch; continue
+        if ord(ch) in (0x2192, 0x2260, 0x2212) or (not is_emo(ch) and ord(ch) not in _CM and not ch.isspace()): k = 'd'
+        elif is_emo(ch) and ord(ch) not in (0x2192,): k = 'e'
+        else: k = 't'
+        if out and out[-1][0] == k and k != 'e': out[-1][1] += ch
+        else: out.append([k, ch])
+    return out
+_ec = {}
+def _emo(ch, size):
+    k = (ch, size)
+    if k not in _ec: _ec[k] = emoji_img(ch, size)
+    return _ec[k]
+def tlen(d, text, f):
+    w = 0
+    for k, r in runs(text):
+        if k == 't': w += d.textlength(r, font=f)
+        elif k == 'd': w += d.textlength(r, font=font(FD, int(f.size * 0.92)))
+        else:
+            e = _emo(r, int(f.size * 0.95)); w += (e.width + 6) if e is not None else 0
+    return w
+def dtext(d, xy, text, f, fill, im=None):
+    x, y = xy
+    for k, r in runs(text):
+        if k == 't': d.text((x, y), r, font=f, fill=fill); x += d.textlength(r, font=f)
+        elif k == 'd':
+            fd = font(FD, int(f.size * 0.92)); d.text((x, y + f.size * 0.08), r, font=fd, fill=fill); x += d.textlength(r, font=fd)
+        else:
+            e = _emo(r, int(f.size * 0.95))
+            if e is not None:
+                if im is not None: im.paste(e, (int(x + 3), int(y + f.size * 0.12)), e)
+                x += e.width + 6
+    return x
 _fc = {}
 def font(p, s):
     k = (p, s)
@@ -98,7 +141,7 @@ def wrap(d, text, f, maxw):
     lines = []; cur = ''
     for w in text.split():
         t = (cur + ' ' + w).strip()
-        if d.textlength(t, font=f) <= maxw: cur = t
+        if tlen(d, t, f) <= maxw: cur = t
         else:
             if cur: lines.append(cur)
             cur = w
@@ -115,17 +158,18 @@ def fit_lines(d, text, path, start, maxw, maxlines):
 
 def center_text(d, y, lines, f, fill, lh):
     for ln in lines:
-        w = d.textlength(ln, font=f); d.text(((W - w) / 2, y), ln, font=f, fill=fill); y += lh
+        w = tlen(d, ln, f); dtext(d, ((W - w) / 2, y), ln, f, fill, IM[0]); y += lh
     return y
 
 def base_frame(cap, ci, ncap, sc, si, nsc, titulo):
-    im = background(*cap['bg']); d = ImageDraw.Draw(im, 'RGBA')
+    im = background(*cap['bg']); d = ImageDraw.Draw(im, 'RGBA'); IM[0] = im
     f = font(FB, 34)
-    top = f'{titulo.upper()}  ·  {ci}/{ncap - 1}' if ci else titulo.upper()
+    if os.environ.get('AULAS'): top = f'{titulo.upper()} {ci + 1} DE {ncap}'
+    else: top = f'{titulo.upper()}  ·  {ci}/{ncap - 1}' if ci else titulo.upper()
     d.text((60, 70), top, font=f, fill=(255, 255, 255, 230))
     ic = emoji_img(cap['ic'], 52)
     if ic is not None: im.paste(ic, (60, 122), ic)
-    d.text((60 + (ic.width + 18 if ic is not None else 0), 118), cap['nm'], font=font(FB, 46), fill=(255, 255, 255))
+    dtext(d, (60 + (ic.width + 18 if ic is not None else 0), 118), cap['nm'], font(FB, 46), (255, 255, 255), im)
     # barra de progresso das cenas
     x0, x1, yb = 60, W - 60, 196
     d.rounded_rectangle([x0, yb, x1, yb + 12], 6, fill=(255, 255, 255, 60))
@@ -133,7 +177,7 @@ def base_frame(cap, ci, ncap, sc, si, nsc, titulo):
     d.rounded_rectangle([x0, yb, x0 + (x1 - x0) * p, yb + 12], 6, fill=(255, 214, 70))
     return im, d
 
-def draw_card(im, d, sc, answer=None, think_n=None):
+def draw_card(im, d, sc, answer=None, think_n=None, rep_n=None):
     em = sc.get('em', '')
     ei = emoji_img(em, 250) if em else None
     if ei is not None:
@@ -159,6 +203,12 @@ def draw_card(im, d, sc, answer=None, think_n=None):
         d.ellipse([cxx - r, cyy - r, cxx + r, cyy + r], fill=(255, 214, 70))
         f2 = font(FB, 140); s = str(think_n)
         d.text((cxx - d.textlength(s, font=f2) / 2, cyy - 105), s, font=f2, fill=(40, 30, 10))
+    if rep_n is not None:
+        f = font(FB, 60); t = 'Agora você! Repita'
+        e = emoji_img('🗣️', 80); tw = d.textlength(t, font=f)
+        x = int((W - tw - 100) / 2)
+        d.rounded_rectangle([x - 40, yend + 40, x + tw + 140, yend + 170], 40, fill=(255, 214, 70))
+        im.paste(e, (x, yend + 65), e); d.text((x + 100, yend + 68), t, font=f, fill=(40, 30, 10))
     if answer:
         fa, La = fit_lines(d, answer, FB, 76, W - 260, 2)
         ha = len(La) * int(fa.size * 1.25) + 80
@@ -175,7 +225,7 @@ def draw_caption(d, toks, cur):
     # quebrar tokens em linhas
     lines = []; line = []; wcur = 0
     for i, (t, w, lang) in enumerate(toks):
-        ww = d.textlength(w + ' ', font=f)
+        ww = tlen(d, w + ' ', f)
         if line and wcur + ww > maxw:
             lines.append(line); line = []; wcur = 0
         line.append(i); wcur += ww
@@ -186,15 +236,15 @@ def draw_caption(d, toks, cur):
     d.rounded_rectangle([40, y0 - 40, W - 40, y0 + 4 * lh + 30], 40, fill=(0, 0, 0, 95))
     y = y0
     for L in show:
-        tw = sum(d.textlength(toks[i][1] + ' ', font=f) for i in L)
+        tw = sum(tlen(d, toks[i][1] + ' ', f) for i in L)
         x = (W - tw) / 2
         for i in L:
             w, lang = toks[i][1], toks[i][2]
             if i == cur: col = (255, 214, 70)
             elif i < cur: col = (170, 225, 255) if lang == 'en' else (255, 255, 255)
             else: col = (255, 255, 255, 110) if lang == 'pt' else (170, 225, 255, 120)
-            d.text((x, y), w, font=fcur if i == cur else f, fill=col)
-            x += d.textlength(w + ' ', font=f)
+            dtext(d, (x, y), w, fcur if i == cur else f, col, IM[0])
+            x += tlen(d, w + ' ', f)
         y += lh
 
 async def render_cap(cap, ci, ncap, outdir, titulo):
@@ -223,6 +273,9 @@ async def render_cap(cap, ci, ncap, outdir, titulo):
             im, d = base_frame(cap, ci, ncap, sc, si, nsc, titulo); draw_card(im, d, sc); draw_caption(d, toks, k)
             emit(im, t1 - t0)
         tail = 0.6
+        if sc.get('rep'):
+            im, d = base_frame(cap, ci, ncap, sc, si, nsc, titulo); draw_card(im, d, sc, rep_n=sc['rep'])
+            emit(im, float(sc['rep'])); audio.append(np.zeros(int(SR * sc['rep']), np.float32))
         if sc.get('think'):
             for n in range(sc['think'], 0, -1):
                 im, d = base_frame(cap, ci, ncap, sc, si, nsc, titulo); draw_card(im, d, sc, think_n=n)
@@ -254,7 +307,7 @@ async def render_cap(cap, ci, ncap, outdir, titulo):
     with open(lst, 'w') as f:
         for p, dd in frames: f.write(f"file '{p}'\nduration {dd:.4f}\n")
         f.write(f"file '{frames[-1][0]}'\n")
-    out = f'{outdir}/p{ci}.mp4'
+    out = f"{outdir}/{os.environ.get('PREFIX', 'p')}{ci}.mp4"
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', lst, '-i', wav,
                     '-vf', 'fps=25,format=yuv420p', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '24', '-tune', 'stillimage',
                     '-c:a', 'aac', '-b:a', '96k', '-ar', '44100', '-movflags', '+faststart', '-shortest', out], check=True)

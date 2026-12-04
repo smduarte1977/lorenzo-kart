@@ -119,6 +119,14 @@ html,body{margin:0;height:100%;background:linear-gradient(160deg,#7b1fa2,#4a148c
 .vsheet .in{background:#fff;width:100%;max-width:640px;margin:0 auto;border-radius:22px 22px 0 0;padding:14px 14px calc(env(safe-area-inset-bottom) + 14px);display:grid;gap:8px}
 .vsheet button{border:0;background:var(--lilas);border-radius:14px;padding:13px;font:inherit;font-weight:800;font-size:16px;text-align:left;color:var(--roxo)}
 .unit.video{background:linear-gradient(90deg,#e1bee7,#fff)}
+.unit.aulas{background:linear-gradient(90deg,#d6ecff,#ffffff);box-shadow:0 4px 0 #8fc3ef}.unit.aulas .ic{background:#b9dcff}
+#aulas .au{padding:0 14px 30px;display:flex;flex-direction:column;gap:10px}
+#aulas video{width:100%;max-height:62vh;background:#000;border-radius:18px;aspect-ratio:9/16;object-fit:contain}
+.aurun{display:block;width:100%;border:0;border-radius:16px;padding:14px;font:inherit;font-weight:700;font-size:18px;background:#2bb24c;color:#fff;box-shadow:0 4px 0 #1b7a33}
+.aurun.go{animation:aupulse 1s ease-in-out infinite}
+@keyframes aupulse{50%{transform:scale(1.04)}}
+.auc{display:flex;align-items:center;gap:10px;background:#fff;color:#1d1a24;border:2px solid #e3dccf;border-radius:14px;padding:10px 12px;text-align:left;width:100%;font:inherit;font-size:16px}
+.auc b{flex:1}.auc span{color:#6c6577;font-size:14px}.auc.on{border-color:#2f8cff;background:#e8f3ff}
 </style>
 </head>
 <body>
@@ -161,6 +169,10 @@ html,body{margin:0;height:100%;background:linear-gradient(160deg,#7b1fa2,#4a148c
 </section>
 <div class="vsheet" id="vChSheet"><div class="in"><b style="color:var(--roxo);padding:4px">Ir para o assunto:</b><div id="vChList" style="display:grid;gap:8px"></div></div></div>
 
+<section class="screen" id="aulas">
+<div class="lhead"><button class="x" id="auBack" aria-label="Voltar">←</button><h2 style="margin:0;font-size:22px">📺 Aulas narradas</h2></div>
+<div class="au"><video id="auVid" controls playsinline preload="metadata"></video><button class="aurun" id="auRun"></button><div id="auList"></div></div>
+</section>
 <section class="screen" id="result"><div class="res" id="resBox"></div></section>
 
 <section class="screen" id="summary">
@@ -534,7 +546,7 @@ function home(){
   $('#hStreak').textContent='🔥 '+P.streak+(P.streak===1?' dia':' dias');
   $('#hStars').textContent='⭐ '+Object.values(P.stars).reduce((a,b)=>a+b,0)+' / '+UNITS.length*3;
   const st=n=>'★'.repeat(n)+'☆'.repeat(3-n);
-  let h=`<button class="toggle${P.auto?' on':''}" id="autoT"><span>🔊 Professora lê as perguntas e explica</span><span class="sw"></span></button><div class="vozes"><span>Voz:</span><button class="vz${P.voz==='francisca'?' on':''}" data-vz="francisca">👩 Francisca</button><button class="vz${P.voz==='thalita'?' on':''}" data-vz="thalita">👩‍🏫 Thalita</button></div>`+'<div class="sec">🏁 Corridas de treino</div>'+UNITS.map((u,i)=>`<button class="unit" data-u="${i}"><span class="ic">${u.ic}</span><span class="tx"><div class="nm">${esc(u.nm)}</div><div class="sb">${esc(u.sb)}</div></span><span class="stars" style="color:#e0a800">${st(P.stars[u.id]||0)}</span></button>`).join('');
+  let h=`<button class="toggle${P.auto?' on':''}" id="autoT"><span>🔊 Professora lê as perguntas e explica</span><span class="sw"></span></button><div class="vozes"><span>Voz:</span><button class="vz${P.voz==='francisca'?' on':''}" data-vz="francisca">👩 Francisca</button><button class="vz${P.voz==='thalita'?' on':''}" data-vz="thalita">👩‍🏫 Thalita</button></div><div class="sec">📺 Comece pela aula</div>`+`<button class="unit aulas" data-u="aulas"><span class="ic">📺</span><span class="tx"><div class="nm">Aulas narradas</div><div class="sb">${AU.length} aulas com a professora · ${Object.keys(P.auSeen||{}).length}/${AU.length} assistidas${P.auI?' · continuar da aula '+(P.auI+1):''}</div></span></button>`+'<div class="sec">🏁 Corridas de treino</div>'+UNITS.map((u,i)=>`<button class="unit" data-u="${i}"><span class="ic">${u.ic}</span><span class="tx"><div class="nm">${esc(u.nm)}</div><div class="sb">${esc(u.sb)}</div></span><span class="stars" style="color:#e0a800">${st(P.stars[u.id]||0)}</span></button>`).join('');
   if(P.miss.length)h+=`<button class="unit rev" data-u="rev"><span class="ic">🔁</span><span class="tx"><div class="nm">Revisar meus erros</div><div class="sb">${P.miss.length} pergunta${P.miss.length>1?'s':''} para treinar de novo</div></span></button>`;
   h+=`<div class="sec">🎬 Resumão em vídeo</div><button class="unit video" data-u="res"><span class="ic">🎬</span><span class="tx"><div class="nm">Resumão de Português</div><div class="sb">Toda a matéria em ~${Math.round(totalSec()/60)} min, com perguntas · ${P.resPos?'continuar da cena '+(P.resPos+1):P.resDone?'✅ assistido':'assista antes do simulado'}</div></span></button>`;
   h+=`<div class="sec">🏆 A grande final</div><button class="unit final" data-u="exam"><span class="ic">🏆</span><span class="tx"><div class="nm">Simulado da Prova</div><div class="sb">20 perguntas de todos os assuntos · ${P.best==null?'vale nota de 0 a 10':'melhor nota: '+String(P.best).replace('.',',')}</div></span></button>`;
@@ -545,7 +557,7 @@ function home(){
   show('home');
 }
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0)}
-$('#units').addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(!b)return;tone(500,.06,0);const u=b.dataset.u;
+$('#units').addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(!b)return;tone(500,.06,0);const u=b.dataset.u;if(u==='aulas'){openAU(P.auI||0);return}
   if(u==='exam')start({mode:'exam',name:'Simulado',qs:examSet()});
   else if(u==='sum')summary();
   else if(u==='res')openRes();
@@ -825,6 +837,17 @@ function summary(){
 }
 $('#sumBack').onclick=home;
 
+/* ---------- aulas narradas (vídeo) ---------- */
+const AU=[["📘", "Manual e texto instrucional", "1:39"], ["🗣️", "Modos verbais", "1:19"], ["🎤", "Entrevista", "1:20"], ["✏️", "Plural com S e Z", "1:06"], ["🔤", "Formas nominais", "1:10"], ["🔬", "Divulgação científica", "1:25"], ["👩‍🔬", "Biografia e pátrios", "1:24"], ["🤝", "Concordância verbal", "1:12"], ["🧩", "-ISAR ou -IZAR", "1:16"]];
+let auI=0;const auV=$('#auVid');
+function auStop(){try{if(typeof stopVoice==='function')stopVoice();else speechSynthesis.cancel()}catch(e){}}
+function auList(){const sn=P.auSeen||{};$('#auList').innerHTML=AU.map((c,i)=>`<button class="auc${i===auI?' on':''}" data-c="${i}">${c[0]} <b>${i+1}. ${esc(c[1])}</b><span>${sn[i]?'✅ ':''}${c[2]}</span></button>`).join('')}
+function auLoad(i,play){auI=i;P.auI=i;save();auV.src='aulas/a'+i+'.mp4';const r=$('#auRun');r.classList.remove('go');r.textContent='🏎️ Fazer a corrida: '+AU[i][1];auList();if(play){const p=auV.play();if(p&&p.catch)p.catch(()=>{})}}
+function openAU(i){auStop();show('aulas');auLoad(Math.min(i,AU.length-1),true)}
+$('#auList').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)auLoad(+b.dataset.c,true)});
+auV.addEventListener('ended',()=>{P.auSeen=P.auSeen||{};if(!P.auSeen[auI]){P.auSeen[auI]=1;P.xp+=20}P.auI=auI<AU.length-1?auI+1:0;save();auList();$('#auRun').classList.add('go');try{sWin()}catch(e){}});
+$('#auRun').addEventListener('click',()=>{auV.pause();const un=UNITS[auI];start({mode:'lesson',unit:un,name:un.nm,qs:take(un.pool,10)})});
+$('#auBack').addEventListener('click',()=>{auV.pause();home()});
 home();
 }
 </script>
