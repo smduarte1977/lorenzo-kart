@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#e63946">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Lorenzo English Race</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff7e8,#16141c);--card:light-dark(#ffffff,#24212d);--ink:light-dark(#1d1a24,#f6f2ff);--mute:light-dark(#6c6577,#a59fb3);--red:#e63946;--red2:#b71f2c;--yel:#ffc93c;--ok:#2bb24c;--ok2:#1f8a3a;--bad:#e63946;--line:light-dark(#ece3d3,#383344);--asf:light-dark(#3b3742,#0f0e13)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Fredoka,"Trebuchet MS",system-ui,sans-serif;overflow-x:clip;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.app{max-width:560px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.screen{display:none;flex:1;flex-direction:column}.screen.on{display:flex}
+/* topo da home */
+.hero{background:var(--red);color:#fff;padding:18px 18px 64px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;left:0;right:0;bottom:0;height:28px;background:conic-gradient(#fff 25%,#1d1a24 0 50%,#fff 0 75%,#1d1a24 0) 0 0/28px 28px;opacity:.95}
+.toprow{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.chip{background:rgba(0,0,0,.22);border-radius:99px;padding:6px 12px;font-weight:600;font-size:15px;white-space:nowrap}
+.fsbtn{background:rgba(0,0,0,.22);border-radius:12px;width:44px;height:44px;font-size:20px}
+.hero h1{font-size:34px;line-height:1.05;margin:14px 0 4px;font-weight:700}
+.hero p{margin:0;opacity:.92}
+.lvl{margin-top:14px;background:rgba(0,0,0,.22);border-radius:16px;padding:10px 12px}
+.lvl b{font-weight:600}
+.xpbar{height:12px;background:rgba(255,255,255,.3);border-radius:9px;margin-top:6px;overflow:hidden}
+.xpbar i{display:block;height:100%;background:var(--yel);border-radius:9px;transition:width .6s}
+.list{padding:0 16px 24px;margin-top:-36px;position:relative;display:grid;gap:12px}
+.unit{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:20px;padding:14px;text-align:left;box-shadow:0 4px 0 var(--line);width:100%;min-height:76px}
+.unit:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.ic{width:56px;height:56px;flex:none;border-radius:16px;background:var(--yel);display:grid;place-items:center;font-size:30px}
+.unit .tx{flex:1}.unit .nm{font-weight:600;font-size:19px;line-height:1.15}.unit .sb{color:var(--mute);font-size:14px}
+.stars{font-size:16px;letter-spacing:1px;white-space:nowrap}
+.unit.final{background:var(--asf);color:#fff;box-shadow:0 4px 0 #000}
+.unit.final .ic{background:var(--red)}.unit.final .sb{color:#d9d3e4}
+.unit.rev .ic{background:#ffd9dc}
+.sec{font-weight:600;color:var(--mute);font-size:15px;margin:8px 4px -2px}
+/* lição */
+.lhead{display:flex;align-items:center;gap:10px;padding:14px 16px 6px}
+.x{width:44px;height:44px;border-radius:12px;background:var(--card);font-size:22px;flex:none}
+.track{flex:1;height:26px;background:var(--asf);border-radius:13px;position:relative;overflow:visible}
+.track:after{content:"";position:absolute;right:4px;top:4px;width:18px;height:18px;border-radius:3px;background:conic-gradient(#fff 25%,#000 0 50%,#fff 0 75%,#000 0) 0 0/9px 9px}
+.track .fill{position:absolute;left:0;top:0;bottom:0;background:var(--yel);border-radius:13px;transition:width .5s}
+.kart{position:absolute;top:-9px;font-size:30px;transform:translateX(-50%) scaleX(-1);transition:left .5s;line-height:1}
+.hearts{font-weight:600;white-space:nowrap;font-size:15px}
+.combo{text-align:center;height:26px;font-weight:600;color:var(--red);font-size:16px}
+.qbox{flex:1;padding:6px 18px 150px;display:flex;flex-direction:column;gap:14px}
+.tag{font-size:14px;font-weight:600;color:var(--mute)}
+.q{font-size:24px;line-height:1.25;font-weight:600;margin:0}
+.q .blank{display:inline-block;min-width:80px;border-bottom:3px solid var(--red);color:var(--red)}
+.big{font-size:84px;text-align:center;line-height:1.1}
+.say{align-self:flex-start;background:var(--yel);color:#1d1a24;border-radius:14px;padding:10px 16px;font-weight:600;min-height:44px}
+.say.huge{align-self:center;font-size:48px;width:120px;height:120px;border-radius:30px;box-shadow:0 6px 0 #d49b0c}
+.opts{display:grid;gap:10px}
+.opts.two{grid-template-columns:1fr 1fr}
+.opt{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px;font-size:20px;font-weight:500;text-align:left;box-shadow:0 4px 0 var(--line);min-height:60px}
+.opt.emo{font-size:52px;text-align:center;padding:8px}
+.opt.tf{text-align:center;font-size:22px;font-weight:600;min-height:90px}
+.opt.right{background:#d9f7df;border-color:var(--ok);color:#135c25;box-shadow:0 4px 0 var(--ok)}
+.opt.wrong{background:#ffe0e3;border-color:var(--bad);color:#8f1420;box-shadow:0 4px 0 var(--bad);animation:shake .35s}
+.opt:disabled{cursor:default}
+.storybtn{align-self:flex-start;background:none;color:var(--red);font-weight:600;text-decoration:underline;padding:4px 0;min-height:36px}
+.story{background:var(--card);border-radius:18px;padding:16px;border:2px solid var(--line);font-size:17px}
+.story h3{margin:0 0 6px;font-size:21px}
+.story p{margin:0 0 10px}
+/* soletrar */
+.slots{min-height:66px;background:var(--card);border:2px dashed var(--line);border-radius:18px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.tile{width:48px;height:54px;border-radius:12px;background:var(--card);border:2px solid var(--line);box-shadow:0 4px 0 var(--line);font-size:26px;font-weight:600;text-transform:lowercase}
+.tile:disabled{opacity:.15}
+.slots .tile{background:var(--yel);color:#1d1a24;border-color:#d49b0c;box-shadow:0 3px 0 #d49b0c}
+.row{display:flex;gap:10px}
+.btn{flex:1;border-radius:16px;padding:14px;font-size:19px;font-weight:600;min-height:56px;background:var(--red);color:#fff;box-shadow:0 5px 0 var(--red2)}
+.btn.sec2{background:var(--card);color:var(--ink);box-shadow:0 5px 0 var(--line);border:2px solid var(--line)}
+.btn:disabled{opacity:.4}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--red2)}
+/* ligar */
+.match{display:grid;grid-template-columns:1fr 1.3fr;gap:10px}
+.match .col{display:grid;gap:10px;align-content:start}
+.m{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px;font-size:16px;text-align:left;box-shadow:0 3px 0 var(--line);min-height:60px}
+.m.sel{border-color:var(--yel);background:#fff3c8;color:#1d1a24}
+.m.done{background:#d9f7df;border-color:var(--ok);color:#135c25;opacity:.75}
+.m.no{animation:shake .35s;border-color:var(--bad)}
+/* painel de resposta */
+.fb{position:fixed;left:0;right:0;bottom:0;padding:16px 18px calc(16px + env(safe-area-inset-bottom));transform:translateY(110%);transition:transform .25s;z-index:5}
+.fb.on{transform:none}
+.fb .in{max-width:560px;margin:0 auto}
+.fb.good{background:#d9f7df;color:#135c25}.fb.bad{background:#ffe0e3;color:#8f1420}
+.fb h4{margin:0;font-size:24px}
+.fb p{margin:4px 0 12px;font-size:17px}
+.fb.good .btn{background:var(--ok);box-shadow:0 5px 0 var(--ok2)}
+/* resultado */
+.res{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:10px}
+.trophy{font-size:96px;line-height:1;animation:pop .6s}
+.res h2{font-size:34px;margin:0;line-height:1.1}
+.grade{font-size:84px;font-weight:700;color:var(--red);line-height:1}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;margin:8px 0}
+.stat{background:var(--card);border-radius:16px;padding:10px;border:2px solid var(--line)}
+.stat b{display:block;font-size:24px}
+.stat span{font-size:13px;color:var(--mute)}
+.revlist{width:100%;text-align:left;background:var(--card);border-radius:16px;padding:12px 14px;border:2px solid var(--line);font-size:15px;max-height:220px;overflow:auto}
+.revlist div{padding:6px 0;border-bottom:1px solid var(--line)}
+.res .btn{width:100%;flex:none}
+/* resumo */
+.sum{padding:0 16px 30px;display:grid;gap:12px}
+.box{background:var(--card);border-radius:18px;padding:14px 16px;border:2px solid var(--line)}
+.box h3{margin:0 0 6px;font-size:20px}
+.box p{margin:4px 0}
+.w{display:inline-flex;align-items:center;gap:4px;background:var(--yel);color:#1d1a24;border-radius:10px;padding:4px 10px;margin:3px 2px;font-weight:600;min-height:36px}
+.ex{color:var(--mute);font-size:15px}
+.hl{color:var(--red);font-weight:600}
+.conf{position:fixed;top:-20px;width:10px;height:16px;z-index:9;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.unit.vid{background:light-dark(#fff1e0,#3a2a1a);box-shadow:0 4px 0 #ffc58a}.unit.vid .ic{background:#ffd9ad}
+.rv{padding:0 14px 30px;display:flex;flex-direction:column;gap:10px}
+.rv video{width:100%;max-height:68vh;background:#000;border-radius:18px;aspect-ratio:9/16;object-fit:contain}
+.chap{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 12px;text-align:left;width:100%;font-size:16px;color:var(--ink)}
+.chap b{flex:1}.chap span{color:var(--mute);font-size:14px}
+.chap.on{border-color:#ff8a00;background:light-dark(#fff1e0,#3a2a1a)}
+</style>
+</head>
+<body>
+<div class="app">
+<section class="screen on" id="home">
+<div class="hero">
+<div class="toprow">
+<span class="chip" id="hStreak">🔥 0 dias</span>
+<span class="chip" id="hStars">⭐ 0</span>
+<button class="fsbtn" id="fsBtn" aria-label="Tela cheia">⛶</button>
+</div>
+<h1>Lorenzo English Race 🏎️</h1>
+<p>Cada lição é uma corrida. A final é a prova! Meta: <b>nota 10</b>.</p>
+<div class="lvl"><b id="hLvl">Nível 1 · Kart Novato</b> <span id="hXp" style="float:right">0 XP</span><div class="xpbar"><i id="hBar" style="width:0"></i></div></div>
+</div>
+<div class="list" id="units"></div>
+</section>
+<section class="screen" id="lesson">
+<div class="lhead">
+<button class="x" id="quit" aria-label="Sair">✕</button>
+<div class="track"><div class="fill" id="fill"></div><div class="kart" id="kart" style="left:4%">🏎️</div></div>
+<span class="hearts" id="count">1/10</span>
+</div>
+<div class="combo" id="combo"></div>
+<div class="qbox" id="qbox"></div>
+</section>
+<section class="screen" id="result"><div class="res" id="resBox"></div></section>
+<section class="screen" id="summary">
+<div class="lhead"><button class="x" id="sumBack" aria-label="Voltar">←</button><h2 style="margin:0;font-size:24px">📒 Resumo para a prova</h2></div>
+<div class="sum" id="sumBox"></div>
+</section>
+<section class="screen" id="resumao">
+<div class="lhead"><button class="x" id="rvBack" aria-label="Voltar">←</button><h2 style="margin:0;font-size:24px">🎬 Resumão em vídeo</h2></div>
+<div class="rv"><video id="rvVid" controls playsinline preload="metadata"></video><div id="rvList"></div></div>
+</section>
+</div>
+<div class="fb" id="fb"><div class="in"><h4 id="fbT"></h4><p id="fbP"></p><button class="btn" id="fbBtn" style="width:100%">Continuar</button></div></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.random()*a.length|0];
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+/* fala em inglês */
+let voice=null;
+function loadVoice(){try{const v=speechSynthesis.getVoices();voice=v.find(x=>/en[-_]US/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null}catch(e){}}
+try{loadVoice();speechSynthesis.onvoiceschanged=loadVoice}catch(e){}
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.82;if(voice)u.voice=voice;speechSynthesis.speak(u)}catch(e){}}
+/* sons */
+let ac=null;
+function tone(f,d,t0,type){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(.18,ac.currentTime+t0);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t0+d);o.connect(g).connect(ac.destination);o.start(ac.currentTime+t0);o.stop(ac.currentTime+t0+d)}catch(e){}}
+const sGood=()=>{tone(660,.15,0);tone(990,.25,.12)};
+const sBad=()=>{tone(180,.3,0,'square')};
+const sWin=()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.25,i*.13,'triangle'))};
+function confetti(n){const c=['#e63946','#ffc93c','#2bb24c','#3a86ff','#ff7bd5'];for(let i=0;i<n;i++){const d=document.createElement('i');d.className='conf';d.style.left=Math.random()*100+'vw';d.style.background=pick(c);d.style.animationDuration=(1.6+Math.random()*1.8)+'s';d.style.animationDelay=Math.random()*.4+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),4200)}}
+/* progresso salvo */
+const KEY='lorenzoEnglishRace1';
+let P={xp:0,stars:{},best:null,streak:0,last:'',miss:[]};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s)P=Object.assign(P,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
+const today=()=>new Date().toISOString().slice(0,10);
+function bumpStreak(){const t=today();if(P.last===t)return;const y=new Date(Date.now()-864e5).toISOString().slice(0,10);P.streak=P.last===y?P.streak+1:1;P.last=t}
+const LV=['Kart Novato','Piloto Júnior','Piloto Veloz','Piloto Pro','Campeão','Lenda do Kart'];
+const STORY=`<h3>A Day in Nature</h3><p>Last Saturday, Harry visited a farm with his family. He saw horses, ducks, and cows. The horses were faster than the ducks. Later, they walked through a forest and saw a deer and a monkey.</p><p>Harry learned that wild animals need food, clean water, and safe habitats. He also learned that plastic bags can hurt animals. Before going home, his family collected plastic bottles and recycled them.</p><p>Harry was happy because he helped protect the environment!</p>`;
+const STORY_TXT=STORY.replace(/<[^>]+>/g,' ');
+const mc=(q,a,wrong,x)=>Object.assign({t:'mc',q,a,opts:[a].concat(wrong)},x||{});
+const tf=(q,a,hint)=>({t:'tf',q,a,hint,say:q});
+const sp=(q,a,hint,emo)=>({t:'sp',q,a,hint,emo});
+const R=(q,a,w,h)=>mc(q,a,w,{story:1,hint:h,say:q});
+const READ=[
+R('Where did Harry go last Saturday?','To a farm.',['To a shopping mall.','To a hospital.'],'"Harry visited a farm" = Harry visitou uma fazenda.'),
+R('Which animals did he see in the forest?','A deer and a monkey.',['A lion and a tiger.','A dolphin and a whale.'],'"In the forest... a deer and a monkey" = um cervo e um macaco.'),
+R('What do animals need to survive?','Clean water, food, and safe habitats.',['Plastic and toys.','Cars and buildings.'],'Animais precisam de água limpa, comida e um lugar seguro.'),
+R('What did Harry and his family collect?','Plastic bottles.',['Flowers.','Books.'],'"Collected plastic bottles" = recolheram garrafas plásticas.'),
+R('Who did Harry visit the farm with?','His family.',['His teacher.','His friends.'],'"With his family" = com a família dele.'),
+R('Which animals did he see on the farm?','Horses, ducks, and cows.',['Lions, tigers, and bears.','Sharks and whales.'],'Na fazenda: horses (cavalos), ducks (patos), cows (vacas).'),
+R('The horses were ___ than the ducks.','faster',['slower','smaller'],'"The horses were faster than the ducks" = mais rápidos.'),
+R('What can hurt animals?','Plastic bags.',['Clean water.','Trees.'],'"Plastic bags can hurt animals" = sacolas plásticas machucam animais.'),
+R('Why was Harry happy?','He helped protect the environment.',['He bought a new toy.','He watched TV.'],'Ele ajudou a proteger o meio ambiente!'),
+R('When did Harry visit the farm?','Last Saturday.',['Last Monday.','Yesterday.'],'"Last Saturday" = sábado passado.'),
+R('What did the family do with the bottles?','They recycled them.',['They threw them in the river.','They sold them.'],'"Recycled them" = reciclaram.'),
+Object.assign(tf('Harry saw a lion in the forest.',false,'Na floresta ele viu a deer and a monkey (cervo e macaco).'),{story:1}),
+Object.assign(tf('Plastic bags can hurt animals.',true,'Está no texto: plastic bags can hurt animals.'),{story:1}),
+];
+const TF=[
+tf('Jellyfish are aquatic animals.',true,'Água-viva vive na água → aquatic = aquático.'),
+tf('Tigers eat only plants.',false,'Tigres comem carne! "Only plants" = só plantas → falso.'),
+tf('Recycling helps protect the environment.',true,'Reciclar ajuda o meio ambiente.'),
+tf('Whales should eat plastic bags and other types of litter.',false,'Lixo (litter) faz mal para as baleias!'),
+tf('Animals need care, food, and clean water.',true,'Animais precisam de cuidado, comida e água limpa.'),
+tf('Sharks live in the desert.',false,'Tubarão vive no mar, não no deserto.'),
+tf('Cows eat grass.',true,'Vacas comem grama (grass).'),
+tf('A giraffe has a short neck.',false,'A girafa tem pescoço LONGO (long neck). Short = curto.'),
+tf('The blue whale is the biggest animal in the world.',true,'A baleia-azul é o maior animal do mundo.'),
+tf('Lions eat bamboo.',false,'Quem come bambu é o panda!'),
+tf('Elephants have a long trunk.',true,'Trunk = tromba.'),
+tf('Zebras have black and white stripes.',true,'Stripes = listras.'),
+tf('Fish can live without water.',false,'Peixe precisa de água! Without = sem.'),
+tf('We should throw litter in the ocean.',false,'Nunca jogue lixo no oceano!'),
+tf('Dolphins are aquatic animals.',true,'Golfinhos vivem na água.'),
+tf('Pandas eat bamboo.',true,'Panda come bambu.'),
+tf('Plastic is good food for turtles.',false,'Plástico machuca as tartarugas.'),
+];
+const AN={zebra:'🦓',giraffe:'🦒',lion:'🦁',elephant:'🐘',panda:'🐼',deer:'🦌',snake:'🐍',rhinoceros:'🦏',wolf:'🐺',bear:'🐻',shark:'🦈',kangaroo:'🦘',scorpion:'🦂',whale:'🐋',monkey:'🐒',horse:'🐴',duck:'🦆',cow:'🐄',tiger:'🐯',turtle:'🐢',dolphin:'🐬'};
+const BANK=['Bear','Deer','Elephant','Lion','Panda','Rhinoceros','Snake','Wolf','Zebra','Giraffe'];
+const CLUES=[['It has black and white stripes.','Zebra','Stripes = listras.'],['It has a very long neck.','Giraffe','Long neck = pescoço comprido. Escreve-se g-i-r-a-f-f-e.'],['It is known as the king of the jungle.','Lion','King of the jungle = rei da selva.'],['It has a long trunk.','Elephant','Trunk = tromba. Escreve-se e-l-e-p-h-a-n-t (ph tem som de F).'],['It has black and white fur and eats bamboo.','Panda','Come bambu = panda. Termina com A: p-a-n-d-a.'],['It lives in the forest and has antlers.','Deer','Antlers = chifres do cervo.'],['It has no legs and can be dangerous.','Snake','No legs = sem pernas → cobra.'],['It has a big horn on its nose.','Rhinoceros','Horn on its nose = chifre no nariz.'],['It howls at the moon and lives in a pack.','Wolf','Howls = uiva → lobo.'],['It is big, has fur, and loves honey.','Bear','Loves honey = adora mel → urso.']];
+const clueQ=()=>{const c=pick(CLUES);return mc(c[0],c[1],shuffle(BANK.filter(b=>b!==c[1])).slice(0,3),{tag:'Word bank',hint:c[2],say:c[0]})};
+const ANK=Object.keys(AN);
+const picQ=()=>{const a=pick(ANK);return mc('What animal is this?',a,shuffle(ANK.filter(k=>k!==a)).slice(0,3),{emo:AN[a],hint:AN[a]+' = '+a})};
+const earQ=()=>{const a=pick(ANK);return {t:'mc',q:'Ouça e toque no animal:',a,opts:[a].concat(shuffle(ANK.filter(k=>k!==a)).slice(0,3)),ear:a,emoOpts:1,hint:'"'+a+'" = '+AN[a]}};
+const SPA=['giraffe','elephant','panda','zebra','lion','snake','bear','wolf','deer','shark','whale','kangaroo','monkey','turtle'];
+const spAQ=w=>()=>{w=typeof w==='string'?w:pick(SPA);return sp('Escreva em inglês:',w,'Escreve-se: '+w.toUpperCase().split('').join('-'),AN[w])};
+const MATCH1={t:'match',q:'Match each animal with its characteristic.',pairs:[['🦘 Kangaroo','It can run faster than horses.'],['🦈 Shark','It is an aquatic animal.'],['🦂 Scorpion','It can be dangerous.'],['🐋 Blue whale','It is the biggest animal in the world.'],['🦒 Giraffe','It has a long neck.']],hint:'Igual à revisão: Kangaroo-C, Shark-E, Scorpion-D, Blue whale-A, Giraffe-B.'};
+const MATCH2={t:'match',q:'Match the animal with the clue.',pairs:[['🦓 Zebra','black and white stripes'],['🐘 Elephant','a long trunk'],['🐼 Panda','eats bamboo'],['🦁 Lion','king of the jungle'],['🦒 Giraffe','a very long neck']],hint:'Zebra-listras, Elephant-tromba, Panda-bambu, Lion-rei, Giraffe-pescoço.'};
+const ANIMALS=[MATCH1,MATCH2,clueQ,clueQ,clueQ,clueQ,picQ,picQ,earQ,earQ,spAQ('giraffe'),spAQ('elephant'),spAQ('panda'),spAQ(),spAQ()];
+const CW=['buildings','fields','countryside','city'];
+const C=(q,a,h)=>mc(q,a,CW.filter(w=>w!==a),{tag:'City – Countryside – Buildings – Fields',hint:h,say:q.replace('___',a)});
+const CITY=[
+C('There are many tall ___ in the city.','buildings','Tall buildings = prédios altos.'),
+C('Cows and horses can live in the ___.','fields','Fields = campos/pastos, onde vacas e cavalos vivem.'),
+C('Farmers work in the ___.','countryside','Countryside = campo/interior, onde os fazendeiros trabalham.'),
+C('A big city has many people, cars, and ___.','buildings','Na cidade tem PRÉDIOS (buildings). Fields (campos) ficam no interior — essa você errou na revisão, atenção!'),
+C('The ___ is quiet and has farms and animals.','countryside','Quieto, com fazendas = countryside.'),
+C('There is a lot of traffic in the ___.','city','Traffic = trânsito → city.'),
+C('Horses eat grass in the ___.','fields','Grama no pasto = fields.'),
+C('My school is in the ___, near many shops.','city','Muitas lojas = city.'),
+mc('What does "buildings" mean?','prédios',['campos','fazendeiros'],{hint:'Buildings = prédios.',say:'buildings'}),
+mc('What does "fields" mean?','campos',['prédios','cidade'],{hint:'Fields = campos/pastos.',say:'fields'}),
+mc('What does "countryside" mean?','campo / interior',['cidade grande','prédio'],{hint:'Countryside = campo, interior.',say:'countryside'}),
+sp('Escreva em inglês: prédios','buildings','b-u-i-l-d-i-n-g-s (tem um U escondido!)','🏢'),
+sp('Escreva em inglês: campos','fields','f-i-e-l-d-s','🌾'),
+sp('Escreva em inglês: cidade','city','c-i-t-y','🏙️'),
+tf('Cows live in tall buildings.',false,'Vacas vivem nos fields, não em prédios!'),
+tf('A city has many cars and buildings.',true,'Cidade = carros e prédios.'),
+];
+const CP=(q,a,w,h)=>mc(q,a,[w],{tag:'Comparatives & superlatives',hint:h,say:q.replace('...',a)});
+const T1='Tem THAN → use -ER (comparando 2).',T2='Tem ONE OF / THE → use THE + -EST (o mais de todos).';
+const COMP=[
+CP('An elephant is ... than a deer.','bigger','biggest',T1),
+CP('The blue whale is one of ... animals in the world.','the largest','larger',T2),
+CP('A cheetah is ... than a turtle.','faster','fastest',T1),
+CP('The giraffe is ... than a zebra.','taller','tallest',T1),
+CP('The lion is one of ... wild animals.','the strongest','stronger',T2),
+CP('A mouse is ... than a cat.','smaller','smallest',T1),
+CP('The cheetah is ... animal in the world.','the fastest','faster',T2),
+CP('A turtle is ... than a rabbit.','slower','slowest',T1),
+CP('The giraffe is ... animal in the world.','the tallest','taller',T2),
+CP('Horses are ... than ducks.','faster','fastest',T1),
+CP('A snake is ... than a worm.','longer','longest',T1),
+CP('The elephant is one of ... land animals.','the biggest','bigger',T2),
+mc('Quando eu uso -ER + THAN?','Comparando 2 coisas',['Para o mais de todos','Para o passado'],{hint:'bigger THAN = maior QUE. Sempre 2 coisas.'}),
+mc('Quando eu uso THE + -EST?','O mais de todos',['Comparando 2 coisas','Para o passado'],{hint:'THE biggest = O maior de todos.'}),
+mc('big → ?','bigger',['biger','bigest'],{hint:'BIG dobra o G: big-G-er = bigger, big-G-est = biggest.',say:'big, bigger, biggest'}),
+sp('Escreva: big → maior (comparativo)','bigger','b-i-g-g-e-r (dois G!)','🐘'),
+sp('Escreva: tall → o mais alto','tallest','t-a-l-l-e-s-t','🦒'),
+];
+const PA=(q,a,b,h)=>mc(q,a,[b],{tag:'Simple past',hint:h||'Passado: verbo + ED. "'+b+'" → "'+a+'".',say:q.replace('___',a)});
+const PAST=[
+PA('Yesterday, we ___ the school garden.','cleaned','clean','Yesterday = ontem → passado: clean + ED = cleaned.'),
+PA('Last Sunday, my family ___ a movie about animals.','watched','watch','Last Sunday → passado: watch + ED = watched.'),
+PA('The students ___ plastic bottles.','collected','collect'),
+PA('Lucas ___ his grandparents last weekend.','visited','visit','Last weekend → visit + ED = visited.'),
+PA('We ___ trees last month.','planted','plant','Last month → plant + ED = planted.'),
+PA('Harry ___ a farm last Saturday.','visited','visit'),
+PA('They ___ the bottles yesterday.','recycled','recycle','Recycle já termina em E → só põe D: recycled.'),
+PA('I ___ football yesterday.','played','play'),
+PA('She ___ her mother last night.','helped','help'),
+PA('We ___ to school yesterday.','walked','walk'),
+PA('My dog ___ over the fence yesterday.','jumped','jump'),
+mc('Qual palavra mostra que é PASSADO?','yesterday',['tomorrow','now'],{hint:'Yesterday (ontem), last week, last month = passado → +ED.'}),
+mc('What is the past of PLAY?','played',['plaied','playing'],{hint:'play + ED = played.',say:'play, played'}),
+mc('What is the past of CLEAN?','cleaned',['clend','cleaning'],{hint:'Não esqueça o E antes do D: c-l-e-a-n-e-d.',say:'clean, cleaned'}),
+sp('Escreva o passado de CLEAN:','cleaned','c-l-e-a-n-e-d (clean + ed)','🧹'),
+sp('Escreva o passado de WATCH:','watched','w-a-t-c-h-e-d (watch + ed)','📺'),
+sp('Escreva o passado de COLLECT:','collected','c-o-l-l-e-c-t-e-d (dois L)','♻️'),
+sp('Escreva o passado de VISIT:','visited','v-i-s-i-t-e-d','👵'),
+sp('Escreva o passado de PLANT:','planted','p-l-a-n-t-e-d','🌳'),
+];
+const ON=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+const TE=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+const W=n=>n<20?ON[n]:TE[n/10|0]+(n%10?'-'+ON[n%10]:'');
+const uniq=(a,b,gen)=>{const s=[a];for(const x of b)if(x&&!s.includes(x))s.push(x);let k=1;while(s.length<3){const g=gen(k++);if(!s.includes(g))s.push(g)}return s.slice(1,3)};
+const numW=()=>{const n=rnd(11,99),t=n/10|0,u=n%10;let c=[];if(n<20)c.push(W((n-10)*10));else{if(u)c.push(ON[t+10]+'-'+ON[u]);else c.push(ON[t+10]);const r=u*10+t;if(r>=10&&r!==n)c.push(W(r))}return mc('How do you write '+n+'?',W(n),uniq(W(n),c,k=>W(((n-11+k*7)%89)+11)),{tag:'Numbers',hint:n+' = '+W(n)+'. TEEN = 13 a 19; TY = 20, 30, 40...',say:String(n)})};
+const numR=()=>{const n=rnd(12,99),r=(n%10)*10+(n/10|0);return mc('Which number is '+W(n)+'?',String(n),uniq(String(n),[r>=10&&r!==n?String(r):'',String(n<90?n+10:n-10)],k=>String(n-k)),{tag:'Numbers',hint:W(n)+' = '+n,say:W(n)})};
+const numM=()=>{const a=rnd(2,9),b=rnd(2,9),v=a*b;return mc(a+' times '+b+' equals:',W(v),uniq(W(v),[W(v+2),W(Math.abs(v-2))],k=>W(v+k+2)),{tag:'Numbers',hint:a+' × '+b+' = '+v+' = '+W(v),say:a+' times '+b})};
+const numE=()=>{const a=rnd(2,9),b=rnd(2,5),c=rnd(1,10),d=rnd(1,Math.min(9,a*b+c-1)),v=a*b+c-d;return mc(a+' × '+b+' + '+c+' − '+d+' =',W(v),uniq(W(v),[W(v+2),W(v+d+d)],k=>W(v+k+3)),{tag:'Numbers',hint:'Primeiro a multiplicação: '+a+'×'+b+'='+(a*b)+', +'+c+' = '+(a*b+c)+', −'+d+' = '+v+' ('+W(v)+')'})};
+const numL=()=>{const n=rnd(11,99),r=(n%10)*10+(n/10|0);return {t:'mc',q:'Ouça e toque no número:',a:String(n),opts:[String(n)].concat(uniq(String(n),[r>=10&&r!==n?String(r):'',n<20?String((n-10)*10):''],k=>String(((n-11+k*7)%89)+11))),ear:W(n),hint:W(n)+' = '+n}};
+const NUM=[
+mc('How do you write 18?','eighteen',['eighty'],{tag:'Numbers',hint:'18 = eighteen (TEEN). 80 = eighty (TY).',say:'eighteen'}),
+mc('How do you write 45?','forty-five',['fourteen-five'],{tag:'Numbers',hint:'40 = forty (sem U!) + five.',say:'forty-five'}),
+mc('Which number is ninety-two?','92',['29'],{tag:'Numbers',hint:'ninety = 90, two = 2 → 92.',say:'ninety-two'}),
+mc('Six times three equals:','eighteen',['sixteen'],{tag:'Numbers',hint:'6 × 3 = 18 = eighteen.',say:'six times three'}),
+mc('8 × 2 + 10 − 4 =','twenty-two',['twenty-four'],{tag:'Numbers',hint:'8×2=16, +10=26, −4=22 = twenty-two.'}),
+numW,numW,numR,numR,numM,numE,numE,numL,numL,
+];
+const UNITS=[
+{id:'read',ic:'📖',nm:'A Day in Nature',sb:'Leitura e perguntas do texto',pool:READ,intro:1},
+{id:'tf',ic:'✅',nm:'True or False',sb:'Verdadeiro ou falso',pool:TF},
+{id:'animals',ic:'🦒',nm:'Animals',sb:'Ligar, word bank e soletrar',pool:ANIMALS},
+{id:'city',ic:'🏙️',nm:'City & Countryside',sb:'Buildings, fields, countryside',pool:CITY},
+{id:'comp',ic:'📏',nm:'Bigger & Biggest',sb:'Comparativos e superlativos',pool:COMP},
+{id:'past',ic:'⏪',nm:'Simple Past',sb:'cleaned, watched, visited...',pool:PAST},
+{id:'num',ic:'🔢',nm:'Numbers',sb:'Escrever números e contas',pool:NUM},
+];
+const mat=x=>typeof x==='function'?x():JSON.parse(JSON.stringify(x));
+function take(pool,n){const s=shuffle(pool);const out=[];for(let i=0;out.length<n;i++)out.push(mat(s[i%s.length]));return out}
+function examSet(){return [].concat(take(READ.slice(0,11),3),take(TF,3),[mat(MATCH1)],take(CITY.slice(0,8),2),take(COMP.slice(0,12),3),take(PAST.slice(0,11),2),take(PAST.slice(14),1),take(ANIMALS.slice(2,6),2),take(ANIMALS.slice(10,13),1),take(NUM.slice(0,5),1),take(NUM.slice(5,12),1))}
+function home(){
+const lv=Math.floor(P.xp/150);
+$('#hLvl').textContent='Nível '+(lv+1)+' · '+LV[Math.min(lv,LV.length-1)];
+$('#hXp').textContent=P.xp+' XP';$('#hBar').style.width=(P.xp%150)/1.5+'%';
+$('#hStreak').textContent='🔥 '+P.streak+(P.streak===1?' dia':' dias');
+$('#hStars').textContent='⭐ '+Object.values(P.stars).reduce((a,b)=>a+b,0);
+const st=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+let h=`<div class="sec">Comece por aqui</div><button class="unit vid" data-u="vid"><span class="ic">🎬</span><span class="tx"><div class="nm">Resumão em vídeo</div><div class="sb">${P.rv?'✅ assistido · ':''}9 aulinhas · 18 min · ${P.rvI?'continuar da parte '+P.rvI:'toda a matéria'}</div></span></button>`;
+h+='<div class="sec">Corridas de treino</div>'+UNITS.map((u,i)=>`<button class="unit" data-u="${i}"><span class="ic">${u.ic}</span><span class="tx"><div class="nm">${esc(u.nm)}</div><div class="sb">${esc(u.sb)}</div></span><span class="stars" style="color:#e0a800">${st(P.stars[u.id]||0)}</span></button>`).join('');
+if(P.miss.length)h+=`<button class="unit rev" data-u="rev"><span class="ic">🔁</span><span class="tx"><div class="nm">Revisar meus erros</div><div class="sb">${P.miss.length} pergunta${P.miss.length>1?'s':''} para treinar de novo</div></span></button>`;
+h+=`<div class="sec">A grande final</div><button class="unit final" data-u="exam"><span class="ic">🏆</span><span class="tx"><div class="nm">Simulado da Prova</div><div class="sb">20 perguntas, igual à revisão · ${P.best==null?'vale nota de 0 a 10':'melhor nota: '+String(P.best).replace('.',',')}</div></span></button>`;
+h+=`<button class="unit" data-u="sum"><span class="ic">📒</span><span class="tx"><div class="nm">Resumo para a prova</div><div class="sb">As regras e as palavras mais difíceis</div></span></button>`;
+$('#units').innerHTML=h;
+show('home');
+}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0)}
+$('#units').addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(!b)return;tone(500,.06,0);const u=b.dataset.u;
+if(u==='vid')openRV(P.rvI||0);
+else if(u==='exam')start({mode:'exam',name:'Simulado',qs:examSet()});
+else if(u==='sum')summary();
+else if(u==='rev')start({mode:'rev',name:'Revisão',qs:shuffle(P.miss).slice(0,10).map(mat)});
+else{const un=UNITS[+u];start({mode:'lesson',unit:un,name:un.nm,qs:take(un.pool,10)})}});
+let S=null;
+function start(o){S=Object.assign({i:0,ok:0,err:0,combo:0,best:0,total:o.qs.length,xp:0,wrongs:[],storyOpen:!!(o.unit&&o.unit.intro)},o);S.queue=o.qs;show('lesson');render()}
+function progress(){const p=S.ok/S.total*100;$('#fill').style.width=p+'%';$('#kart').style.left=Math.max(4,Math.min(90,p))+'%';$('#count').textContent=Math.min(S.ok+1,S.total)+'/'+S.total}
+function render(){
+progress();
+const q=S.cur=S.queue[S.i];S.answered=false;S.qerr=0;
+$('#combo').textContent=S.combo>=3?'🔥 '+S.combo+' seguidas!':'';
+let h='';
+if(q.tag)h+=`<div class="tag">${esc(q.tag)}</div>`;
+if(q.story)h+=`<button class="storybtn" id="stBtn">${S.storyOpen?'Esconder o texto ▲':'📖 Ver o texto'}</button>`+(S.storyOpen?`<div class="story">${STORY}<button class="say" id="stSay">🔊 Ouvir o texto</button></div>`:'');
+const qt=esc(q.q).replace(/___|\.\.\./,'<span class="blank">&nbsp;?&nbsp;</span>');
+if(q.t==='mc'){
+h+=`<p class="q">${qt}</p>`;
+if(q.emo)h+=`<div class="big">${q.emo}</div>`;
+if(q.ear)h+=`<button class="say huge" id="earBtn" aria-label="Ouvir">🔊</button>`;
+else if(q.say)h+=`<button class="say" id="sayBtn">🔊 Ouvir</button>`;
+const os=shuffle(q.opts);
+h+=`<div class="opts${q.emoOpts?' two':''}">`+os.map(o=>`<button class="opt${q.emoOpts?' emo':''}" data-v="${esc(o)}">${q.emoOpts?AN[o]:esc(o)}</button>`).join('')+'</div>';
+}else if(q.t==='tf'){
+h+=`<div class="tag">True or false?</div><p class="q">${qt}</p><button class="say" id="sayBtn">🔊 Ouvir</button><div class="opts two"><button class="opt tf" data-v="true">✅<br>TRUE</button><button class="opt tf" data-v="false">❌<br>FALSE</button></div>`;
+}else if(q.t==='sp'){
+const dec=shuffle('abcdeilmnorstu'.split('').filter(c=>!q.a.includes(c))).slice(0,2);
+q.tiles=shuffle(q.a.split('').concat(dec));S.typed=[];
+h+=`<p class="q">${esc(q.q)}</p>${q.emo?`<div class="big" style="font-size:70px">${q.emo}</div>`:''}<button class="say" id="sayBtn">🔊 Ouvir a palavra</button><div class="slots" id="slots"></div><div class="tiles" id="tiles">`+q.tiles.map((c,i)=>`<button class="tile" data-i="${i}">${esc(c)}</button>`).join('')+`</div><div class="row"><button class="btn sec2" id="del">⌫ Apagar</button><button class="btn" id="chk" disabled>Verificar</button></div>`;
+q.say=q.a;
+}else if(q.t==='match'){
+const L=shuffle(q.pairs.map((p,i)=>[p[0],i])),Rr=shuffle(q.pairs.map((p,i)=>[p[1],i]));S.sel=null;S.left=q.pairs.length;
+h+=`<p class="q" style="font-size:21px">${esc(q.q)}</p><div class="tag">Toque no animal e depois na frase certa.</div><div class="match"><div class="col">`+L.map(x=>`<button class="m" data-l="${x[1]}">${esc(x[0])}</button>`).join('')+`</div><div class="col">`+Rr.map(x=>`<button class="m" data-r="${x[1]}">${esc(x[0])}</button>`).join('')+`</div></div>`;
+}
+$('#qbox').innerHTML=h;
+if(q.ear)setTimeout(()=>say(q.ear),350);
+if(q.t==='sp')setTimeout(()=>say(q.a),350);
+}
+$('#qbox').addEventListener('click',e=>{
+const q=S.cur,t=e.target.closest('button');if(!t)return;
+if(t.id==='stBtn'){S.storyOpen=!S.storyOpen;const sv=S.answered;render();S.answered=sv;return}
+if(t.id==='stSay'){say(STORY_TXT);return}
+if(t.id==='sayBtn'){say(q.say||q.q);return}
+if(t.id==='earBtn'){say(q.ear);return}
+if(S.answered)return;
+if(q.t==='mc'||q.t==='tf'){if(!t.dataset.v)return;
+const v=t.dataset.v,good=q.t==='tf'?String(q.a)===v:v===q.a;
+document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;const bv=b.dataset.v;if(q.t==='tf'?String(q.a)===bv:bv===q.a)b.classList.add('right')});
+if(!good)t.classList.add('wrong');
+answer(good);
+}else if(q.t==='sp'){
+if(t.dataset.i!=null&&t.closest('#tiles')){S.typed.push(+t.dataset.i);t.disabled=true;drawSlots()}
+else if(t.closest('#slots')){const k=+t.dataset.k;const ix=S.typed.splice(k,1)[0];document.querySelector(`#tiles [data-i="${ix}"]`).disabled=false;drawSlots()}
+else if(t.id==='del'){const ix=S.typed.pop();if(ix!=null)document.querySelector(`#tiles [data-i="${ix}"]`).disabled=false;drawSlots()}
+else if(t.id==='chk'){const w=S.typed.map(i=>q.tiles[i]).join('');answer(w===q.a,w)}
+}else if(q.t==='match'){
+if(t.dataset.l!=null&&!t.classList.contains('done')){document.querySelectorAll('.m.sel').forEach(b=>b.classList.remove('sel'));t.classList.add('sel');S.sel=+t.dataset.l;say(t.textContent.replace(/^\S+\s/,''))}
+else if(t.dataset.r!=null&&S.sel!=null&&!t.classList.contains('done')){
+if(+t.dataset.r===S.sel){t.classList.add('done');const l=document.querySelector(`[data-l="${S.sel}"]`);l.classList.remove('sel');l.classList.add('done');S.sel=null;sGood();if(--S.left===0)answer(S.qerr===0)}
+else{S.qerr++;sBad();t.classList.remove('no');void t.offsetWidth;t.classList.add('no')}}
+}
+});
+function drawSlots(){const q=S.cur;$('#slots').innerHTML=S.typed.map((ix,k)=>`<button class="tile" data-k="${k}">${esc(q.tiles[ix])}</button>`).join('');$('#chk').disabled=!S.typed.length}
+const PRAISE=['Great job! 🎉','Awesome! 🚀','Excellent! ⭐','Perfect! 🏁','Mandou bem! 💪','Very good! 🔥','Amazing! 🏎️'];
+function answer(good,typed){
+const q=S.cur;S.answered=true;
+if(good){S.ok++;S.combo++;S.best=Math.max(S.best,S.combo);const g=10+(S.combo>=3?5:0);S.xp+=g;sGood();
+if(S.mode==='rev')P.miss=P.miss.filter(m=>m.q!==q.q||m.a!==q.a);
+fb(true,pick(PRAISE),(q.t==='match'?'Tudo ligado certinho!':'')+' +'+g+' XP'+(S.combo>=3?' (bônus de sequência!)':''));
+if(S.combo===5||S.combo===10)confetti(30);
+}else{S.err++;S.combo=0;sBad();
+S.wrongs.push(q);
+if(!P.miss.some(m=>m.q===q.q&&m.a===q.a)&&q.t!=='match'){P.miss.push(JSON.parse(JSON.stringify(q)));if(P.miss.length>40)P.miss.shift()}
+if(q.t==='match'){S.ok++;fb(false,'Quase! Você terminou, mas errou '+S.qerr+'x.',q.hint||'');}
+else{
+const ans=q.t==='tf'?(q.a?'TRUE':'FALSE'):q.a;
+fb(false,'Quase! A resposta é: '+ans,(typed?'Você escreveu "'+typed+'". ':'')+(q.hint||''));
+if(S.mode!=='exam')S.queue.push(mat(q));
+}
+}
+if(S.mode==='exam'&&!good&&q.t!=='match')S.ok++;
+save();progress();
+}
+function fb(good,t,p){$('#fb').className='fb on '+(good?'good':'bad');$('#fbT').textContent=t;$('#fbP').textContent=p;if(!good&&S.cur.say&&S.cur.t!=='tf')setTimeout(()=>say(String(S.cur.a)),300)}
+$('#fbBtn').addEventListener('click',()=>{$('#fb').className='fb';S.i++;if(S.i>=S.queue.length)finish();else render()});
+$('#quit').addEventListener('click',()=>{$('#fb').className='fb';try{speechSynthesis.cancel()}catch(e){}home()});
+function finish(){
+bumpStreak();P.xp+=S.xp;
+let h='';
+if(S.mode==='exam'){
+const right=S.total-S.wrongs.length,nota=Math.round(right/S.total*100)/10;
+P.best=P.best==null?nota:Math.max(P.best,nota);
+const ten=nota===10;
+h=`<div class="trophy">${ten?'🏆':nota>=8?'🥈':'🏎️'}</div><h2>${ten?'NOTA 10! Campeão!':nota>=8?'Quase lá, piloto!':'Bora treinar mais!'}</h2><div class="grade">${String(nota).replace('.',',')}</div><div class="ex">${right} de ${S.total} certas</div>`;
+if(S.wrongs.length)h+=`<div class="revlist"><b>Para revisar:</b>`+S.wrongs.map(w=>`<div>${esc(w.q)}<br><span class="hl">${esc(w.t==='tf'?(w.a?'TRUE':'FALSE'):w.t==='match'?'Ligar: veja a dica':w.a)}</span></div>`).join('')+'</div>';
+if(ten){sWin();confetti(120)}else sWin();
+}else{
+const stars=S.err===0?3:S.err<=2?2:1;
+if(S.unit)P.stars[S.unit.id]=Math.max(P.stars[S.unit.id]||0,stars);
+h=`<div class="trophy">🏁</div><h2>Corrida completa!</h2><div style="font-size:52px;color:#e0a800;letter-spacing:4px">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div><div class="stats"><div class="stat"><b>+${S.xp}</b><span>XP</span></div><div class="stat"><b>${S.err}</b><span>erros</span></div><div class="stat"><b>${S.best}</b><span>melhor sequência</span></div></div><div class="ex">${stars===3?'Perfeito! Sem erros!':'Erre menos para ganhar 3 estrelas ⭐⭐⭐'}</div>`;
+sWin();confetti(stars===3?90:40);
+}
+h+=`<button class="btn" id="again">🔁 Correr de novo</button><button class="btn sec2" id="toHome">🏠 Voltar ao início</button>`;
+save();$('#resBox').innerHTML=h;show('result');
+const last={...S};
+$('#again').onclick=()=>{if(last.mode==='exam')start({mode:'exam',name:'Simulado',qs:examSet()});else if(last.mode==='rev'){P.miss.length?start({mode:'rev',name:'Revisão',qs:shuffle(P.miss).slice(0,10).map(mat)}):home()}else start({mode:'lesson',unit:last.unit,name:last.name,qs:take(last.unit.pool,10)})};
+$('#toHome').onclick=home;
+}
+function summary(){
+const w=a=>a.map(x=>`<button class="w" data-s="${esc(x)}">🔊 ${esc(x)}</button>`).join('');
+$('#sumBox').innerHTML=`
+<div class="box"><h3>⚠️ Atenção, Lorenzo!</h3><p>Essas você quase errou na revisão. Treine a escrita:</p>${w(['cleaned','watched','giraffe','elephant','panda','buildings'])}<p class="ex">Na cidade tem <b>buildings</b> (prédios). <b>Fields</b> (campos) ficam no interior.</p></div>
+<div class="box"><h3>📏 Bigger ou biggest?</h3><p>Tem <span class="hl">THAN</span>? Use <b>-ER</b>: An elephant is <b>bigger than</b> a deer.</p><p>Tem <span class="hl">THE</span> ou <span class="hl">ONE OF</span>? Use <b>THE -EST</b>: the <b>tallest</b> animal.</p>${w(['big, bigger, the biggest','tall, taller, the tallest','fast, faster, the fastest','strong, stronger, the strongest','large, larger, the largest'])}</div>
+<div class="box"><h3>⏪ Simple past</h3><p>Viu <span class="hl">yesterday</span>, <span class="hl">last</span> Sunday, <span class="hl">last</span> month? → verbo + <b>ED</b>.</p>${w(['cleaned','watched','collected','visited','planted','recycled'])}</div>
+<div class="box"><h3>🦒 Animais</h3><p>stripes = listras · long neck = pescoço comprido · trunk = tromba · king of the jungle = rei da selva · bamboo = bambu · aquatic = aquático · dangerous = perigoso</p>${w(['zebra','giraffe','lion','elephant','panda','kangaroo','shark','scorpion','blue whale'])}</div>
+<div class="box"><h3>🏙️ City × Countryside</h3><p><b>city</b> = cidade · <b>buildings</b> = prédios · <b>countryside</b> = campo/interior · <b>fields</b> = campos/pastos</p>${w(['city','buildings','countryside','fields'])}</div>
+<div class="box"><h3>🔢 Números</h3><p><b>TEEN</b> = 13 a 19 (eighteen = 18). <b>TY</b> = dezenas (eighty = 80).</p><p><b>forty</b> se escreve SEM U! 45 = forty-five.</p><p>Na conta, multiplique primeiro: 8 × 2 + 10 − 4 = 16 + 10 − 4 = <b>22 = twenty-two</b>.</p>${w(['eighteen','eighty','forty-five','ninety-two','twenty-two'])}</div>`;
+show('summary');
+}
+$('#sumBox').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)say(b.dataset.s)});
+/* ---------- resumão em vídeo ---------- */
+const RV=[['🏁','Abertura','0:54'],['📖','A Day in Nature','2:16'],['✅','True or False','2:37'],['🦁','Animals','2:19'],['🏙️','City & Countryside','1:52'],['📏','Bigger & Biggest','2:18'],['⏪','Simple Past','2:14'],['🔢','Numbers','1:57'],['⚡','Desafio relâmpago','1:31']];
+let rvI=0;const vid=$('#rvVid');
+function rvList(){$('#rvList').innerHTML=RV.map((c,i)=>`<button class="chap${i===rvI?' on':''}" data-c="${i}">${c[0]} <b>${i}. ${esc(c[1])}</b><span>${c[2]}</span></button>`).join('')}
+function rvLoad(i,play){rvI=i;P.rvI=i;save();vid.src='resumao/p'+i+'.mp4';rvList();if(play){const p=vid.play();if(p&&p.catch)p.catch(()=>{})}}
+function openRV(i){try{speechSynthesis.cancel()}catch(e){}show('resumao');rvLoad(i,true)}
+$('#rvList').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)rvLoad(+b.dataset.c,true)});
+vid.addEventListener('ended',()=>{if(rvI<RV.length-1)rvLoad(rvI+1,true);else{P.rvI=0;if(!P.rv){P.rv=1;P.xp+=50}save();sWin();confetti(60)}});
+$('#rvBack').addEventListener('click',()=>{vid.pause();home()});
+$('#sumBack').addEventListener('click',home);
+/* tela cheia */
+$('#fsBtn').addEventListener('click',async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen({navigationUI:'hide'});else await document.exitFullscreen()}catch(e){}});
+home();
+}
+</script>
+</body>
+</html>
